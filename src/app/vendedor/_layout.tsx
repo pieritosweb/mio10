@@ -1,0 +1,20 @@
+import { Stack } from 'expo-router';
+
+import { colors } from '@/theme/colors';
+
+export default function LayoutVendedor() {
+  return (
+    <Stack
+      screenOptions={{
+        headerTintColor: colors.verdeProfundo,
+        headerTitleStyle: { fontFamily: 'Nunito_800ExtraBold' },
+        contentStyle: { backgroundColor: colors.crema },
+      }}>
+      <Stack.Screen name="productos/index" options={{ title: 'Mis productos' }} />
+      <Stack.Screen name="productos/[id]" options={{ title: 'Producto' }} />
+      <Stack.Screen name="pedidos" options={{ title: 'Pedidos recibidos' }} />
+      <Stack.Screen name="registro-tienda" options={{ title: 'Registra tu tienda' }} />
+      <Stack.Screen name="editar-tienda" options={{ title: 'Editar tienda' }} />
+    </Stack>
+  );
+}
