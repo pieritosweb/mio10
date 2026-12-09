@@ -4,22 +4,38 @@ import { supabase } from './supabase';
 
 // Tienda ----------------------------------------------------------------------
 
-export async function obtenerMiTienda(uid: string) {
-  const { data, error } = await supabase.from('tiendas').select('*').eq('dueno', uid).maybeSingle();
+// WhatsApp y titular del Yape no se leen directo de la tabla (ver contactoTienda).
+const COLUMNAS_TIENDA =
+  'id, dueno, nombre, logo_path, descripcion, ciudad, estado, ruc_verificado, motivo_suspension, creado_en, actualizado_en';
+
+/**
+ * WhatsApp (también Yape/Plin) y titular de una tienda. La base solo los entrega al dueño,
+ * a un admin o a un comprador con un pedido en esa tienda; a los demás, vacíos.
+ */
+export async function contactoTienda(tiendaId: string) {
+  const { data, error } = await supabase.rpc('contacto_tienda', { p_tienda: tiendaId });
   if (error) throw error;
-  return data;
+  const fila = data?.[0];
+  return { whatsapp: fila?.whatsapp ?? null, yape_titular: fila?.yape_titular ?? null };
+}
+
+export async function obtenerMiTienda(uid: string) {
+  const { data, error } = await supabase.from('tiendas').select(COLUMNAS_TIENDA).eq('dueno', uid).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  return { ...data, ...(await contactoTienda(data.id)) };
 }
 
 export type Tienda = NonNullable<Awaited<ReturnType<typeof obtenerMiTienda>>>;
 export type DatosTienda = Pick<
   TablesInsert<'tiendas'>,
-  'nombre' | 'descripcion' | 'ciudad' | 'whatsapp' | 'logo_path'
+  'nombre' | 'descripcion' | 'ciudad' | 'whatsapp' | 'yape_titular' | 'logo_path'
 >;
 
 export async function crearTienda(datos: DatosTienda) {
-  const { data, error } = await supabase.from('tiendas').insert(datos).select().single();
+  const { data, error } = await supabase.from('tiendas').insert(datos).select(COLUMNAS_TIENDA).single();
   if (error) throw new Error(mensajeTienda(error.message));
-  return data;
+  return { ...data, whatsapp: datos.whatsapp ?? null, yape_titular: datos.yape_titular ?? null };
 }
 
 export async function actualizarTienda(id: string, datos: Partial<DatosTienda>) {
@@ -29,6 +45,7 @@ export async function actualizarTienda(id: string, datos: Partial<DatosTienda>) 
 
 function mensajeTienda(m: string) {
   if (m.includes('tiendas_dueno_key')) return 'Ya tienes una tienda registrada.';
+  if (m.includes('tiendas_whatsapp_unico')) return 'Ese WhatsApp ya lo usa otra tienda.';
   if (m.includes('whatsapp')) return 'El WhatsApp no es válido.';
   return 'No pudimos guardar la tienda. Revisa los datos.';
 }
@@ -88,7 +105,7 @@ export async function listarPedidosRecibidos(tiendaId: string) {
   const { data, error } = await supabase
     .from('ordenes')
     .select(
-      'id, comprador, total, estado, direccion, voucher_path, tracking, pagar_antes, creado_en, perfiles(nombre, telefono), orden_items(id, cantidad, productos(titulo, fotos))',
+      'id, comprador, total, estado, direccion, voucher_path, tracking, pagar_antes, creado_en, perfiles(nombre, telefono), orden_items(id, cantidad, precio_unitario, productos(titulo, fotos))',
     )
     .eq('tienda', tiendaId)
     .order('creado_en', { ascending: false });

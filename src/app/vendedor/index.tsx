@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { FotoProducto } from '@/components/FotoProducto';
 import { useMiTienda } from '@/hooks/useMiTienda';
 import { obtenerMiVerificacion, type MiVerificacion } from '@/lib/verificacion';
+import { Icono, type NombreIcono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
 
@@ -50,9 +51,24 @@ export default function PanelVendedor() {
         )}
       </View>
       {verificacion !== undefined && <AvisoVerificacion verificacion={verificacion} />}
-      <Opcion href="/vendedor/productos" titulo="Mis productos" detalle="Crea, edita y publica tus plantas" />
-      <Opcion href="/vendedor/pedidos" titulo="Pedidos recibidos" detalle="Confirma pagos y marca envíos" />
-      <Opcion href="/vendedor/editar-tienda" titulo="Editar tienda" detalle="Nombre, logo, WhatsApp y descripción" />
+      <Opcion
+        icono="planta"
+        href="/vendedor/productos"
+        titulo="Mis productos"
+        detalle="Crea, edita y publica tus plantas"
+      />
+      <Opcion
+        icono="pedidos"
+        href="/vendedor/pedidos"
+        titulo="Pedidos recibidos"
+        detalle="Confirma pagos y marca envíos"
+      />
+      <Opcion
+        icono="editar"
+        href="/vendedor/editar-tienda"
+        titulo="Editar tienda"
+        detalle="Nombre, logo, WhatsApp y descripción"
+      />
     </ScrollView>
   );
 }
@@ -66,25 +82,34 @@ const TEMAS = {
 };
 
 function AvisoVerificacion({ verificacion }: { verificacion: MiVerificacion | null }) {
-  const contenido = !verificacion
-    ? {
-        titulo: 'Verifica tu identidad',
-        detalle: 'Sube tu DNI y una selfie para que aprobemos tu tienda.',
-        tema: TEMAS.accion,
-      }
-    : verificacion.estado === 'rechazada'
+  const contenido: { titulo: string; detalle: string; tema: (typeof TEMAS)[keyof typeof TEMAS]; icono: NombreIcono } =
+    !verificacion
       ? {
-          titulo: 'Verificación rechazada',
-          detalle: `${verificacion.motivo_rechazo ?? 'Revisa tus datos.'} Toca para corregir y reenviar.`,
-          tema: TEMAS.error,
+          titulo: 'Verifica tu identidad',
+          detalle: 'Sube tu DNI y una selfie para que aprobemos tu tienda.',
+          tema: TEMAS.accion,
+          icono: 'verificado',
         }
-      : verificacion.estado === 'pendiente'
-        ? { titulo: 'Identidad en revisión ⏳', detalle: 'Un admin está revisando tus documentos.', tema: TEMAS.espera }
-        : {
-            titulo: 'Identidad verificada ✓',
-            detalle: 'Los compradores te ven como vendedor verificado.',
-            tema: TEMAS.ok,
-          };
+      : verificacion.estado === 'rechazada'
+        ? {
+            titulo: 'Verificación rechazada',
+            detalle: `${verificacion.motivo_rechazo ?? 'Revisa tus datos.'} Toca para corregir y reenviar.`,
+            tema: TEMAS.error,
+            icono: 'alerta',
+          }
+        : verificacion.estado === 'pendiente'
+          ? {
+              titulo: 'Identidad en revisión',
+              detalle: 'Un admin está revisando tus documentos.',
+              tema: TEMAS.espera,
+              icono: 'espera',
+            }
+          : {
+              titulo: 'Identidad verificada',
+              detalle: 'Los compradores te ven como vendedor verificado.',
+              tema: TEMAS.ok,
+              icono: 'ok',
+            };
 
   return (
     <Link href="/vendedor/verificacion" asChild>
@@ -95,21 +120,24 @@ function AvisoVerificacion({ verificacion }: { verificacion: MiVerificacion | nu
           styles.conBorde,
           { backgroundColor: contenido.tema.fondo, borderColor: contenido.tema.borde },
         ])}>
+        <Icono nombre={contenido.icono} tamano={26} color={contenido.tema.texto} />
         <View style={styles.flex}>
           <Text style={[styles.tituloOpcion, { color: contenido.tema.texto }]}>{contenido.titulo}</Text>
           <Text style={[styles.detalle, { color: contenido.tema.texto }]}>{contenido.detalle}</Text>
         </View>
-        <Text style={[styles.flecha, { color: contenido.tema.texto }]}>›</Text>
+        <Icono nombre="siguiente" color={contenido.tema.texto} />
       </Pressable>
     </Link>
   );
 }
 
 function Opcion({
+  icono,
   href,
   titulo,
   detalle,
 }: {
+  icono: NombreIcono;
   href: '/vendedor/productos' | '/vendedor/pedidos' | '/vendedor/editar-tienda';
   titulo: string;
   detalle: string;
@@ -117,11 +145,12 @@ function Opcion({
   return (
     <Link href={href} asChild>
       <Pressable style={styles.opcion}>
+        <Icono nombre={icono} tamano={26} color={colors.verde} />
         <View style={styles.flex}>
           <Text style={styles.tituloOpcion}>{titulo}</Text>
           <Text style={styles.detalle}>{detalle}</Text>
         </View>
-        <Text style={styles.flecha}>›</Text>
+        <Icono nombre="siguiente" color={colors.verde} />
       </Pressable>
     </Link>
   );
@@ -144,6 +173,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: 16,
+    gap: 12,
   },
   tituloOpcion: { fontSize: 17, fontWeight: '800', color: colors.verdeProfundo },
   detalle: { fontSize: 13, color: '#5B6F65' },

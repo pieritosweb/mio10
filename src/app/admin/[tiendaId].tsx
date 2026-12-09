@@ -39,7 +39,7 @@ export default function DetalleSolicitud() {
   }, [tiendaId, aplicar]);
 
   if (cargando) return <ActivityIndicator style={styles.centro} color={colors.verde} />;
-  if (!solicitud) return <Text style={[styles.centro, styles.texto]}>Solicitud no encontrada.</Text>;
+  if (!solicitud) return <Text style={[styles.centro, styles.texto]}>Esta tienda aún no envía su verificación.</Text>;
 
   const tienda = solicitud.tiendas;
   const duenio = tienda?.perfiles;
@@ -120,6 +120,7 @@ export default function DetalleSolicitud() {
         <>
           <Boton
             texto="Aprobar tienda"
+            icono="ok"
             cargando={ocupado}
             onPress={() =>
               confirmar('¿Aprobar esta tienda?', 'Sus productos publicados aparecerán en el feed.', () => aprobarTienda(tiendaId), 'Tienda aprobada.')
@@ -127,6 +128,7 @@ export default function DetalleSolicitud() {
           />
           <Boton
             texto="Rechazar verificación"
+            icono="cerrar"
             variante="peligro"
             deshabilitado={!motivo.trim() || ocupado}
             onPress={() =>
@@ -139,6 +141,7 @@ export default function DetalleSolicitud() {
       {activa && !pendiente && (
         <Boton
           texto="Suspender tienda"
+          icono="bloquear"
           variante="peligro"
           deshabilitado={!motivo.trim() || ocupado}
           onPress={() =>
@@ -150,6 +153,7 @@ export default function DetalleSolicitud() {
       {suspendida && solicitud.estado === 'aprobada' && (
         <Boton
           texto="Reactivar tienda"
+          icono="ok"
           cargando={ocupado}
           onPress={() =>
             confirmar('¿Reactivar esta tienda?', 'Volverá a aparecer en el feed.', () => aprobarTienda(tiendaId), 'Tienda reactivada.')

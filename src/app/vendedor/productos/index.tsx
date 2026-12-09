@@ -36,7 +36,7 @@ export default function MisProductos() {
       keyExtractor={(p) => p.id}
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colors.verde]} />}
       ListHeaderComponent={
-        <Boton texto="+ Nuevo producto" onPress={() => router.push('/vendedor/productos/nuevo')} />
+        <Boton texto="Nuevo producto" icono="agregar" onPress={() => router.push('/vendedor/productos/nuevo')} />
       }
       renderItem={({ item }) => (
         <Link href={`/vendedor/productos/${item.id}`} asChild>

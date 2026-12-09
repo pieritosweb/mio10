@@ -2,6 +2,7 @@ import type { Enums } from '@/types/database';
 
 import { subirImagen, type ImagenLocal } from './archivos';
 import { supabase } from './supabase';
+import { contactoTienda } from './vendedor';
 
 export type EstadoVerificacion = Enums<'estado_verificacion'>;
 
@@ -56,28 +57,47 @@ export async function soyAdmin(uid: string) {
   return data?.rol === 'admin';
 }
 
-export async function listarSolicitudes(estado: EstadoVerificacion) {
+/** Todas las tiendas (la RLS solo deja a un admin verlas todas) con su verificación, si la envió. */
+export async function listarTiendasAdmin() {
   const { data, error } = await supabase
-    .from('verificaciones')
-    .select('tienda, nombre_completo, estado, creado_en, tiendas(nombre, ciudad, estado)')
-    .eq('estado', estado)
-    .order('creado_en', { ascending: estado === 'pendiente' });
+    .from('tiendas')
+    .select('id, nombre, ciudad, estado, creado_en, verificaciones(nombre_completo, estado, creado_en)')
+    .order('creado_en', { ascending: false });
   if (error) throw error;
   return data;
 }
 
-export type Solicitud = Awaited<ReturnType<typeof listarSolicitudes>>[number];
+export type TiendaAdmin = Awaited<ReturnType<typeof listarTiendasAdmin>>[number];
+
+/** Verificaciones que esperan revisión de un admin (lo que cuenta la burbuja). */
+export async function contarPorRevisar() {
+  return (await listarTiendasAdmin()).filter((t) => estadoAdmin(t) === 'pendiente').length;
+}
+
+export type EstadoAdmin = 'pendiente' | 'aprobada' | 'rechazada' | 'suspendida' | 'sin_verificar';
+
+/** Un solo estado para el admin, combinando el de la tienda y el de su verificación. */
+export function estadoAdmin(t: TiendaAdmin): EstadoAdmin {
+  if (t.estado === 'suspendida') return 'suspendida';
+  if (t.estado === 'aprobada') return 'aprobada';
+  const v = t.verificaciones?.estado;
+  if (v === 'pendiente') return 'pendiente';
+  if (v === 'rechazada') return 'rechazada';
+  return 'sin_verificar';
+}
 
 export async function obtenerSolicitud(tiendaId: string) {
   const { data, error } = await supabase
     .from('verificaciones')
     .select(
-      '*, tiendas(id, nombre, ciudad, whatsapp, descripcion, estado, motivo_suspension, dueno, perfiles(nombre, telefono))',
+      '*, tiendas(id, nombre, ciudad, descripcion, estado, motivo_suspension, dueno, perfiles(nombre, telefono))',
     )
     .eq('tienda', tiendaId)
     .maybeSingle();
   if (error) throw error;
-  return data;
+  if (!data) return null;
+  const contacto = data.tiendas ? await contactoTienda(data.tiendas.id) : null;
+  return { ...data, tiendas: data.tiendas && { ...data.tiendas, ...contacto! } };
 }
 
 export type SolicitudDetalle = NonNullable<Awaited<ReturnType<typeof obtenerSolicitud>>>;

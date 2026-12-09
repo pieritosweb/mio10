@@ -68,7 +68,7 @@ export function HojaReporte({ objetivo, onCerrar, onReportado }: Props) {
             maxLength={500}
             autoCapitalize="sentences"
           />
-          <Boton texto="Enviar reporte" onPress={enviar} deshabilitado={!motivo} cargando={enviando} />
+          <Boton texto="Enviar reporte" icono="reportar" onPress={enviar} deshabilitado={!motivo} cargando={enviando} />
           <Boton texto="Cancelar" variante="secundario" onPress={cerrar} />
         </View>
       </KeyboardAvoidingView>

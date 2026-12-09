@@ -26,7 +26,7 @@ export type ProductoFeed = Awaited<ReturnType<typeof listarFeed>>[number];
 export async function obtenerTienda(id: string) {
   const { data, error } = await supabase
     .from('tiendas')
-    .select('id, nombre, logo_path, descripcion, ciudad, whatsapp, dueno, estado, ruc_verificado')
+    .select('id, nombre, logo_path, descripcion, ciudad, dueno, estado, ruc_verificado')
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;

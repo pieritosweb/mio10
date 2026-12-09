@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { Icono } from '@/components/Icono';
 import { FotoProducto } from '@/components/FotoProducto';
 import { VisorFotos } from '@/components/VisorFotos';
 import { urlFoto } from '@/lib/productos';
@@ -17,7 +18,8 @@ export function GaleriaFotos({ fotos }: { fotos: string[] }) {
   // Pista de que la foto se puede ampliar; también la abre.
   const ampliar = (i: number) => (
     <Pressable style={styles.ampliar} onPress={() => setVisor(i)} hitSlop={8}>
-      <Text style={styles.textoAmpliar}>⤢ Ampliar</Text>
+      <Icono nombre="ampliar" tamano={16} color={colors.crema} />
+      <Text style={styles.textoAmpliar}>Ampliar</Text>
     </Pressable>
   );
   const visorFotos = <VisorFotos fotos={fotos} inicio={visor} onCerrar={() => setVisor(null)} />;
@@ -79,6 +81,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,248,236,0.6)',
   },
   ampliar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     position: 'absolute',
     top: 12,
     right: 12,

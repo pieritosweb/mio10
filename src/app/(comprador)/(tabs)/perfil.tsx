@@ -2,10 +2,13 @@ import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Burbuja } from '@/components/Burbuja';
 import { Boton, Campo, Tarjeta } from '@/components/Formulario';
+import { Icono, type NombreIcono } from '@/components/Icono';
 import { useAuth } from '@/lib/auth';
 import { borrarMiCuenta } from '@/lib/moderacion';
 import { supabase } from '@/lib/supabase';
+import { contarPorRevisar } from '@/lib/verificacion';
 import { colors } from '@/theme/colors';
 
 export default function Perfil() {
@@ -16,6 +19,7 @@ export default function Perfil() {
   const [guardando, setGuardando] = useState(false);
   const [borrando, setBorrando] = useState(false);
   const [esAdmin, setEsAdmin] = useState(false);
+  const [porRevisar, setPorRevisar] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
@@ -29,6 +33,7 @@ export default function Perfil() {
           setNombre(data?.nombre ?? '');
           setNombreGuardado(data?.nombre ?? '');
           setEsAdmin(data?.rol === 'admin');
+          if (data?.rol === 'admin') contarPorRevisar().then(setPorRevisar).catch(console.warn);
         });
     }, [uid]),
   );
@@ -36,7 +41,10 @@ export default function Perfil() {
   async function guardarNombre() {
     if (!uid) return;
     setGuardando(true);
-    const { error } = await supabase.from('perfiles').update({ nombre: nombre.trim() || null }).eq('id', uid);
+    const { error } = await supabase
+      .from('perfiles')
+      .update({ nombre: nombre.trim() || null })
+      .eq('id', uid);
     setGuardando(false);
     if (error) Alert.alert('Ups', 'No pudimos guardar tu nombre.');
     else setNombreGuardado(nombre.trim());
@@ -81,29 +89,54 @@ export default function Perfil() {
           ayuda="Lo ven las tiendas a las que les compras."
         />
         {nombre.trim() !== nombreGuardado && (
-          <Boton texto="Guardar nombre" onPress={guardarNombre} cargando={guardando} />
+          <Boton texto="Guardar nombre" icono="guardar" onPress={guardarNombre} cargando={guardando} />
         )}
       </Tarjeta>
 
       <View style={styles.menu}>
         {/* Las rutas tipadas registran vendedor/index como /vendedor/index; la ruta real es /vendedor. */}
-        <Opcion texto="Mi tienda" onPress={() => router.push('/vendedor' as Href)} />
-        {esAdmin && <Opcion texto="Panel admin" onPress={() => router.push('/admin' as Href)} />}
-        <Opcion texto="Usuarios bloqueados" onPress={() => router.push('/ajustes/bloqueados')} />
-        <Opcion texto="Términos y privacidad" onPress={() => router.push('/legal')} />
+        <Opcion icono="tienda" texto="Mi tienda" onPress={() => router.push('/vendedor' as Href)} />
+        {esAdmin && (
+          <Opcion
+            icono="admin"
+            texto="Panel admin"
+            burbuja={porRevisar}
+            onPress={() => router.push('/admin' as Href)}
+          />
+        )}
+        <Opcion icono="bloquear" texto="Usuarios bloqueados" onPress={() => router.push('/ajustes/bloqueados')} />
+        <Opcion icono="legal" texto="Términos y privacidad" onPress={() => router.push('/legal')} />
       </View>
 
-      <Boton texto="Cerrar sesión" variante="secundario" onPress={salir} />
-      <Boton texto="Borrar mi cuenta" variante="peligro" onPress={confirmarBorrado} cargando={borrando} />
+      <Boton texto="Cerrar sesión" icono="salir" variante="secundario" onPress={salir} />
+      <Boton
+        texto="Borrar mi cuenta"
+        icono="borrar"
+        variante="peligro"
+        onPress={confirmarBorrado}
+        cargando={borrando}
+      />
     </ScrollView>
   );
 }
 
-function Opcion({ texto, onPress }: { texto: string; onPress: () => void }) {
+function Opcion({
+  icono,
+  texto,
+  burbuja = 0,
+  onPress,
+}: {
+  icono: NombreIcono;
+  texto: string;
+  burbuja?: number;
+  onPress: () => void;
+}) {
   return (
     <Pressable style={styles.opcion} onPress={onPress}>
+      <Icono nombre={icono} color={colors.verde} />
       <Text style={styles.textoOpcion}>{texto}</Text>
-      <Text style={styles.flecha}>›</Text>
+      <Burbuja cantidad={burbuja} />
+      <Icono nombre="siguiente" color={colors.verde} />
     </Pressable>
   );
 }
@@ -116,11 +149,10 @@ const styles = StyleSheet.create({
   opcion: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 12,
     padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#F0EADF',
   },
-  textoOpcion: { fontSize: 16, fontWeight: '600', color: colors.verdeProfundo },
-  flecha: { fontSize: 24, color: colors.verde },
+  textoOpcion: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.verdeProfundo },
 });

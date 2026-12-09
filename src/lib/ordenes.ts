@@ -1,17 +1,21 @@
 import { subirImagen, type ImagenLocal } from './archivos';
 
+import { formatoPrecio } from './productos';
 import { supabase } from './supabase';
+import { contactoTienda } from './vendedor';
 
 export async function obtenerOrden(id: string) {
   const { data, error } = await supabase
     .from('ordenes')
     .select(
-      'id, total, estado, direccion, voucher_path, pagar_antes, tracking, tiendas(id, nombre, whatsapp), orden_items(id, cantidad, precio_unitario, productos(id, titulo, fotos))',
+      'id, total, estado, direccion, voucher_path, pagar_antes, tracking, tiendas(id, nombre), orden_items(id, cantidad, precio_unitario, productos(id, titulo, fotos))',
     )
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
-  return data;
+  if (!data) return null;
+  const contacto = data.tiendas ? await contactoTienda(data.tiendas.id) : null;
+  return { ...data, tiendas: data.tiendas && { ...data.tiendas, ...contacto! } };
 }
 
 export type Orden = NonNullable<Awaited<ReturnType<typeof obtenerOrden>>>;
@@ -42,6 +46,46 @@ export async function cancelarOrden(ordenId: string) {
 }
 
 /** Enlace de WhatsApp a partir del número de la tienda (+51...). */
+type ItemMensaje = { cantidad: number; precio_unitario: number; productos: { titulo: string } | null };
+
+/** Código corto del pedido para hablar de él (primeros 8 caracteres del id). */
+export function codigoPedido(ordenId: string) {
+  return `#${ordenId.slice(0, 8).toUpperCase()}`;
+}
+
+/**
+ * Mensaje de WhatsApp sobre un pedido, con el detalle de productos, total y estado,
+ * para que comprador y tienda sepan de qué pedido hablan.
+ */
+export function mensajePedido({
+  saludo,
+  ordenId,
+  items,
+  total,
+  estado,
+  direccion,
+}: {
+  saludo: string;
+  ordenId: string;
+  items: ItemMensaje[];
+  total: number;
+  estado: keyof typeof ETIQUETA_ESTADO;
+  direccion?: string | null;
+}) {
+  const lineas = items.map(
+    (i) => `• ${i.cantidad} × ${i.productos?.titulo ?? 'Producto'} — ${formatoPrecio(i.precio_unitario * i.cantidad)}`,
+  );
+  return [
+    saludo,
+    '',
+    `Pedido ${codigoPedido(ordenId)} en Mío 10 🌿`,
+    ...lineas,
+    `Total: ${formatoPrecio(total)}`,
+    `Estado: ${ETIQUETA_ESTADO[estado]}`,
+    ...(direccion ? [`Envío a: ${direccion}`] : []),
+  ].join('\n');
+}
+
 export function enlaceWhatsApp(numero: string, mensaje: string) {
   return `https://wa.me/${numero.replace(/\D/g, '')}?text=${encodeURIComponent(mensaje)}`;
 }

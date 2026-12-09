@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { Boton, Campo, Chip, PantallaFormulario, Tarjeta } from '@/components/Formulario';
+import { Icono } from '@/components/Icono';
 import { useMiTienda } from '@/hooks/useMiTienda';
 import { elegirImagenes, subirImagen, type ImagenLocal } from '@/lib/archivos';
 import { urlFoto } from '@/lib/productos';
@@ -135,13 +136,13 @@ export default function EditarProducto() {
                 style={styles.quitar}
                 hitSlop={8}
                 onPress={() => setFotos((fs) => fs.filter((_, j) => j !== i))}>
-                <Text style={styles.textoQuitar}>×</Text>
+                <Icono nombre="cerrar" tamano={16} color="#FFFFFF" />
               </Pressable>
             </Pressable>
           ))}
           {fotos.length < MAX_FOTOS && (
             <Pressable style={[styles.foto, styles.agregar]} onPress={agregarFotos}>
-              <Text style={styles.textoAgregar}>+</Text>
+              <Icono nombre="agregar" tamano={32} color={colors.verde} />
             </Pressable>
           )}
         </View>
@@ -179,16 +180,29 @@ export default function EditarProducto() {
             spellCheck={false}
           />
         </View>
-        <View style={styles.flex}>
-          <Campo
-            etiqueta="Stock"
-            value={stock}
-            onChangeText={(t) => setStock(t.replace(/\D/g, ''))}
-            keyboardType="number-pad"
-            ayuda={stock === '1' ? 'Con 1 es un drop relámpago.' : undefined}
-            autoCorrect={false}
-            spellCheck={false}
-          />
+        <View style={[styles.flex, styles.campoStock]}>
+          <Text style={styles.etiqueta}>Stock</Text>
+          <View style={styles.contador}>
+            <Pressable
+              style={[styles.paso, !(stockNum > 0) && styles.pasoInactivo]}
+              disabled={!(stockNum > 0)}
+              onPress={() => setStock(String(stockNum - 1))}
+              hitSlop={6}>
+              <Icono nombre="quitar" tamano={20} color={colors.verde} />
+            </Pressable>
+            <TextInput
+              style={styles.inputStock}
+              value={stock}
+              onChangeText={(t) => setStock(t.replace(/\D/g, '').slice(0, 4))}
+              keyboardType="number-pad"
+              autoCorrect={false}
+              spellCheck={false}
+            />
+            <Pressable style={styles.paso} onPress={() => setStock(String((Number(stock) || 0) + 1))} hitSlop={6}>
+              <Icono nombre="agregar" tamano={20} color={colors.verde} />
+            </Pressable>
+          </View>
+          {stock === '1' && <Text style={styles.ayuda}>Con 1 es un drop relámpago.</Text>}
         </View>
       </View>
 
@@ -208,8 +222,8 @@ export default function EditarProducto() {
       </View>
       {publicar && fotos.length === 0 && <Text style={styles.ayuda}>Agrega al menos una foto para publicar.</Text>}
 
-      <Boton texto="Guardar" onPress={guardar} deshabilitado={!valido || !tienda} cargando={guardando} />
-      {!esNuevo && <Boton texto="Archivar producto" variante="peligro" onPress={archivar} />}
+      <Boton texto="Guardar" icono="guardar" onPress={guardar} deshabilitado={!valido || !tienda} cargando={guardando} />
+      {!esNuevo && <Boton texto="Archivar producto" icono="archivar" variante="peligro" onPress={archivar} />}
     </PantallaFormulario>
   );
 }
@@ -242,7 +256,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textoQuitar: { color: '#FFFFFF', fontSize: 16, fontWeight: '800', lineHeight: 18 },
   agregar: {
     backgroundColor: 'transparent',
     borderWidth: 1.5,
@@ -251,11 +264,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textoAgregar: { fontSize: 32, color: colors.verde },
   campo: { gap: 6 },
   etiqueta: { fontSize: 14, fontWeight: '700', color: colors.verdeProfundo },
   ayuda: { fontSize: 12, color: '#5B6F65' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   fila: { flexDirection: 'row', gap: 12 },
+  campoStock: { gap: 6 },
+  contador: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  paso: {
+    width: 40,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.verde,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pasoInactivo: { opacity: 0.3 },
+  inputStock: {
+    flex: 1,
+    minWidth: 0,
+    height: 44,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#D9E4DC',
+    borderRadius: 12,
+    fontSize: 16,
+    textAlign: 'center',
+    color: colors.verdeProfundo,
+  },
   filaSwitch: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

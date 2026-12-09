@@ -19,12 +19,14 @@ export function FormTienda({ inicial, textoBoton, onGuardar }: Props) {
   const [nombre, setNombre] = useState(inicial?.nombre ?? '');
   const [ciudad, setCiudad] = useState(inicial?.ciudad ?? '');
   const [whatsapp, setWhatsapp] = useState(inicial?.whatsapp?.replace(/^\+51/, '') ?? '');
+  const [titular, setTitular] = useState(inicial?.yape_titular ?? '');
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
   const [logo, setLogo] = useState<ImagenLocal | null>(null);
   const [guardando, setGuardando] = useState(false);
 
   const whatsappValido = normalizarWhatsApp(whatsapp);
-  const valido = nombre.trim().length >= 2 && !!whatsappValido;
+  const titularValido = titular.trim().length >= 3;
+  const valido = nombre.trim().length >= 2 && !!whatsappValido && titularValido;
   const logoActual = logo?.uri ?? urlFoto(inicial?.logo_path ?? undefined);
 
   async function guardar() {
@@ -36,6 +38,7 @@ export function FormTienda({ inicial, textoBoton, onGuardar }: Props) {
           nombre: nombre.trim(),
           ciudad: ciudad.trim() || null,
           whatsapp: whatsappValido,
+          yape_titular: titular.trim(),
           descripcion: descripcion.trim() || null,
         },
         logo,
@@ -74,6 +77,15 @@ export function FormTienda({ inicial, textoBoton, onGuardar }: Props) {
         spellCheck={false}
       />
       <Campo
+        etiqueta="A nombre de"
+        value={titular}
+        onChangeText={setTitular}
+        maxLength={80}
+        autoCapitalize="words"
+        placeholder="Como aparece en tu Yape/Plin"
+        ayuda="El comprador lo verá al pagar, para confirmar que te yapea a ti."
+      />
+      <Campo
         etiqueta="Descripción"
         value={descripcion}
         onChangeText={setDescripcion}
@@ -82,7 +94,7 @@ export function FormTienda({ inicial, textoBoton, onGuardar }: Props) {
         placeholder="¿Qué plantas vendes? ¿Haces envíos a provincia?"
         autoCapitalize="sentences"
       />
-      <Boton texto={textoBoton} onPress={guardar} deshabilitado={!valido} cargando={guardando} />
+      <Boton texto={textoBoton} icono="guardar" onPress={guardar} deshabilitado={!valido} cargando={guardando} />
     </View>
   );
 }

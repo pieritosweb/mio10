@@ -3,12 +3,48 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { FotoProducto } from '@/components/FotoProducto';
+import { PedidosRecibidos } from '@/components/PedidosRecibidos';
+import { useMiTienda } from '@/hooks/useMiTienda';
 import { useAuth } from '@/lib/auth';
 import { ETIQUETA_ESTADO, listarMisOrdenes, type OrdenResumen } from '@/lib/ordenes';
 import { formatoPrecio } from '@/lib/productos';
 import { colors } from '@/theme/colors';
 
+type Vista = 'recibidos' | 'realizados';
+
+/**
+ * Con tienda, la pestaña se divide en Recibidos (por defecto) y Realizados;
+ * sin tienda, solo muestra las compras.
+ */
 export default function Pedidos() {
+  const { tienda, cargando } = useMiTienda();
+  const [vista, setVista] = useState<Vista | null>(null);
+
+  if (cargando) return <View style={[styles.lista, styles.flex]} />;
+  if (!tienda) return <PedidosRealizados />;
+
+  const actual = vista ?? 'recibidos';
+  return (
+    <View style={[styles.lista, styles.flex]}>
+      <View style={styles.segmento}>
+        <Segmento texto="Recibidos" activo={actual === 'recibidos'} onPress={() => setVista('recibidos')} />
+        <Segmento texto="Realizados" activo={actual === 'realizados'} onPress={() => setVista('realizados')} />
+      </View>
+      {actual === 'recibidos' ? <PedidosRecibidos tiendaId={tienda.id} /> : <PedidosRealizados />}
+    </View>
+  );
+}
+
+function Segmento({ texto, activo, onPress }: { texto: string; activo: boolean; onPress: () => void }) {
+  return (
+    <Pressable style={[styles.opcionSegmento, activo && styles.opcionActiva]} onPress={onPress}>
+      <Text style={[styles.textoSegmento, activo && styles.textoActivo]}>{texto}</Text>
+    </Pressable>
+  );
+}
+
+/** Mis compras. */
+function PedidosRealizados() {
   const { session } = useAuth();
   const uid = session?.user.id;
   const [ordenes, setOrdenes] = useState<OrdenResumen[]>([]);
@@ -65,6 +101,18 @@ const styles = StyleSheet.create({
   lista: { backgroundColor: colors.crema },
   contenido: { padding: 12, gap: 10 },
   flex: { flex: 1 },
+  segmento: {
+    flexDirection: 'row',
+    margin: 12,
+    marginBottom: 0,
+    padding: 4,
+    borderRadius: 999,
+    backgroundColor: '#EDE5D6',
+  },
+  opcionSegmento: { flex: 1, paddingVertical: 8, borderRadius: 999, alignItems: 'center' },
+  opcionActiva: { backgroundColor: colors.verde },
+  textoSegmento: { fontWeight: '800', color: colors.verdeProfundo },
+  textoActivo: { color: colors.crema },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -303,6 +303,7 @@ export type Database = {
           nombre: string
           ruc_verificado: boolean
           whatsapp: string | null
+          yape_titular: string | null
         }
         ComputedFields: never
         Insert: {
@@ -318,6 +319,7 @@ export type Database = {
           nombre: string
           ruc_verificado?: boolean
           whatsapp?: string | null
+          yape_titular?: string | null
         }
         Update: {
           actualizado_en?: string
@@ -332,6 +334,7 @@ export type Database = {
           nombre?: string
           ruc_verificado?: boolean
           whatsapp?: string | null
+          yape_titular?: string | null
         }
         Relationships: [
           {
@@ -431,6 +434,13 @@ export type Database = {
       }
       confirmar_entrega: { Args: { p_orden: string }; Returns: undefined }
       confirmar_pago: { Args: { p_orden: string }; Returns: undefined }
+      contacto_tienda: {
+        Args: { p_tienda: string }
+        Returns: {
+          whatsapp: string
+          yape_titular: string
+        }[]
+      }
       devolver_stock: { Args: { p_orden: string }; Returns: undefined }
       enviar_verificacion: {
         Args: {

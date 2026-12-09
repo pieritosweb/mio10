@@ -13,6 +13,7 @@ import {
   rucValido,
   type MiVerificacion,
 } from '@/lib/verificacion';
+import { Icono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
 
 type Ranura = 'frente' | 'reverso' | 'selfie';
@@ -160,7 +161,10 @@ export default function Verificacion() {
             {fotos[r.clave] ? (
               <Image source={fotos[r.clave]!.uri} style={StyleSheet.absoluteFill} contentFit="cover" />
             ) : (
-              <Text style={styles.enlace}>Agregar foto</Text>
+              <>
+                <Icono nombre="camara" tamano={32} color={colors.verde} />
+                <Text style={styles.enlace}>Agregar foto</Text>
+              </>
             )}
           </Pressable>
         </Tarjeta>
@@ -176,7 +180,7 @@ export default function Verificacion() {
         </Text>
       </Pressable>
 
-      <Boton texto="Enviar verificación" onPress={enviar} deshabilitado={!completo} cargando={enviando} />
+      <Boton texto="Enviar verificación" icono="enviar" onPress={enviar} deshabilitado={!completo} cargando={enviando} />
     </PantallaFormulario>
   );
 }
@@ -190,6 +194,7 @@ const styles = StyleSheet.create({
   rechazo: { backgroundColor: '#FAD4CC', borderRadius: 12, padding: 14, gap: 6 },
   tituloRechazo: { fontSize: 16, fontWeight: '800', color: colors.verdeProfundo },
   ranura: {
+    gap: 6,
     height: 160,
     borderRadius: 12,
     borderWidth: 1.5,

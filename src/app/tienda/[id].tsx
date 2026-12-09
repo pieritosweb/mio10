@@ -3,8 +3,6 @@ import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Linking,
-  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
@@ -14,7 +12,6 @@ import {
 import { FotoProducto } from '@/components/FotoProducto';
 import { TarjetaProducto } from '@/components/TarjetaProducto';
 import { useAuth } from '@/lib/auth';
-import { enlaceWhatsApp } from '@/lib/ordenes';
 import {
   hayBloqueo,
   listarProductosTienda,
@@ -64,7 +61,6 @@ export default function Tienda() {
     return <Text style={[styles.centro, styles.textoVacio]}>Esta tienda no está disponible.</Text>;
   }
 
-  const esMia = tienda.dueno === session?.user.id;
   const t = tienda;
 
   return (
@@ -89,13 +85,7 @@ export default function Tienda() {
               {t.ruc_verificado && <Text style={styles.insignia}>Negocio con RUC</Text>}
             </View>
             {t.descripcion && <Text style={styles.descripcion}>{t.descripcion}</Text>}
-            {!esMia && t.whatsapp && (
-              <Pressable
-                style={styles.whatsapp}
-                onPress={() => Linking.openURL(enlaceWhatsApp(t.whatsapp!, `Hola ${t.nombre}, te escribo desde Mío 10 🌿`))}>
-                <Text style={styles.textoWhatsapp}>Escribir por WhatsApp</Text>
-              </Pressable>
-            )}
+            {/* Sin WhatsApp aquí: el contacto directo es solo por un pedido, para que la venta pase por la app. */}
             <Text style={styles.seccion}>
               {productos.length === 1 ? '1 planta a la venta' : `${productos.length} plantas a la venta`}
             </Text>
@@ -130,14 +120,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   descripcion: { fontSize: 15, color: colors.verdeProfundo, lineHeight: 22, textAlign: 'center', marginTop: 4 },
-  whatsapp: {
-    marginTop: 8,
-    backgroundColor: colors.verde,
-    borderRadius: 999,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-  },
-  textoWhatsapp: { color: colors.crema, fontWeight: '800', fontSize: 15 },
   seccion: { ...tipografia.subtitulo, fontSize: 18, color: colors.verdeProfundo, alignSelf: 'flex-start', marginTop: 16 },
   textoVacio: { color: colors.verdeProfundo, textAlign: 'center', padding: 32 },
 });

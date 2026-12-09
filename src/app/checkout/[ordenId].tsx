@@ -23,12 +23,14 @@ import {
   cancelarOrden,
   confirmarEntrega,
   enlaceWhatsApp,
+  mensajePedido,
   obtenerOrden,
   registrarPago,
   subirVoucher,
   type Orden,
 } from '@/lib/ordenes';
 import { formatoPrecio } from '@/lib/productos';
+import { Icono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
 
@@ -163,6 +165,9 @@ export default function Checkout() {
                   {tienda.whatsapp}
                 </Text>
               )}
+              {tienda?.whatsapp && tienda.yape_titular && (
+                <Text style={styles.titular}>A nombre de {tienda.yape_titular}</Text>
+              )}
               {orden.pagar_antes && (
                 <Text style={styles.plazo}>
                   Tienes hasta {new Date(orden.pagar_antes).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })}
@@ -175,7 +180,10 @@ export default function Checkout() {
                 {voucher ? (
                   <Image source={voucher.uri} style={styles.voucher} contentFit="contain" />
                 ) : (
-                  <Text style={styles.enlace}>Elegir captura de la galería</Text>
+                  <>
+                    <Icono nombre="galeria" tamano={32} color={colors.verde} />
+                    <Text style={styles.enlace}>Elegir captura de la galería</Text>
+                  </>
                 )}
               </Pressable>
             </Seccion>
@@ -205,7 +213,10 @@ export default function Checkout() {
               {enviando ? (
                 <ActivityIndicator color={colors.crema} />
               ) : (
-                <Text style={styles.textoBoton}>Enviar voucher</Text>
+                <View style={styles.fila}>
+                  <Icono nombre="enviar" tamano={20} color={colors.crema} />
+                  <Text style={styles.textoBoton}>Enviar voucher</Text>
+                </View>
               )}
             </Pressable>
             {orden.estado === 'pendiente_pago' ? (
@@ -231,7 +242,10 @@ export default function Checkout() {
                 onPress={recibida}
                 disabled={enviando}
                 style={[styles.boton, enviando && styles.inactivo]}>
-                <Text style={styles.textoBoton}>Ya la recibí</Text>
+                <View style={styles.fila}>
+                  <Icono nombre="ok" tamano={20} color={colors.crema} />
+                  <Text style={styles.textoBoton}>Ya la recibí</Text>
+                </View>
               </Pressable>
             )}
           </Seccion>
@@ -239,12 +253,22 @@ export default function Checkout() {
 
         {tienda?.whatsapp && (
           <Pressable
-            style={styles.centrado}
+            style={[styles.centrado, styles.fila]}
             onPress={() =>
               Linking.openURL(
-                enlaceWhatsApp(tienda.whatsapp!, `Hola, te escribo por mi pedido ${ordenId.slice(0, 8)} en Mío 10.`),
+                enlaceWhatsApp(
+                  tienda.whatsapp!,
+                  mensajePedido({
+                    saludo: `Hola ${tienda.nombre}, te escribo por mi pedido.`,
+                    ordenId,
+                    items: orden.orden_items,
+                    total: orden.total,
+                    estado: orden.estado,
+                  }),
+                ),
               )
             }>
+            <Icono nombre="chat" tamano={20} color={colors.verde} />
             <Text style={styles.enlace}>Escribir a la tienda por WhatsApp</Text>
           </Pressable>
         )}
@@ -287,7 +311,7 @@ function detalleEstado(o: Orden) {
     case 'cancelado':
       return 'Esta compra se canceló y la planta volvió a estar disponible.';
     case 'anulado':
-      return 'Este pedido se anuló y ya no está activo. No tienes que pagar nada.';
+      return 'La tienda anuló este pedido y ya no está activo. No tienes que pagar nada; si ya habías pagado, escríbele para coordinar la devolución.';
   }
 }
 
@@ -322,8 +346,10 @@ const styles = StyleSheet.create({
   tituloSeccion: { ...tipografia.subtitulo, fontSize: 17, color: colors.verdeProfundo },
   texto: { fontSize: 15, color: colors.verdeProfundo, lineHeight: 21 },
   numero: { fontFamily: 'Nunito_900Black', fontSize: 24, color: colors.verde, letterSpacing: 1 },
+  titular: { fontSize: 13, color: '#8A9A92', marginTop: -4 },
   plazo: { fontSize: 13, color: '#5B6F65' },
   cajaVoucher: {
+    gap: 6,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.verde,
@@ -348,6 +374,7 @@ const styles = StyleSheet.create({
   inactivo: { opacity: 0.5 },
   textoBoton: { color: colors.crema, fontWeight: '800', fontSize: 17 },
   centrado: { alignSelf: 'center', padding: 8 },
+  fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   enlace: { color: colors.verde, fontWeight: '700', fontSize: 15 },
   cancelar: { color: '#C62828', fontWeight: '600' },
 });

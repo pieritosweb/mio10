@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icono } from '@/components/Icono';
 import { BotonMio } from '@/components/BotonMio';
 import { GaleriaFotos } from '@/components/GaleriaFotos';
 import { HojaReporte } from '@/components/HojaReporte';
@@ -142,11 +143,13 @@ export default function Producto() {
               {todoReportado ? (
                 <Text style={styles.reportado}>Reportado ✓</Text>
               ) : (
-                <Pressable onPress={elegirReporte} hitSlop={8}>
+                <Pressable onPress={elegirReporte} hitSlop={8} style={styles.conIcono}>
+                  <Icono nombre="reportar" tamano={16} color="#5B6F65" />
                   <Text style={styles.enlaceModeracion}>Reportar</Text>
                 </Pressable>
               )}
-              <Pressable onPress={bloquearTienda} disabled={bloqueando} hitSlop={8}>
+              <Pressable onPress={bloquearTienda} disabled={bloqueando} hitSlop={8} style={styles.conIcono}>
+                <Icono nombre="bloquear" tamano={16} color="#5B6F65" />
                 <Text style={styles.enlaceModeracion}>Bloquear tienda</Text>
               </Pressable>
             </View>
@@ -204,6 +207,7 @@ const styles = StyleSheet.create({
   tienda: { fontSize: 15, fontWeight: '700', color: colors.verde },
   texto: { fontSize: 15, color: colors.verdeProfundo, lineHeight: 22 },
   moderacion: { flexDirection: 'row', gap: 24, marginTop: 16 },
+  conIcono: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   enlaceModeracion: { fontSize: 13, color: '#5B6F65', textDecorationLine: 'underline' },
   reportado: { fontSize: 13, color: '#8A9A92' },
   insignias: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

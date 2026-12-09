@@ -13,6 +13,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Icono } from '@/components/Icono';
 import { urlFoto } from '@/lib/productos';
 import { colors } from '@/theme/colors';
 
@@ -57,7 +58,7 @@ export function VisorFotos({ fotos, inicio, onCerrar }: Props) {
         <View style={[styles.barra, { top: top + 8 }]}>
           <Text style={styles.contador}>{fotos.length > 1 ? `${actual + 1} / ${fotos.length}` : ''}</Text>
           <Pressable onPress={onCerrar} hitSlop={12} style={styles.cerrar}>
-            <Text style={styles.textoCerrar}>✕</Text>
+            <Icono nombre="cerrar" tamano={24} color={colors.crema} />
           </Pressable>
         </View>
       </GestureHandlerRootView>
@@ -171,5 +172,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textoCerrar: { color: colors.crema, fontSize: 20, fontWeight: '800' },
 });

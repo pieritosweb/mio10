@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icono, type NombreIcono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
 
@@ -40,8 +41,10 @@ export function Boton({
   deshabilitado,
   cargando,
   variante = 'principal',
+  icono,
 }: {
   texto: string;
+  icono?: NombreIcono;
   onPress: () => void;
   deshabilitado?: boolean;
   cargando?: boolean;
@@ -57,9 +60,16 @@ export function Boton({
       {cargando ? (
         <ActivityIndicator color={variante === 'principal' ? colors.crema : colors.verde} />
       ) : (
-        <Text style={[estilos.textoBoton, variante !== 'principal' && estilos[`texto_${variante}`]]}>
-          {texto}
-        </Text>
+        <View style={estilos.filaBoton}>
+          {icono && (
+            <Icono
+              nombre={icono}
+              tamano={20}
+              color={variante === 'principal' ? colors.crema : variante === 'peligro' ? '#C62828' : colors.verde}
+            />
+          )}
+          <Text style={[estilos.textoBoton, variante !== 'principal' && estilos[`texto_${variante}`]]}>{texto}</Text>
+        </View>
       )}
     </Pressable>
   );
@@ -103,6 +113,7 @@ export const estilos = StyleSheet.create({
   peligro: {},
   inactivo: { opacity: 0.5 },
   // Crema sobre verde: en negrita.
+  filaBoton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   textoBoton: { color: colors.crema, fontWeight: '800', fontSize: 16 },
   texto_secundario: { color: colors.verde },
   texto_peligro: { color: '#C62828', fontWeight: '700' },
