@@ -1,4 +1,526 @@
-// Placeholder: se reemplaza con la salida de
-//   npx supabase gen types typescript --project-id <id> > src/types/database.ts
-// cuando exista el esquema (siguiente plan).
-export type Database = unknown;
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      bloqueos: {
+        Row: {
+          bloqueado: string
+          bloqueador: string
+          creado_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          bloqueado: string
+          bloqueador?: string
+          creado_en?: string
+        }
+        Update: {
+          bloqueado?: string
+          bloqueador?: string
+          creado_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bloqueos_bloqueado_fkey"
+            columns: ["bloqueado"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bloqueos_bloqueador_fkey"
+            columns: ["bloqueador"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orden_items: {
+        Row: {
+          cantidad: number
+          id: string
+          orden: string
+          precio_unitario: number
+          producto: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cantidad: number
+          id?: string
+          orden: string
+          precio_unitario: number
+          producto?: string | null
+        }
+        Update: {
+          cantidad?: number
+          id?: string
+          orden?: string
+          precio_unitario?: number
+          producto?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orden_items_orden_fkey"
+            columns: ["orden"]
+            isOneToOne: false
+            referencedRelation: "ordenes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orden_items_producto_fkey"
+            columns: ["producto"]
+            isOneToOne: false
+            referencedRelation: "productos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ordenes: {
+        Row: {
+          actualizado_en: string
+          comprador: string | null
+          creado_en: string
+          direccion: string | null
+          estado: Database["public"]["Enums"]["estado_orden"]
+          id: string
+          pagar_antes: string | null
+          tienda: string | null
+          total: number
+          tracking: string | null
+          voucher_path: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          comprador?: string | null
+          creado_en?: string
+          direccion?: string | null
+          estado?: Database["public"]["Enums"]["estado_orden"]
+          id?: string
+          pagar_antes?: string | null
+          tienda?: string | null
+          total: number
+          tracking?: string | null
+          voucher_path?: string | null
+        }
+        Update: {
+          actualizado_en?: string
+          comprador?: string | null
+          creado_en?: string
+          direccion?: string | null
+          estado?: Database["public"]["Enums"]["estado_orden"]
+          id?: string
+          pagar_antes?: string | null
+          tienda?: string | null
+          total?: number
+          tracking?: string | null
+          voucher_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ordenes_comprador_fkey"
+            columns: ["comprador"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ordenes_tienda_fkey"
+            columns: ["tienda"]
+            isOneToOne: false
+            referencedRelation: "tiendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perfiles: {
+        Row: {
+          creado_en: string
+          id: string
+          nombre: string | null
+          rol: Database["public"]["Enums"]["rol_usuario"]
+          telefono: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          id: string
+          nombre?: string | null
+          rol?: Database["public"]["Enums"]["rol_usuario"]
+          telefono?: string | null
+        }
+        Update: {
+          creado_en?: string
+          id?: string
+          nombre?: string | null
+          rol?: Database["public"]["Enums"]["rol_usuario"]
+          telefono?: string | null
+        }
+        Relationships: []
+      }
+      productos: {
+        Row: {
+          actualizado_en: string
+          categoria: string | null
+          creado_en: string
+          descripcion: string | null
+          estado: Database["public"]["Enums"]["estado_producto"]
+          fotos: string[]
+          id: string
+          precio: number
+          stock: number
+          tienda: string
+          tipo: Database["public"]["Enums"]["tipo_producto"]
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          categoria?: string | null
+          creado_en?: string
+          descripcion?: string | null
+          estado?: Database["public"]["Enums"]["estado_producto"]
+          fotos?: string[]
+          id?: string
+          precio: number
+          stock?: number
+          tienda: string
+          tipo?: Database["public"]["Enums"]["tipo_producto"]
+          titulo: string
+        }
+        Update: {
+          actualizado_en?: string
+          categoria?: string | null
+          creado_en?: string
+          descripcion?: string | null
+          estado?: Database["public"]["Enums"]["estado_producto"]
+          fotos?: string[]
+          id?: string
+          precio?: number
+          stock?: number
+          tienda?: string
+          tipo?: Database["public"]["Enums"]["tipo_producto"]
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "productos_tienda_fkey"
+            columns: ["tienda"]
+            isOneToOne: false
+            referencedRelation: "tiendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reportes: {
+        Row: {
+          creado_en: string
+          estado: Database["public"]["Enums"]["estado_reporte"]
+          id: string
+          motivo: string
+          objetivo: string
+          reportante: string | null
+          tipo: Database["public"]["Enums"]["tipo_reporte"]
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          estado?: Database["public"]["Enums"]["estado_reporte"]
+          id?: string
+          motivo: string
+          objetivo: string
+          reportante?: string | null
+          tipo: Database["public"]["Enums"]["tipo_reporte"]
+        }
+        Update: {
+          creado_en?: string
+          estado?: Database["public"]["Enums"]["estado_reporte"]
+          id?: string
+          motivo?: string
+          objetivo?: string
+          reportante?: string | null
+          tipo?: Database["public"]["Enums"]["tipo_reporte"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reportes_reportante_fkey"
+            columns: ["reportante"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tiendas: {
+        Row: {
+          actualizado_en: string
+          ciudad: string | null
+          creado_en: string
+          descripcion: string | null
+          dueno: string
+          estado: Database["public"]["Enums"]["estado_tienda"]
+          id: string
+          logo_path: string | null
+          nombre: string
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          ciudad?: string | null
+          creado_en?: string
+          descripcion?: string | null
+          dueno?: string
+          estado?: Database["public"]["Enums"]["estado_tienda"]
+          id?: string
+          logo_path?: string | null
+          nombre: string
+          whatsapp?: string | null
+        }
+        Update: {
+          actualizado_en?: string
+          ciudad?: string | null
+          creado_en?: string
+          descripcion?: string | null
+          dueno?: string
+          estado?: Database["public"]["Enums"]["estado_tienda"]
+          id?: string
+          logo_path?: string | null
+          nombre?: string
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tiendas_dueno_fkey"
+            columns: ["dueno"]
+            isOneToOne: true
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      cancelar_orden: { Args: { p_orden: string }; Returns: undefined }
+      cancelar_ordenes_vencidas: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      comprar: {
+        Args: { p_cantidad?: number; p_producto: string }
+        Returns: string
+      }
+      confirmar_entrega: { Args: { p_orden: string }; Returns: undefined }
+      confirmar_pago: { Args: { p_orden: string }; Returns: undefined }
+      devolver_stock: { Args: { p_orden: string }; Returns: undefined }
+      es_cliente_mio: { Args: { p_perfil: string }; Returns: boolean }
+      es_dueno_tienda: { Args: { p_tienda: string }; Returns: boolean }
+      marcar_enviado: {
+        Args: { p_orden: string; p_tracking: string }
+        Returns: undefined
+      }
+      registrar_pago: {
+        Args: { p_direccion: string; p_orden: string; p_voucher_path: string }
+        Returns: undefined
+      }
+    }
+    Enums: {
+      estado_orden:
+        | "pendiente_pago"
+        | "pagado"
+        | "enviado"
+        | "entregado"
+        | "cancelado"
+      estado_producto: "borrador" | "publicado" | "agotado" | "archivado"
+      estado_reporte: "abierto" | "revisado" | "descartado"
+      estado_tienda: "pendiente" | "aprobada" | "suspendida"
+      rol_usuario: "comprador" | "vendedor" | "admin"
+      tipo_producto: "fijo" | "subasta"
+      tipo_reporte: "producto" | "tienda" | "usuario"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {
+      estado_orden: [
+        "pendiente_pago",
+        "pagado",
+        "enviado",
+        "entregado",
+        "cancelado",
+      ],
+      estado_producto: ["borrador", "publicado", "agotado", "archivado"],
+      estado_reporte: ["abierto", "revisado", "descartado"],
+      estado_tienda: ["pendiente", "aprobada", "suspendida"],
+      rol_usuario: ["comprador", "vendedor", "admin"],
+      tipo_producto: ["fijo", "subasta"],
+      tipo_reporte: ["producto", "tienda", "usuario"],
+    },
+  },
+} as const
