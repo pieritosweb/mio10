@@ -1,9 +1,251 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Image } from 'expo-image';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
-import { Pantalla } from '@/components/Pantalla';
+import { Boton, Campo, Chip, PantallaFormulario, Tarjeta } from '@/components/Formulario';
+import { useMiTienda } from '@/hooks/useMiTienda';
+import { elegirImagenes, subirImagen, type ImagenLocal } from '@/lib/archivos';
+import { urlFoto } from '@/lib/productos';
+import { archivarProducto, CATEGORIAS, guardarProducto, obtenerMiProducto } from '@/lib/vendedor';
+import { colors } from '@/theme/colors';
 
-// TODO: formulario con fotos, stock y tipo (fijo o subasta). id = "nuevo" para crear.
+const MAX_FOTOS = 8;
+
+// Una foto ya subida (ruta en el bucket) o una nueva elegida de la galería.
+type Foto = { ruta: string } | { local: ImagenLocal };
+
 export default function EditarProducto() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <Pantalla titulo={id === 'nuevo' ? 'Nuevo producto' : `Editar ${id}`} />;
+  const esNuevo = id === 'nuevo';
+  const { tienda } = useMiTienda();
+
+  const [cargando, setCargando] = useState(!esNuevo);
+  const [titulo, setTitulo] = useState('');
+  const [descripcion, setDescripcion] = useState('');
+  const [categoria, setCategoria] = useState<string | null>(null);
+  const [precio, setPrecio] = useState('');
+  const [stock, setStock] = useState('1');
+  const [publicar, setPublicar] = useState(true);
+  const [fotos, setFotos] = useState<Foto[]>([]);
+  const [guardando, setGuardando] = useState(false);
+
+  useEffect(() => {
+    if (esNuevo) return;
+    obtenerMiProducto(id)
+      .then((p) => {
+        if (!p) return;
+        setTitulo(p.titulo);
+        setDescripcion(p.descripcion ?? '');
+        setCategoria(p.categoria);
+        setPrecio(String(p.precio));
+        setStock(String(p.stock));
+        setPublicar(p.estado === 'publicado' || p.estado === 'agotado');
+        setFotos(p.fotos.map((ruta) => ({ ruta })));
+      })
+      .catch((e) => console.warn(e))
+      .finally(() => setCargando(false));
+  }, [id, esNuevo]);
+
+  const precioNum = Number(precio.replace(',', '.'));
+  const stockNum = Number(stock);
+  const valido =
+    titulo.trim().length >= 3 &&
+    precioNum > 0 &&
+    Number.isInteger(stockNum) &&
+    stockNum >= 0 &&
+    (!publicar || fotos.length > 0);
+
+  async function agregarFotos() {
+    const nuevas = await elegirImagenes(MAX_FOTOS - fotos.length);
+    setFotos((f) => [...f, ...nuevas.map((local) => ({ local }))].slice(0, MAX_FOTOS));
+  }
+
+  async function guardar() {
+    if (!tienda) return;
+    setGuardando(true);
+    try {
+      // Sube las fotos nuevas a fotos/{tienda}/... y conserva el orden.
+      const rutas: string[] = [];
+      for (const f of fotos) {
+        rutas.push('ruta' in f ? f.ruta : await subirImagen('fotos', tienda.id, f.local));
+      }
+      await guardarProducto(tienda.id, esNuevo ? null : id, {
+        titulo: titulo.trim(),
+        descripcion: descripcion.trim() || null,
+        categoria,
+        fotos: rutas,
+        precio: Math.round(precioNum * 100) / 100,
+        stock: stockNum,
+        estado: publicar ? (stockNum === 0 ? 'agotado' : 'publicado') : 'borrador',
+      });
+      router.back();
+    } catch (e) {
+      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo guardar.');
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  function archivar() {
+    Alert.alert('¿Archivar producto?', 'Dejará de mostrarse en tu tienda y en el feed.', [
+      { text: 'No', style: 'cancel' },
+      {
+        text: 'Archivar',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await archivarProducto(id);
+            router.back();
+          } catch (e) {
+            Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo archivar.');
+          }
+        },
+      },
+    ]);
+  }
+
+  if (cargando) return <ActivityIndicator style={styles.centro} color={colors.verde} />;
+
+  return (
+    <PantallaFormulario>
+      <Stack.Screen options={{ title: esNuevo ? 'Nuevo producto' : 'Editar producto' }} />
+
+      <Tarjeta titulo={`Fotos (${fotos.length}/${MAX_FOTOS})`}>
+        <View style={styles.galeria}>
+          {fotos.map((f, i) => (
+            <View key={'ruta' in f ? f.ruta : f.local.uri} style={styles.foto}>
+              <Image
+                source={'ruta' in f ? urlFoto(f.ruta) : f.local.uri}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+              />
+              {i === 0 && <Text style={styles.portada}>Portada</Text>}
+              <Pressable
+                style={styles.quitar}
+                hitSlop={8}
+                onPress={() => setFotos((fs) => fs.filter((_, j) => j !== i))}>
+                <Text style={styles.textoQuitar}>×</Text>
+              </Pressable>
+            </View>
+          ))}
+          {fotos.length < MAX_FOTOS && (
+            <Pressable style={[styles.foto, styles.agregar]} onPress={agregarFotos}>
+              <Text style={styles.textoAgregar}>+</Text>
+            </Pressable>
+          )}
+        </View>
+      </Tarjeta>
+
+      <Campo etiqueta="Título" value={titulo} onChangeText={setTitulo} maxLength={80} autoCapitalize="words" />
+      <Campo
+        etiqueta="Descripción"
+        value={descripcion}
+        onChangeText={setDescripcion}
+        multiline
+        maxLength={2000}
+        autoCapitalize="sentences"
+        placeholder="Tamaño, maceta, cuidados, estado de la planta…"
+      />
+
+      <View style={styles.campo}>
+        <Text style={styles.etiqueta}>Categoría</Text>
+        <View style={styles.chips}>
+          {CATEGORIAS.map((c) => (
+            <Chip key={c} texto={c} activo={categoria === c} onPress={() => setCategoria(categoria === c ? null : c)} />
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.fila}>
+        <View style={styles.flex}>
+          <Campo
+            etiqueta="Precio (S/)"
+            value={precio}
+            onChangeText={(t) => setPrecio(t.replace(/[^0-9.,]/g, ''))}
+            keyboardType="decimal-pad"
+            placeholder="0.00"
+            autoCorrect={false}
+            spellCheck={false}
+          />
+        </View>
+        <View style={styles.flex}>
+          <Campo
+            etiqueta="Stock"
+            value={stock}
+            onChangeText={(t) => setStock(t.replace(/\D/g, ''))}
+            keyboardType="number-pad"
+            ayuda={stock === '1' ? 'Con 1 es un drop relámpago.' : undefined}
+            autoCorrect={false}
+            spellCheck={false}
+          />
+        </View>
+      </View>
+
+      <View style={styles.filaSwitch}>
+        <View style={styles.flex}>
+          <Text style={styles.etiqueta}>Publicar</Text>
+          <Text style={styles.ayuda}>
+            {publicar ? 'Visible en el feed cuando tu tienda esté aprobada.' : 'Se guarda como borrador.'}
+          </Text>
+        </View>
+        <Switch
+          value={publicar}
+          onValueChange={setPublicar}
+          trackColor={{ true: colors.verde, false: '#D9E4DC' }}
+          thumbColor="#FFFFFF"
+        />
+      </View>
+      {publicar && fotos.length === 0 && <Text style={styles.ayuda}>Agrega al menos una foto para publicar.</Text>}
+
+      <Boton texto="Guardar" onPress={guardar} deshabilitado={!valido || !tienda} cargando={guardando} />
+      {!esNuevo && <Boton texto="Archivar producto" variante="peligro" onPress={archivar} />}
+    </PantallaFormulario>
+  );
 }
+
+const styles = StyleSheet.create({
+  centro: { flex: 1, backgroundColor: colors.crema },
+  flex: { flex: 1 },
+  galeria: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  foto: { width: 84, height: 84, borderRadius: 12, overflow: 'hidden', backgroundColor: '#EEE' },
+  portada: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(15,61,46,0.8)',
+    color: colors.crema,
+    fontSize: 11,
+    fontWeight: '800',
+    textAlign: 'center',
+    paddingVertical: 2,
+  },
+  quitar: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textoQuitar: { color: '#FFFFFF', fontSize: 16, fontWeight: '800', lineHeight: 18 },
+  agregar: {
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.verde,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textoAgregar: { fontSize: 32, color: colors.verde },
+  campo: { gap: 6 },
+  etiqueta: { fontSize: 14, fontWeight: '700', color: colors.verdeProfundo },
+  ayuda: { fontSize: 12, color: '#5B6F65' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  fila: { flexDirection: 'row', gap: 12 },
+  filaSwitch: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+});

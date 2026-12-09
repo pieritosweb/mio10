@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, type Href } from 'expo-router';
 import { Button } from 'react-native';
 
 import { Pantalla } from '@/components/Pantalla';
@@ -9,7 +9,7 @@ export default function Perfil() {
   const { salir } = useAuth();
   return (
     <Pantalla titulo="Perfil">
-      <Link href="/vendedor/productos">Mi tienda (vendedor)</Link>
+      <Link href={'/vendedor' as Href}>Mi tienda (vendedor)</Link>
       <Button title="Cerrar sesión" onPress={salir} />
     </Pantalla>
   );

@@ -10,6 +10,7 @@ export default function LayoutVendedor() {
         headerTitleStyle: { fontFamily: 'Nunito_800ExtraBold' },
         contentStyle: { backgroundColor: colors.crema },
       }}>
+      <Stack.Screen name="index" options={{ title: 'Mi tienda' }} />
       <Stack.Screen name="productos/index" options={{ title: 'Mis productos' }} />
       <Stack.Screen name="productos/[id]" options={{ title: 'Producto' }} />
       <Stack.Screen name="pedidos" options={{ title: 'Pedidos recibidos' }} />

@@ -1,15 +1,84 @@
-import { Link } from 'expo-router';
+import { Link, router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-import { Pantalla } from '@/components/Pantalla';
+import { FotoProducto } from '@/components/FotoProducto';
+import { Boton } from '@/components/Formulario';
+import { useMiTienda } from '@/hooks/useMiTienda';
+import { formatoPrecio } from '@/lib/productos';
+import { listarMisProductos, type MiProducto } from '@/lib/vendedor';
+import { colors } from '@/theme/colors';
 
-// TODO: lista de productos de mi tienda.
+const ETIQUETA = { publicado: 'Publicado', borrador: 'Borrador', agotado: 'Agotado', archivado: 'Archivado' };
+
 export default function MisProductos() {
+  const { tienda } = useMiTienda();
+  const tiendaId = tienda?.id;
+  const [productos, setProductos] = useState<MiProducto[]>([]);
+  const [cargando, setCargando] = useState(false);
+
+  const cargar = useCallback(() => {
+    if (!tiendaId) return;
+    setCargando(true);
+    listarMisProductos(tiendaId)
+      .then(setProductos)
+      .catch((e) => console.warn(e))
+      .finally(() => setCargando(false));
+  }, [tiendaId]);
+
+  useFocusEffect(cargar);
+
   return (
-    <Pantalla titulo="Mis productos">
-      <Link href="/vendedor/productos/nuevo">Crear producto</Link>
-      <Link href="/vendedor/pedidos">Pedidos recibidos</Link>
-      <Link href="/vendedor/editar-tienda">Editar tienda</Link>
-      <Link href="/vendedor/registro-tienda">Registrar tienda</Link>
-    </Pantalla>
+    <FlatList
+      style={styles.lista}
+      contentContainerStyle={styles.contenido}
+      data={productos}
+      keyExtractor={(p) => p.id}
+      refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colors.verde]} />}
+      ListHeaderComponent={
+        <Boton texto="+ Nuevo producto" onPress={() => router.push('/vendedor/productos/nuevo')} />
+      }
+      renderItem={({ item }) => (
+        <Link href={`/vendedor/productos/${item.id}`} asChild>
+          <Pressable style={styles.fila}>
+            <FotoProducto ruta={item.fotos[0]} style={styles.miniatura} />
+            <View style={styles.flex}>
+              <Text style={styles.titulo} numberOfLines={1}>
+                {item.titulo}
+              </Text>
+              <Text style={styles.precio}>{formatoPrecio(item.precio)}</Text>
+              <Text style={styles.detalle}>Stock: {item.stock}</Text>
+            </View>
+            <Text style={[styles.estado, item.estado === 'publicado' && styles.publicado]}>
+              {ETIQUETA[item.estado]}
+            </Text>
+          </Pressable>
+        </Link>
+      )}
+      ListEmptyComponent={
+        cargando ? undefined : <Text style={styles.vacio}>Aún no tienes productos. ¡Sube tu primera planta!</Text>
+      }
+    />
   );
 }
+
+const styles = StyleSheet.create({
+  lista: { backgroundColor: colors.crema },
+  contenido: { padding: 12, gap: 10 },
+  flex: { flex: 1 },
+  fila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 10,
+  },
+  miniatura: { width: 60, height: 60, borderRadius: 12 },
+  titulo: { fontSize: 15, fontWeight: '700', color: colors.verdeProfundo },
+  precio: { fontFamily: 'Nunito_900Black', fontSize: 16, color: colors.coral },
+  detalle: { fontSize: 12, color: '#5B6F65' },
+  estado: { fontSize: 12, fontWeight: '700', color: '#5B6F65' },
+  publicado: { color: colors.verde },
+  vacio: { textAlign: 'center', color: colors.verdeProfundo, padding: 32 },
+});

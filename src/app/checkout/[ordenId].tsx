@@ -1,4 +1,3 @@
-import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
@@ -18,6 +17,7 @@ import {
 } from 'react-native';
 
 import { FotoProducto } from '@/components/FotoProducto';
+import { elegirImagenes, type ImagenLocal } from '@/lib/archivos';
 import {
   cancelarOrden,
   enlaceWhatsApp,
@@ -30,8 +30,6 @@ import { formatoPrecio } from '@/lib/productos';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
 
-type Voucher = { uri: string; mimeType?: string };
-
 // Pago Yape/Plin directo al vendedor (MVP).
 // Suposición: el número de Yape/Plin de la tienda es su WhatsApp.
 export default function Checkout() {
@@ -39,7 +37,7 @@ export default function Checkout() {
   const [orden, setOrden] = useState<Orden | null>(null);
   const [cargando, setCargando] = useState(true);
   const [direccion, setDireccion] = useState('');
-  const [voucher, setVoucher] = useState<Voucher | null>(null);
+  const [voucher, setVoucher] = useState<ImagenLocal | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [cambiandoVoucher, setCambiandoVoucher] = useState(false);
   const alturaHeader = useHeaderHeight();
@@ -69,21 +67,15 @@ export default function Checkout() {
   const listo = direccion.trim().length >= 10 && !!voucher;
 
   async function elegirVoucher() {
-    const resultado = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.7,
-    });
-    if (!resultado.canceled) {
-      const a = resultado.assets[0];
-      setVoucher({ uri: a.uri, mimeType: a.mimeType });
-    }
+    const [imagen] = await elegirImagenes(1);
+    if (imagen) setVoucher(imagen);
   }
 
   async function enviar() {
     if (!voucher) return;
     setEnviando(true);
     try {
-      const ruta = await subirVoucher(ordenId, voucher.uri, voucher.mimeType);
+      const ruta = await subirVoucher(ordenId, voucher);
       await registrarPago(ordenId, direccion, ruta);
       await cargar();
       setCambiandoVoucher(false);

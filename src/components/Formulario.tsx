@@ -1,0 +1,137 @@
+import { useHeaderHeight } from 'expo-router/react-navigation';
+import type { ReactNode } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+} from 'react-native';
+
+import { colors } from '@/theme/colors';
+import { tipografia } from '@/theme/typography';
+
+// Piezas de formulario compartidas por las pantallas del vendedor.
+
+export function Campo({ etiqueta, ayuda, ...props }: TextInputProps & { etiqueta: string; ayuda?: string }) {
+  return (
+    <View style={estilos.campo}>
+      <Text style={estilos.etiqueta}>{etiqueta}</Text>
+      <TextInput
+        placeholderTextColor="#8A9A92"
+        autoCorrect
+        spellCheck
+        {...props}
+        style={[estilos.input, props.multiline && estilos.multilinea, props.style]}
+      />
+      {ayuda && <Text style={estilos.ayuda}>{ayuda}</Text>}
+    </View>
+  );
+}
+
+export function Boton({
+  texto,
+  onPress,
+  deshabilitado,
+  cargando,
+  variante = 'principal',
+}: {
+  texto: string;
+  onPress: () => void;
+  deshabilitado?: boolean;
+  cargando?: boolean;
+  variante?: 'principal' | 'secundario' | 'peligro';
+}) {
+  const inactivo = deshabilitado || cargando;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={inactivo}
+      style={[estilos.boton, estilos[variante], inactivo && estilos.inactivo]}>
+      {cargando ? (
+        <ActivityIndicator color={variante === 'principal' ? colors.crema : colors.verde} />
+      ) : (
+        <Text style={[estilos.textoBoton, variante !== 'principal' && estilos[`texto_${variante}`]]}>
+          {texto}
+        </Text>
+      )}
+    </Pressable>
+  );
+}
+
+export function Chip({ texto, activo, onPress }: { texto: string; activo: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={[estilos.chip, activo && estilos.chipActivo]}>
+      <Text style={[estilos.textoChip, activo && estilos.textoChipActivo]}>{texto}</Text>
+    </Pressable>
+  );
+}
+
+export function Tarjeta({ titulo, children }: { titulo?: string; children: ReactNode }) {
+  return (
+    <View style={estilos.tarjeta}>
+      {titulo && <Text style={estilos.tituloTarjeta}>{titulo}</Text>}
+      {children}
+    </View>
+  );
+}
+
+export const estilos = StyleSheet.create({
+  campo: { gap: 6 },
+  etiqueta: { fontSize: 14, fontWeight: '700', color: colors.verdeProfundo },
+  ayuda: { fontSize: 12, color: '#5B6F65' },
+  input: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#D9E4DC',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: colors.verdeProfundo,
+  },
+  multilinea: { minHeight: 90, textAlignVertical: 'top' },
+  boton: { borderRadius: 12, paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center' },
+  principal: { backgroundColor: colors.verde },
+  secundario: { borderWidth: 1.5, borderColor: colors.verde },
+  peligro: {},
+  inactivo: { opacity: 0.5 },
+  // Crema sobre verde: en negrita.
+  textoBoton: { color: colors.crema, fontWeight: '800', fontSize: 16 },
+  texto_secundario: { color: colors.verde },
+  texto_peligro: { color: '#C62828', fontWeight: '700' },
+  chip: {
+    borderWidth: 1.5,
+    borderColor: colors.verde,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  chipActivo: { backgroundColor: colors.verde },
+  textoChip: { color: colors.verde, fontWeight: '700' },
+  textoChipActivo: { color: colors.crema },
+  tarjeta: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, gap: 12 },
+  tituloTarjeta: { ...tipografia.subtitulo, fontSize: 17, color: colors.verdeProfundo },
+});
+
+/** Pantalla con scroll que no queda tapada por el teclado (Android a borde completo). */
+export function PantallaFormulario({ children }: { children: ReactNode }) {
+  const alturaHeader = useHeaderHeight();
+  return (
+    <KeyboardAvoidingView style={estilosPantalla.flex} behavior="padding" keyboardVerticalOffset={alturaHeader}>
+      <ScrollView contentContainerStyle={estilosPantalla.contenido} keyboardShouldPersistTaps="handled">
+        {children}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const estilosPantalla = StyleSheet.create({
+  flex: { flex: 1, backgroundColor: colors.crema },
+  contenido: { padding: 16, gap: 16, paddingBottom: 48 },
+});
