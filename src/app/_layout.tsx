@@ -18,8 +18,8 @@ export default function RootLayout() {
 
 function Navegacion() {
   const [fuentesListas] = useFonts(fuentes);
-  const { session, cargando, invitadoDev } = useAuth();
-  const autenticado = !!session || invitadoDev;
+  const { session, cargando } = useAuth();
+  const autenticado = !!session;
   const listo = fuentesListas && !cargando;
 
   useEffect(() => {
@@ -28,7 +28,6 @@ function Navegacion() {
 
   if (!listo) return null;
 
-  // TODO: cuando exista `perfiles.rol`, proteger /vendedor según el rol.
   return (
     <Stack
       screenOptions={{
@@ -36,13 +35,15 @@ function Navegacion() {
         headerTitleStyle: { fontFamily: 'Nunito_800ExtraBold' },
         contentStyle: { backgroundColor: colors.crema },
       }}>
+      {/* Catálogo abierto: se navega sin cuenta y se pide sesión para comprar. */}
+      <Stack.Screen name="(comprador)/(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="producto/[id]" options={{ title: 'Producto' }} />
+      <Stack.Screen name="tienda/[id]" options={{ title: 'Tienda' }} />
       <Stack.Protected guard={!autenticado}>
-        <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
+        {/* Se abre encima; al entrar desaparece y se vuelve a donde estaba. */}
+        <Stack.Screen name="(auth)/login" options={{ headerShown: false, presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={autenticado}>
-        <Stack.Screen name="(comprador)/(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="producto/[id]" options={{ title: 'Producto' }} />
-        <Stack.Screen name="tienda/[id]" options={{ title: 'Tienda' }} />
         <Stack.Screen name="checkout/[ordenId]" options={{ title: 'Checkout' }} />
         <Stack.Screen name="vendedor" options={{ headerShown: false }} />
         <Stack.Screen name="ajustes/bloqueados" options={{ title: 'Usuarios bloqueados' }} />

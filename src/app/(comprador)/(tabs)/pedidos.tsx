@@ -4,6 +4,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 
 import { FotoProducto } from '@/components/FotoProducto';
 import { PedidosRecibidos } from '@/components/PedidosRecibidos';
+import { PideSesion } from '@/components/PideSesion';
 import { useMiTienda } from '@/hooks/useMiTienda';
 import { useAuth } from '@/lib/auth';
 import { ETIQUETA_ESTADO, listarMisOrdenes, type OrdenResumen } from '@/lib/ordenes';
@@ -17,6 +18,20 @@ type Vista = 'recibidos' | 'realizados';
  * sin tienda, solo muestra las compras.
  */
 export default function Pedidos() {
+  const { session } = useAuth();
+  if (!session) {
+    return (
+      <PideSesion
+        icono="pedidos"
+        titulo="Tus pedidos"
+        texto="Inicia sesión para ver tus compras y seguir tus envíos."
+      />
+    );
+  }
+  return <PedidosConSesion />;
+}
+
+function PedidosConSesion() {
   const { tienda, cargando } = useMiTienda();
   const [vista, setVista] = useState<Vista | null>(null);
 

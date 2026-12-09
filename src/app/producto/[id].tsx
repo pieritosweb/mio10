@@ -32,8 +32,8 @@ export default function Producto() {
       .then(setProducto)
       .catch((e) => console.warn(e))
       .finally(() => setCargando(false));
-    misReportesAbiertos().then(setReportados);
-  }, [id]);
+    if (session) misReportesAbiertos().then(setReportados);
+  }, [id, session]);
 
   if (cargando) {
     return <ActivityIndicator style={styles.centro} color={colors.verde} />;
@@ -49,7 +49,8 @@ export default function Producto() {
 
   async function decirMio() {
     if (!session) {
-      Alert.alert('Inicia sesión', 'Necesitas una cuenta para comprar.');
+      // Al iniciar sesión, el login se cierra y vuelve a este producto.
+      router.push('/login');
       return;
     }
     setComprando(true);
@@ -138,7 +139,7 @@ export default function Producto() {
             </View>
           )}
           {producto.descripcion && <Text style={styles.texto}>{producto.descripcion}</Text>}
-          {!esMio && (
+          {!esMio && session && (
             <View style={styles.moderacion}>
               {todoReportado ? (
                 <Text style={styles.reportado}>Reportado ✓</Text>

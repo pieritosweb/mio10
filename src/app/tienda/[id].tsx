@@ -37,7 +37,11 @@ export default function Tienda() {
       const t = await obtenerTienda(id);
       setTienda(t);
       if (t) {
-        const [lista, bloqueo] = await Promise.all([listarProductosTienda(id), hayBloqueo(t.dueno)]);
+        // hay_bloqueo es solo para usuarios con sesión; un invitado no tiene bloqueos.
+        const [lista, bloqueo] = await Promise.all([
+          listarProductosTienda(id),
+          session ? hayBloqueo(t.dueno) : Promise.resolve(false),
+        ]);
         setProductos(lista);
         setBloqueada(bloqueo);
       }
@@ -46,7 +50,7 @@ export default function Tienda() {
     } finally {
       setCargando(false);
     }
-  }, [id]);
+  }, [id, session]);
 
   useFocusEffect(
     useCallback(() => {

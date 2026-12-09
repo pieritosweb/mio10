@@ -44,7 +44,18 @@ export async function enviarVerificacion(tiendaId: string, d: DatosVerificacion)
     p_dni_reverso_path: reverso,
     p_selfie_path: selfie,
   });
-  if (error) throw new Error(error.code === 'P0001' ? error.message : 'No pudimos enviar tu verificación.');
+  if (error) {
+    // Sin verificación guardada, las fotos recién subidas no sirven: se borran.
+    await supabase.storage.from('identidad').remove([frente, reverso, selfie]);
+    throw new Error(mensajeVerificacion(error));
+  }
+}
+
+function mensajeVerificacion(error: { code: string; message: string }) {
+  if (error.message.includes('verificaciones_dni_unico')) return 'Ese DNI ya está registrado en otra tienda.';
+  if (error.message.includes('verificaciones_ruc_unico')) return 'Ese RUC ya está registrado en otra tienda.';
+  if (error.code === 'P0001') return error.message;
+  return 'No pudimos enviar tu verificación.';
 }
 
 export const dniValido = (dni: string) => /^\d{8}$/.test(dni);

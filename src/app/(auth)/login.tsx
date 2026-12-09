@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,7 +11,6 @@ import {
   View,
 } from 'react-native';
 
-import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
@@ -21,10 +20,9 @@ function aE164(digitos: string) {
   return /^9\d{8}$/.test(digitos) ? `+51${digitos}` : null;
 }
 
-// Al verificar el código, onAuthStateChange actualiza la sesión
-// y el layout raíz redirige solo a la app.
+// Al verificar el código, onAuthStateChange actualiza la sesión y el layout raíz
+// retira esta pantalla: se vuelve a donde estaba el usuario.
 export default function Login() {
-  const { entrarComoInvitadoDev } = useAuth();
   const [paso, setPaso] = useState<'telefono' | 'codigo'>('telefono');
   const [digitos, setDigitos] = useState('');
   const [codigo, setCodigo] = useState('');
@@ -135,11 +133,11 @@ export default function Login() {
 
       {/* TODO: login con Google (fase 1, después del OTP). */}
 
-      {__DEV__ && (
-        <Pressable onPress={entrarComoInvitadoDev} style={styles.dev}>
-          <Text style={styles.enlace}>Entrar sin cuenta (dev)</Text>
-        </Pressable>
-      )}
+      <Pressable
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        style={styles.seguir}>
+        <Text style={styles.enlace}>Seguir mirando sin cuenta</Text>
+      </Pressable>
     </KeyboardAvoidingView>
   );
 }
@@ -204,7 +202,7 @@ const styles = StyleSheet.create({
   filaEnlaces: { flexDirection: 'row', justifyContent: 'space-between' },
   enlace: { color: colors.verde, fontWeight: '700', fontSize: 15 },
   error: { color: '#C62828', textAlign: 'center', marginTop: 8 },
-  dev: { alignSelf: 'center', marginTop: 32 },
+  seguir: { alignSelf: 'center', marginTop: 32 },
   legal: { fontSize: 12, color: '#5B6F65', textAlign: 'center', marginTop: 24 },
   enlaceLegal: { color: colors.verde, fontWeight: '700' },
 });

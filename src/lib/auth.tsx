@@ -6,9 +6,6 @@ import { supabase } from './supabase';
 type Auth = {
   session: Session | null;
   cargando: boolean;
-  /** Solo en desarrollo: entrar sin Supabase para navegar las pantallas. */
-  invitadoDev: boolean;
-  entrarComoInvitadoDev: () => void;
   salir: () => Promise<void>;
 };
 
@@ -17,7 +14,6 @@ const AuthContext = createContext<Auth | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [cargando, setCargando] = useState(true);
-  const [invitadoDev, setInvitadoDev] = useState(false);
 
   useEffect(() => {
     supabase.auth
@@ -31,12 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const valor: Auth = {
     session,
     cargando,
-    invitadoDev,
-    entrarComoInvitadoDev: () => {
-      if (__DEV__) setInvitadoDev(true);
-    },
     salir: async () => {
-      setInvitadoDev(false);
       await supabase.auth.signOut();
     },
   };

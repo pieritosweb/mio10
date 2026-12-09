@@ -5,6 +5,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Burbuja } from '@/components/Burbuja';
 import { Boton, Campo, Tarjeta } from '@/components/Formulario';
 import { Icono, type NombreIcono } from '@/components/Icono';
+import { PideSesion } from '@/components/PideSesion';
 import { useAuth } from '@/lib/auth';
 import { borrarMiCuenta } from '@/lib/moderacion';
 import { supabase } from '@/lib/supabase';
@@ -12,6 +13,20 @@ import { contarPorRevisar } from '@/lib/verificacion';
 import { colors } from '@/theme/colors';
 
 export default function Perfil() {
+  const { session } = useAuth();
+  if (!session) {
+    return (
+      <PideSesion
+        icono="perfil"
+        titulo="Tu cuenta Mío 10"
+        texto="Inicia sesión con tu celular para comprar, seguir tus pedidos o abrir tu tienda."
+      />
+    );
+  }
+  return <PerfilConSesion />;
+}
+
+function PerfilConSesion() {
   const { session, salir } = useAuth();
   const uid = session?.user.id;
   const [nombre, setNombre] = useState('');
