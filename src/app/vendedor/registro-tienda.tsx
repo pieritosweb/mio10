@@ -11,7 +11,7 @@ export default function RegistroTienda() {
   return (
     <PantallaFormulario>
       <Text style={styles.intro}>
-        Abre tu tienda en Mío 10. La revisamos y, cuando esté aprobada, tus plantas aparecen en el feed.
+        Abre tu tienda en Mío 10. Después te pediremos verificar tu identidad con tu DNI; cuando la aprobemos, tus plantas aparecen en el feed.
       </Text>
       <FormTienda
         textoBoton="Registrar tienda"
@@ -22,8 +22,10 @@ export default function RegistroTienda() {
             const ruta = await subirImagen('fotos', tienda.id, logo);
             await actualizarTienda(tienda.id, { logo_path: ruta });
           }
+          // Paso siguiente: verificar identidad. Al volver, cae en el panel (/vendedor).
           // Las rutas tipadas registran vendedor/index como /vendedor/index; la ruta real es /vendedor.
           router.replace('/vendedor' as Href);
+          router.push('/vendedor/verificacion');
         }}
       />
     </PantallaFormulario>

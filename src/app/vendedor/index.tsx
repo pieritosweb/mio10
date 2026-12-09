@@ -1,14 +1,16 @@
-import { Link, Redirect } from 'expo-router';
+import { Link, Redirect, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FotoProducto } from '@/components/FotoProducto';
 import { useMiTienda } from '@/hooks/useMiTienda';
+import { obtenerMiVerificacion, type MiVerificacion } from '@/lib/verificacion';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
 
 const ESTADO = {
   pendiente: {
-    texto: 'En revisión: te avisaremos cuando tu tienda esté aprobada. Mientras, ya puedes cargar productos.',
+    texto: 'Tu tienda aún no está visible. Mientras la aprobamos, ya puedes cargar productos.',
     fondo: colors.amarillo,
   },
   aprobada: { texto: 'Tu tienda está visible para todos.', fondo: '#D7F2DF' },
@@ -17,6 +19,17 @@ const ESTADO = {
 
 export default function PanelVendedor() {
   const { tienda, cargando } = useMiTienda();
+  const tiendaId = tienda?.id;
+  const [verificacion, setVerificacion] = useState<MiVerificacion | null | undefined>(undefined);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!tiendaId) return;
+      obtenerMiVerificacion(tiendaId)
+        .then(setVerificacion)
+        .catch((e) => console.warn(e));
+    }, [tiendaId]),
+  );
 
   if (cargando) return <ActivityIndicator style={styles.centro} color={colors.verde} />;
   if (!tienda) return <Redirect href="/vendedor/registro-tienda" />;
@@ -32,11 +45,63 @@ export default function PanelVendedor() {
       </View>
       <View style={[styles.aviso, { backgroundColor: estado.fondo }]}>
         <Text style={styles.textoAviso}>{estado.texto}</Text>
+        {tienda.estado === 'suspendida' && tienda.motivo_suspension && (
+          <Text style={styles.textoAviso}>Motivo: {tienda.motivo_suspension}</Text>
+        )}
       </View>
+      {verificacion !== undefined && <AvisoVerificacion verificacion={verificacion} />}
       <Opcion href="/vendedor/productos" titulo="Mis productos" detalle="Crea, edita y publica tus plantas" />
       <Opcion href="/vendedor/pedidos" titulo="Pedidos recibidos" detalle="Confirma pagos y marca envíos" />
       <Opcion href="/vendedor/editar-tienda" titulo="Editar tienda" detalle="Nombre, logo, WhatsApp y descripción" />
     </ScrollView>
+  );
+}
+
+// Colores por estado de la verificación, distintos de las opciones blancas del menú.
+const TEMAS = {
+  accion: { fondo: '#FFF1BF', borde: colors.amarillo, texto: colors.verdeProfundo },
+  espera: { fondo: '#DCEBFA', borde: '#7FB0E3', texto: '#163A5F' },
+  error: { fondo: '#FDE2DC', borde: '#E5533D', texto: '#8A1F11' },
+  ok: { fondo: '#D7F2DF', borde: colors.verde, texto: colors.verdeProfundo },
+};
+
+function AvisoVerificacion({ verificacion }: { verificacion: MiVerificacion | null }) {
+  const contenido = !verificacion
+    ? {
+        titulo: 'Verifica tu identidad',
+        detalle: 'Sube tu DNI y una selfie para que aprobemos tu tienda.',
+        tema: TEMAS.accion,
+      }
+    : verificacion.estado === 'rechazada'
+      ? {
+          titulo: 'Verificación rechazada',
+          detalle: `${verificacion.motivo_rechazo ?? 'Revisa tus datos.'} Toca para corregir y reenviar.`,
+          tema: TEMAS.error,
+        }
+      : verificacion.estado === 'pendiente'
+        ? { titulo: 'Identidad en revisión ⏳', detalle: 'Un admin está revisando tus documentos.', tema: TEMAS.espera }
+        : {
+            titulo: 'Identidad verificada ✓',
+            detalle: 'Los compradores te ven como vendedor verificado.',
+            tema: TEMAS.ok,
+          };
+
+  return (
+    <Link href="/vendedor/verificacion" asChild>
+      {/* Link asChild no acepta arreglos de estilos: se aplanan. */}
+      <Pressable
+        style={StyleSheet.flatten([
+          styles.opcion,
+          styles.conBorde,
+          { backgroundColor: contenido.tema.fondo, borderColor: contenido.tema.borde },
+        ])}>
+        <View style={styles.flex}>
+          <Text style={[styles.tituloOpcion, { color: contenido.tema.texto }]}>{contenido.titulo}</Text>
+          <Text style={[styles.detalle, { color: contenido.tema.texto }]}>{contenido.detalle}</Text>
+        </View>
+        <Text style={[styles.flecha, { color: contenido.tema.texto }]}>›</Text>
+      </Pressable>
+    </Link>
   );
 }
 
@@ -71,6 +136,7 @@ const styles = StyleSheet.create({
   nombre: { ...tipografia.titulo, fontSize: 26, color: colors.verdeProfundo, marginTop: 8 },
   ciudad: { color: '#5B6F65' },
   aviso: { borderRadius: 12, padding: 12 },
+  conBorde: { borderWidth: 1.5 },
   textoAviso: { color: colors.verdeProfundo, fontWeight: '600' },
   opcion: {
     flexDirection: 'row',

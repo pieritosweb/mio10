@@ -1,0 +1,39 @@
+import { Redirect, Stack } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet } from 'react-native';
+
+import { useAuth } from '@/lib/auth';
+import { soyAdmin } from '@/lib/verificacion';
+import { colors } from '@/theme/colors';
+
+// La seguridad real está en la base (RLS y RPC con es_admin()); esto solo evita mostrar
+// pantallas vacías a quien no es admin.
+export default function LayoutAdmin() {
+  const { session } = useAuth();
+  const uid = session?.user.id;
+  const [esAdmin, setEsAdmin] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!uid) return;
+    soyAdmin(uid).then(setEsAdmin);
+  }, [uid]);
+
+  if (!uid || esAdmin === false) return <Redirect href="/" />;
+  if (esAdmin === null) return <ActivityIndicator style={styles.centro} color={colors.verde} />;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerTintColor: colors.verdeProfundo,
+        headerTitleStyle: { fontFamily: 'Nunito_800ExtraBold' },
+        contentStyle: { backgroundColor: colors.crema },
+      }}>
+      <Stack.Screen name="index" options={{ title: 'Panel admin' }} />
+      <Stack.Screen name="[tiendaId]" options={{ title: 'Solicitud' }} />
+    </Stack>
+  );
+}
+
+const styles = StyleSheet.create({
+  centro: { flex: 1, backgroundColor: colors.crema },
+});

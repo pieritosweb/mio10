@@ -17,8 +17,24 @@ export async function elegirImagenes(max = 1): Promise<ImagenLocal[]> {
   return r.assets.slice(0, max).map((a) => ({ uri: a.uri, mimeType: a.mimeType }));
 }
 
+/** Abre la cámara (pide permiso). Devuelve null si cancela o niega el permiso. */
+export async function tomarFoto(opciones?: { frontal?: boolean }): Promise<ImagenLocal | null> {
+  const permiso = await ImagePicker.requestCameraPermissionsAsync();
+  if (!permiso.granted) return null;
+  const r = await ImagePicker.launchCameraAsync({
+    mediaTypes: ['images'],
+    quality: 0.7,
+    cameraType: opciones?.frontal ? ImagePicker.CameraType.front : ImagePicker.CameraType.back,
+  });
+  if (r.canceled) return null;
+  const a = r.assets[0];
+  return { uri: a.uri, mimeType: a.mimeType };
+}
+
+export type Bucket = 'fotos' | 'vouchers' | 'identidad';
+
 /** Sube una imagen local a {bucket}/{carpeta}/... y devuelve la ruta. */
-export async function subirImagen(bucket: 'fotos' | 'vouchers', carpeta: string, imagen: ImagenLocal) {
+export async function subirImagen(bucket: Bucket, carpeta: string, imagen: ImagenLocal) {
   const mimeType = imagen.mimeType ?? 'image/jpeg';
   const extension = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
   const ruta = `${carpeta}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;

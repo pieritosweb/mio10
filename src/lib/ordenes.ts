@@ -30,6 +30,12 @@ export async function registrarPago(ordenId: string, direccion: string, voucherP
   if (error) throw new Error(error.message);
 }
 
+/** Comprador: confirma que recibió su planta (en camino → entregado). */
+export async function confirmarEntrega(ordenId: string) {
+  const { error } = await supabase.rpc('confirmar_entrega', { p_orden: ordenId });
+  if (error) throw new Error(error.message);
+}
+
 export async function cancelarOrden(ordenId: string) {
   const { error } = await supabase.rpc('cancelar_orden', { p_orden: ordenId });
   if (error) throw new Error(error.message);
@@ -55,8 +61,10 @@ export type OrdenResumen = Awaited<ReturnType<typeof listarMisOrdenes>>[number];
 
 export const ETIQUETA_ESTADO = {
   pendiente_pago: 'Espera pago',
+  en_validacion: 'En validación',
   pagado: 'Pagado',
   enviado: 'En camino',
   entregado: 'Entregado',
   cancelado: 'Cancelado',
+  anulado: 'Anulado',
 } as const;

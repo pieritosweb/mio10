@@ -16,6 +16,7 @@ export default function LayoutVendedor() {
       <Stack.Screen name="pedidos" options={{ title: 'Pedidos recibidos' }} />
       <Stack.Screen name="registro-tienda" options={{ title: 'Registra tu tienda' }} />
       <Stack.Screen name="editar-tienda" options={{ title: 'Editar tienda' }} />
+      <Stack.Screen name="verificacion" options={{ title: 'Verifica tu identidad' }} />
     </Stack>
   );
 }

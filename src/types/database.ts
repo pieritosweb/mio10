@@ -299,7 +299,9 @@ export type Database = {
           estado: Database["public"]["Enums"]["estado_tienda"]
           id: string
           logo_path: string | null
+          motivo_suspension: string | null
           nombre: string
+          ruc_verificado: boolean
           whatsapp: string | null
         }
         ComputedFields: never
@@ -312,7 +314,9 @@ export type Database = {
           estado?: Database["public"]["Enums"]["estado_tienda"]
           id?: string
           logo_path?: string | null
+          motivo_suspension?: string | null
           nombre: string
+          ruc_verificado?: boolean
           whatsapp?: string | null
         }
         Update: {
@@ -324,7 +328,9 @@ export type Database = {
           estado?: Database["public"]["Enums"]["estado_tienda"]
           id?: string
           logo_path?: string | null
+          motivo_suspension?: string | null
           nombre?: string
+          ruc_verificado?: boolean
           whatsapp?: string | null
         }
         Relationships: [
@@ -337,11 +343,83 @@ export type Database = {
           },
         ]
       }
+      verificaciones: {
+        Row: {
+          actualizado_en: string
+          consentimiento_en: string
+          creado_en: string
+          dni: string
+          dni_frente_path: string
+          dni_reverso_path: string
+          estado: Database["public"]["Enums"]["estado_verificacion"]
+          id: string
+          motivo_rechazo: string | null
+          nombre_completo: string
+          revisado_en: string | null
+          revisado_por: string | null
+          ruc: string | null
+          selfie_path: string
+          tienda: string
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          consentimiento_en?: string
+          creado_en?: string
+          dni: string
+          dni_frente_path: string
+          dni_reverso_path: string
+          estado?: Database["public"]["Enums"]["estado_verificacion"]
+          id?: string
+          motivo_rechazo?: string | null
+          nombre_completo: string
+          revisado_en?: string | null
+          revisado_por?: string | null
+          ruc?: string | null
+          selfie_path: string
+          tienda: string
+        }
+        Update: {
+          actualizado_en?: string
+          consentimiento_en?: string
+          creado_en?: string
+          dni?: string
+          dni_frente_path?: string
+          dni_reverso_path?: string
+          estado?: Database["public"]["Enums"]["estado_verificacion"]
+          id?: string
+          motivo_rechazo?: string | null
+          nombre_completo?: string
+          revisado_en?: string | null
+          revisado_por?: string | null
+          ruc?: string | null
+          selfie_path?: string
+          tienda?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verificaciones_revisado_por_fkey"
+            columns: ["revisado_por"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "verificaciones_tienda_fkey"
+            columns: ["tienda"]
+            isOneToOne: true
+            referencedRelation: "tiendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      aprobar_tienda: { Args: { p_tienda: string }; Returns: undefined }
+      borrar_mi_cuenta: { Args: Record<PropertyKey, never>; Returns: undefined }
       cancelar_orden: { Args: { p_orden: string }; Returns: undefined }
       cancelar_ordenes_vencidas: {
         Args: Record<PropertyKey, never>
@@ -354,27 +432,51 @@ export type Database = {
       confirmar_entrega: { Args: { p_orden: string }; Returns: undefined }
       confirmar_pago: { Args: { p_orden: string }; Returns: undefined }
       devolver_stock: { Args: { p_orden: string }; Returns: undefined }
+      enviar_verificacion: {
+        Args: {
+          p_dni: string
+          p_dni_frente_path: string
+          p_dni_reverso_path: string
+          p_nombre_completo: string
+          p_ruc: string
+          p_selfie_path: string
+        }
+        Returns: undefined
+      }
+      es_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       es_cliente_mio: { Args: { p_perfil: string }; Returns: boolean }
       es_dueno_tienda: { Args: { p_tienda: string }; Returns: boolean }
+      hay_bloqueo: { Args: { p_otro: string }; Returns: boolean }
       marcar_enviado: {
         Args: { p_orden: string; p_tracking: string }
+        Returns: undefined
+      }
+      rechazar_verificacion: {
+        Args: { p_motivo: string; p_tienda: string }
         Returns: undefined
       }
       registrar_pago: {
         Args: { p_direccion: string; p_orden: string; p_voucher_path: string }
         Returns: undefined
       }
+      suspender_tienda: {
+        Args: { p_motivo: string; p_tienda: string }
+        Returns: undefined
+      }
     }
     Enums: {
       estado_orden:
         | "pendiente_pago"
+        | "en_validacion"
         | "pagado"
         | "enviado"
         | "entregado"
         | "cancelado"
+        | "anulado"
       estado_producto: "borrador" | "publicado" | "agotado" | "archivado"
       estado_reporte: "abierto" | "revisado" | "descartado"
       estado_tienda: "pendiente" | "aprobada" | "suspendida"
+      estado_verificacion: "pendiente" | "aprobada" | "rechazada"
       rol_usuario: "comprador" | "vendedor" | "admin"
       tipo_producto: "fijo" | "subasta"
       tipo_reporte: "producto" | "tienda" | "usuario"
@@ -510,14 +612,17 @@ export const Constants = {
     Enums: {
       estado_orden: [
         "pendiente_pago",
+        "en_validacion",
         "pagado",
         "enviado",
         "entregado",
         "cancelado",
+        "anulado",
       ],
       estado_producto: ["borrador", "publicado", "agotado", "archivado"],
       estado_reporte: ["abierto", "revisado", "descartado"],
       estado_tienda: ["pendiente", "aprobada", "suspendida"],
+      estado_verificacion: ["pendiente", "aprobada", "rechazada"],
       rol_usuario: ["comprador", "vendedor", "admin"],
       tipo_producto: ["fijo", "subasta"],
       tipo_reporte: ["producto", "tienda", "usuario"],

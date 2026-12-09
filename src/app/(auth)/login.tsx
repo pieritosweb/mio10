@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -124,6 +125,14 @@ export default function Login() {
 
       {error && <Text style={styles.error}>{error}</Text>}
 
+      <Text style={styles.legal}>
+        Al continuar aceptas los{' '}
+        <Link href="/legal" style={styles.enlaceLegal}>
+          Términos y la Política de privacidad
+        </Link>
+        .
+      </Text>
+
       {/* TODO: login con Google (fase 1, después del OTP). */}
 
       {__DEV__ && (
@@ -196,4 +205,6 @@ const styles = StyleSheet.create({
   enlace: { color: colors.verde, fontWeight: '700', fontSize: 15 },
   error: { color: '#C62828', textAlign: 'center', marginTop: 8 },
   dev: { alignSelf: 'center', marginTop: 32 },
+  legal: { fontSize: 12, color: '#5B6F65', textAlign: 'center', marginTop: 24 },
+  enlaceLegal: { color: colors.verde, fontWeight: '700' },
 });

@@ -11,6 +11,7 @@ import {
   View,
   type TextInputProps,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
@@ -122,9 +123,12 @@ export const estilos = StyleSheet.create({
 /** Pantalla con scroll que no queda tapada por el teclado (Android a borde completo). */
 export function PantallaFormulario({ children }: { children: ReactNode }) {
   const alturaHeader = useHeaderHeight();
+  const { bottom } = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={estilosPantalla.flex} behavior="padding" keyboardVerticalOffset={alturaHeader}>
-      <ScrollView contentContainerStyle={estilosPantalla.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[estilosPantalla.contenido, { paddingBottom: 48 + bottom }]}
+        keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
     </KeyboardAvoidingView>

@@ -45,7 +45,11 @@ function Navegacion() {
         <Stack.Screen name="tienda/[id]" options={{ title: 'Tienda' }} />
         <Stack.Screen name="checkout/[ordenId]" options={{ title: 'Checkout' }} />
         <Stack.Screen name="vendedor" options={{ headerShown: false }} />
+        <Stack.Screen name="ajustes/bloqueados" options={{ title: 'Usuarios bloqueados' }} />
+        <Stack.Screen name="admin" options={{ headerShown: false }} />
       </Stack.Protected>
+      {/* Visible con o sin sesión: se enlaza desde el login. */}
+      <Stack.Screen name="legal" options={{ title: 'Términos y privacidad' }} />
     </Stack>
   );
 }

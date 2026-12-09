@@ -14,7 +14,9 @@ import {
 } from 'react-native';
 
 import { Boton, Campo } from '@/components/Formulario';
+import { HojaReporte } from '@/components/HojaReporte';
 import { useMiTienda } from '@/hooks/useMiTienda';
+import { bloquear, claveReporte, desbloquear, idsQueBloquee, misReportesAbiertos } from '@/lib/moderacion';
 import { cancelarOrden, enlaceWhatsApp, ETIQUETA_ESTADO } from '@/lib/ordenes';
 import { formatoPrecio } from '@/lib/productos';
 import {
@@ -33,17 +35,31 @@ export default function PedidosRecibidos() {
   const [pedidos, setPedidos] = useState<PedidoRecibido[]>([]);
   const [cargando, setCargando] = useState(false);
   const [voucher, setVoucher] = useState<string | null>(null);
+  const [aReportar, setAReportar] = useState<string | null>(null);
+  const [reportados, setReportados] = useState<Set<string>>(new Set());
+  const [bloqueados, setBloqueados] = useState<Set<string>>(new Set());
 
   const cargar = useCallback(() => {
     if (!tiendaId) return;
     setCargando(true);
-    listarPedidosRecibidos(tiendaId)
-      .then(setPedidos)
+    Promise.all([listarPedidosRecibidos(tiendaId), misReportesAbiertos(), idsQueBloquee()])
+      .then(([p, r, b]) => {
+        setPedidos(p);
+        setReportados(r);
+        setBloqueados(b);
+      })
       .catch((e) => console.warn(e))
       .finally(() => setCargando(false));
   }, [tiendaId]);
 
   useFocusEffect(cargar);
+
+  // Misma regla que la base: no se bloquea a quien tiene pedidos en validación o pagados.
+  const conPagoActivo = new Set(
+    pedidos
+      .filter((p) => p.comprador && (p.estado === 'en_validacion' || p.estado === 'pagado'))
+      .map((p) => p.comprador!),
+  );
 
   async function verVoucher(ruta: string) {
     try {
@@ -61,7 +77,17 @@ export default function PedidosRecibidos() {
         data={pedidos}
         keyExtractor={(p) => p.id}
         refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colors.verde]} />}
-        renderItem={({ item }) => <TarjetaPedido pedido={item} onCambio={cargar} onVerVoucher={verVoucher} />}
+        renderItem={({ item }) => (
+          <TarjetaPedido
+            pedido={item}
+            reportado={!!item.comprador && reportados.has(claveReporte('usuario', item.comprador))}
+            bloqueado={!!item.comprador && bloqueados.has(item.comprador)}
+            puedeBloquear={!!item.comprador && !conPagoActivo.has(item.comprador)}
+            onCambio={cargar}
+            onVerVoucher={verVoucher}
+            onReportar={setAReportar}
+          />
+        )}
         ListEmptyComponent={
           cargando ? undefined : <Text style={styles.vacio}>Aún no tienes pedidos. ¡Ya llegarán!</Text>
         }
@@ -72,18 +98,34 @@ export default function PedidosRecibidos() {
           <Text style={styles.cerrar}>Toca para cerrar</Text>
         </Pressable>
       </Modal>
+      <HojaReporte
+        objetivo={aReportar ? { tipo: 'usuario', id: aReportar } : null}
+        onCerrar={() => setAReportar(null)}
+        onReportado={(clave) => setReportados((r) => new Set(r).add(clave))}
+      />
     </>
   );
 }
 
 function TarjetaPedido({
   pedido,
+  reportado,
+  bloqueado,
+  puedeBloquear,
   onCambio,
   onVerVoucher,
+  onReportar,
 }: {
   pedido: PedidoRecibido;
+  /** El vendedor ya tiene un reporte abierto sobre este comprador. */
+  reportado: boolean;
+  /** El vendedor bloqueó a este comprador. */
+  bloqueado: boolean;
+  /** False si el comprador tiene pedidos en validación o pagados con esta tienda. */
+  puedeBloquear: boolean;
   onCambio: () => void;
   onVerVoucher: (ruta: string) => void;
+  onReportar: (compradorId: string) => void;
 }) {
   const [tracking, setTracking] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -104,9 +146,29 @@ function TarjetaPedido({
   }
 
   function cancelar() {
-    Alert.alert('¿Cancelar este pedido?', 'El stock vuelve a tu tienda.', [
+    const aviso =
+      pedido.estado === 'en_validacion'
+        ? 'Úsalo si el voucher no es válido. Si el comprador sí te pagó, devuélvele el dinero. El stock vuelve a tu tienda.'
+        : 'El stock vuelve a tu tienda.';
+    Alert.alert('¿Cancelar este pedido?', aviso, [
       { text: 'No', style: 'cancel' },
       { text: 'Cancelar pedido', style: 'destructive', onPress: () => ejecutar(() => cancelarOrden(pedido.id)) },
+    ]);
+  }
+
+  function bloquearComprador() {
+    const id = pedido.comprador;
+    if (!id) return;
+    if (bloqueado) {
+      Alert.alert('¿Desbloquear a este comprador?', 'Podrá volver a ver tus plantas y comprarte.', [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Desbloquear', onPress: () => ejecutar(() => desbloquear(id)) },
+      ]);
+      return;
+    }
+    Alert.alert('¿Bloquear a este comprador?', 'No podrá comprarte ni ver tus plantas. Sus pedidos que esperan pago se anularán.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Bloquear', style: 'destructive', onPress: () => ejecutar(() => bloquear(id)) },
     ]);
   }
 
@@ -126,7 +188,7 @@ function TarjetaPedido({
       {pedido.direccion && <Text style={styles.texto}>📍 {pedido.direccion}</Text>}
       {pedido.tracking && <Text style={styles.texto}>🚚 {pedido.tracking}</Text>}
 
-      {pedido.estado === 'pendiente_pago' && !pedido.voucher_path && (
+      {pedido.estado === 'pendiente_pago' && (
         <Text style={styles.ayuda}>
           Esperando el pago
           {pedido.pagar_antes
@@ -136,11 +198,11 @@ function TarjetaPedido({
         </Text>
       )}
 
-      {pedido.estado === 'pendiente_pago' && pedido.voucher_path && (
+      {pedido.estado === 'en_validacion' && pedido.voucher_path && (
         <View style={styles.acciones}>
           <Boton texto="Ver voucher" variante="secundario" onPress={() => onVerVoucher(pedido.voucher_path!)} />
           <Boton
-            texto="Confirmar pago"
+            texto="Validar pago"
             cargando={ocupado}
             onPress={() => ejecutar(() => confirmarPago(pedido.id))}
           />
@@ -150,7 +212,7 @@ function TarjetaPedido({
       {pedido.estado === 'pagado' && (
         <View style={styles.acciones}>
           <Campo
-            etiqueta="Código de seguimiento"
+            etiqueta="Código de seguimiento (opcional)"
             value={tracking}
             onChangeText={setTracking}
             placeholder="Shalom, Olva, courier…"
@@ -159,8 +221,7 @@ function TarjetaPedido({
             spellCheck={false}
           />
           <Boton
-            texto="Marcar enviado"
-            deshabilitado={!tracking.trim()}
+            texto="Marcar en camino"
             cargando={ocupado}
             onPress={() => ejecutar(() => marcarEnviado(pedido.id, tracking))}
           />
@@ -176,12 +237,41 @@ function TarjetaPedido({
             <Text style={styles.enlace}>WhatsApp</Text>
           </Pressable>
         )}
-        {pedido.estado === 'pendiente_pago' && (
+        {(pedido.estado === 'pendiente_pago' || pedido.estado === 'en_validacion') && (
           <Pressable onPress={cancelar} disabled={ocupado}>
-            <Text style={styles.cancelar}>Cancelar pedido</Text>
+            <Text style={styles.cancelar}>
+              {pedido.estado === 'en_validacion' ? 'Rechazar y cancelar' : 'Cancelar pedido'}
+            </Text>
           </Pressable>
         )}
       </View>
+      {pedido.comprador && (
+        <View style={styles.filaEnlaces}>
+          {reportado ? (
+            <Text style={styles.reportado}>Comprador reportado ✓</Text>
+          ) : (
+            <Pressable onPress={() => onReportar(pedido.comprador!)} hitSlop={8}>
+              <Text style={styles.moderacion}>Reportar comprador</Text>
+            </Pressable>
+          )}
+          {bloqueado || puedeBloquear ? (
+            <Pressable onPress={bloquearComprador} disabled={ocupado} hitSlop={8}>
+              <Text style={styles.moderacion}>{bloqueado ? 'Desbloquear comprador' : 'Bloquear comprador'}</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              hitSlop={8}
+              onPress={() =>
+                Alert.alert(
+                  'No puedes bloquearlo aún',
+                  'Tiene pedidos en validación o pagados. Envíalos, o cancélalos y devuélvele el dinero, antes de bloquearlo.',
+                )
+              }>
+              <Text style={styles.reportado}>Bloqueo no disponible</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
     </View>
   );
 }
@@ -209,6 +299,8 @@ const styles = StyleSheet.create({
   filaEnlaces: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
   enlace: { color: colors.verde, fontWeight: '700' },
   cancelar: { color: '#C62828', fontWeight: '600' },
+  moderacion: { fontSize: 12, color: '#5B6F65', textDecorationLine: 'underline' },
+  reportado: { fontSize: 12, color: '#8A9A92' },
   vacio: { textAlign: 'center', color: colors.verdeProfundo, padding: 32 },
   fondoModal: {
     flex: 1,

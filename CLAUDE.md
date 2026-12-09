@@ -13,7 +13,8 @@ App móvil de marketplace de plantas para Perú, inspirada en Palmstreet (EE.UU.
 - **MVP sin lives.** El video en vivo queda para una fase posterior.
 - La app es nativa (no una página web).
 - Roles: comprador, vendedor, admin.
-- La aprobación de tiendas y la moderación de reportes se hacen al inicio desde el panel de Supabase, sin construir un admin propio.
+- Los vendedores verifican su identidad (DNI, selfie con DNI y RUC opcional) y un admin aprueba, rechaza o suspende la tienda desde pantallas admin en la app (`perfiles.rol = 'admin'`). Sin validación automática con RENIEC por ahora.
+- La moderación de reportes se hace por ahora desde el panel de Supabase.
 
 ## Stack
 
@@ -84,8 +85,9 @@ Es la acción principal de la app y siempre es coral:
 - `productos`: tienda, título, descripción, categoría, fotos, tipo (`fijo` | `subasta`), precio, stock, estado
 - `subastas`: producto, precio base, incremento, cierra_en, puja actual, postor actual, estado
 - `pujas`: subasta, usuario, monto, fecha
-- `ordenes`: comprador, tienda, total, estado (`pendiente_pago`, `pagado`, `enviado`, `entregado`, `cancelado`), dirección, voucher, tracking
+- `ordenes`: comprador, tienda, total, estado (`pendiente_pago`, `en_validacion`, `pagado`, `enviado` = "En camino", `entregado`, `cancelado`, `anulado` por bloqueo), dirección, voucher, tracking
 - `orden_items`: orden, producto, cantidad, precio unitario
+- `verificaciones`: tienda, nombre completo, DNI, RUC, fotos (bucket privado `identidad`), estado (`pendiente`, `aprobada`, `rechazada`), motivo de rechazo
 - `resenas`, `reportes`, `bloqueos`, `push_tokens`
 
 ## Reglas de negocio clave

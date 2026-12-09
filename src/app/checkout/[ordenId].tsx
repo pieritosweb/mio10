@@ -15,11 +15,13 @@ import {
   View,
   type ScrollViewInstance,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FotoProducto } from '@/components/FotoProducto';
 import { elegirImagenes, type ImagenLocal } from '@/lib/archivos';
 import {
   cancelarOrden,
+  confirmarEntrega,
   enlaceWhatsApp,
   obtenerOrden,
   registrarPago,
@@ -41,6 +43,7 @@ export default function Checkout() {
   const [enviando, setEnviando] = useState(false);
   const [cambiandoVoucher, setCambiandoVoucher] = useState(false);
   const alturaHeader = useHeaderHeight();
+  const { bottom } = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
 
   const aplicar = useCallback((o: Orden | null) => {
@@ -62,8 +65,8 @@ export default function Checkout() {
 
   const tienda = orden.tiendas;
   // Mientras el vendedor no confirme, el comprador puede reemplazar el voucher.
-  const puedeCambiarVoucher = orden.estado === 'pendiente_pago' && !!orden.voucher_path;
-  const esperaPago = orden.estado === 'pendiente_pago' && (!orden.voucher_path || cambiandoVoucher);
+  const puedeCambiarVoucher = orden.estado === 'en_validacion';
+  const esperaPago = orden.estado === 'pendiente_pago' || (puedeCambiarVoucher && cambiandoVoucher);
   const listo = direccion.trim().length >= 10 && !!voucher;
 
   async function elegirVoucher() {
@@ -87,6 +90,26 @@ export default function Checkout() {
     }
   }
 
+  function recibida() {
+    Alert.alert('¿Ya recibiste tu planta?', 'Confirma solo si llegó a tus manos.', [
+      { text: 'Todavía no', style: 'cancel' },
+      {
+        text: 'Sí, la recibí',
+        onPress: async () => {
+          setEnviando(true);
+          try {
+            await confirmarEntrega(ordenId);
+            await cargar();
+          } catch (e) {
+            Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo confirmar.');
+          } finally {
+            setEnviando(false);
+          }
+        },
+      },
+    ]);
+  }
+
   function cancelar() {
     Alert.alert('¿Cancelar la compra?', 'La planta volverá a estar disponible para otros.', [
       { text: 'No', style: 'cancel' },
@@ -108,7 +131,10 @@ export default function Checkout() {
   return (
     // Android a borde completo no achica la vista solo: se usa padding en ambas plataformas.
     <KeyboardAvoidingView style={styles.pantalla} behavior="padding" keyboardVerticalOffset={alturaHeader}>
-      <ScrollView ref={scroll} contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scroll}
+        contentContainerStyle={[styles.contenido, { paddingBottom: 40 + bottom }]}
+        keyboardShouldPersistTaps="handled">
         {orden.orden_items.map((item) => (
           <View key={item.id} style={styles.item}>
             <FotoProducto ruta={item.productos?.fotos[0]} style={styles.miniatura} />
@@ -182,9 +208,15 @@ export default function Checkout() {
                 <Text style={styles.textoBoton}>Enviar voucher</Text>
               )}
             </Pressable>
-            <Pressable onPress={cancelar} style={styles.centrado}>
-              <Text style={styles.cancelar}>Cancelar compra</Text>
-            </Pressable>
+            {orden.estado === 'pendiente_pago' ? (
+              <Pressable onPress={cancelar} style={styles.centrado}>
+                <Text style={styles.cancelar}>Cancelar compra</Text>
+              </Pressable>
+            ) : (
+              <Pressable onPress={() => setCambiandoVoucher(false)} style={styles.centrado}>
+                <Text style={styles.enlace}>Mantener el voucher anterior</Text>
+              </Pressable>
+            )}
           </>
         ) : (
           <Seccion titulo={tituloEstado(orden)}>
@@ -192,6 +224,14 @@ export default function Checkout() {
             {puedeCambiarVoucher && (
               <Pressable onPress={() => setCambiandoVoucher(true)}>
                 <Text style={styles.enlace}>Cambiar voucher</Text>
+              </Pressable>
+            )}
+            {orden.estado === 'enviado' && (
+              <Pressable
+                onPress={recibida}
+                disabled={enviando}
+                style={[styles.boton, enviando && styles.inactivo]}>
+                <Text style={styles.textoBoton}>Ya la recibí</Text>
               </Pressable>
             )}
           </Seccion>
@@ -216,7 +256,9 @@ export default function Checkout() {
 function tituloEstado(o: Orden) {
   switch (o.estado) {
     case 'pendiente_pago':
-      return 'Voucher enviado ✅';
+      return 'Espera pago';
+    case 'en_validacion':
+      return 'En validación ⏳';
     case 'pagado':
       return 'Pago confirmado';
     case 'enviado':
@@ -225,13 +267,17 @@ function tituloEstado(o: Orden) {
       return 'Entregado';
     case 'cancelado':
       return 'Orden cancelada';
+    case 'anulado':
+      return 'Pedido anulado';
   }
 }
 
 function detalleEstado(o: Orden) {
   switch (o.estado) {
     case 'pendiente_pago':
-      return 'La tienda revisará tu pago y te avisará cuando lo confirme.';
+      return 'Aún no envías tu voucher.';
+    case 'en_validacion':
+      return 'Recibimos tu voucher. La tienda lo está validando y te avisará cuando lo confirme.';
     case 'pagado':
       return 'La tienda está preparando tu planta.';
     case 'enviado':
@@ -240,6 +286,8 @@ function detalleEstado(o: Orden) {
       return '¡Disfruta tu planta!';
     case 'cancelado':
       return 'Esta compra se canceló y la planta volvió a estar disponible.';
+    case 'anulado':
+      return 'Este pedido se anuló y ya no está activo. No tienes que pagar nada.';
   }
 }
 

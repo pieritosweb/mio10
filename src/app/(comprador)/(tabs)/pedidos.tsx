@@ -35,6 +35,7 @@ export default function Pedidos() {
       renderItem={({ item }) => {
         const producto = item.orden_items[0]?.productos;
         const pendiente = item.estado === 'pendiente_pago';
+        const cerrado = item.estado === 'cancelado' || item.estado === 'anulado';
         return (
           <Link href={`/checkout/${item.id}`} asChild>
             <Pressable style={styles.fila}>
@@ -46,7 +47,7 @@ export default function Pedidos() {
                 <Text style={styles.tienda}>{item.tiendas?.nombre}</Text>
                 <Text style={styles.precio}>{formatoPrecio(item.total)}</Text>
               </View>
-              <Text style={[styles.estado, pendiente && styles.estadoPendiente]}>
+              <Text style={[styles.estado, pendiente && styles.estadoPendiente, cerrado && styles.estadoCerrado]}>
                 {ETIQUETA_ESTADO[item.estado]}
               </Text>
             </Pressable>
@@ -78,5 +79,6 @@ const styles = StyleSheet.create({
   precio: { fontFamily: 'Nunito_900Black', fontSize: 16, color: colors.coral },
   estado: { fontSize: 12, fontWeight: '700', color: colors.verde },
   estadoPendiente: { color: colors.verdeProfundo, backgroundColor: colors.amarillo, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
+  estadoCerrado: { color: '#8A9A92' },
   vacio: { textAlign: 'center', color: colors.verdeProfundo, padding: 32 },
 });

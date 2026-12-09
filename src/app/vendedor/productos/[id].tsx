@@ -112,9 +112,19 @@ export default function EditarProducto() {
       <Stack.Screen options={{ title: esNuevo ? 'Nuevo producto' : 'Editar producto' }} />
 
       <Tarjeta titulo={`Fotos (${fotos.length}/${MAX_FOTOS})`}>
+        <Text style={styles.ayuda}>La portada es la que se ve en el feed. Toca otra foto para usarla como portada.</Text>
         <View style={styles.galeria}>
           {fotos.map((f, i) => (
-            <View key={'ruta' in f ? f.ruta : f.local.uri} style={styles.foto}>
+            <Pressable
+              key={'ruta' in f ? f.ruta : f.local.uri}
+              style={styles.foto}
+              disabled={i === 0}
+              onPress={() =>
+                Alert.alert('¿Usar como portada?', 'Será la foto que se vea en el feed.', [
+                  { text: 'Cancelar', style: 'cancel' },
+                  { text: 'Usar como portada', onPress: () => setFotos((fs) => [fs[i], ...fs.filter((_, j) => j !== i)]) },
+                ])
+              }>
               <Image
                 source={'ruta' in f ? urlFoto(f.ruta) : f.local.uri}
                 style={StyleSheet.absoluteFill}
@@ -127,7 +137,7 @@ export default function EditarProducto() {
                 onPress={() => setFotos((fs) => fs.filter((_, j) => j !== i))}>
                 <Text style={styles.textoQuitar}>×</Text>
               </Pressable>
-            </View>
+            </Pressable>
           ))}
           {fotos.length < MAX_FOTOS && (
             <Pressable style={[styles.foto, styles.agregar]} onPress={agregarFotos}>
