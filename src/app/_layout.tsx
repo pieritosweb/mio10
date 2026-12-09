@@ -43,7 +43,7 @@ function Navegacion() {
         <Stack.Screen name="(comprador)/(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="producto/[id]" options={{ title: 'Producto' }} />
         <Stack.Screen name="tienda/[id]" options={{ title: 'Tienda' }} />
-        <Stack.Screen name="checkout/[tiendaId]" options={{ title: 'Checkout' }} />
+        <Stack.Screen name="checkout/[ordenId]" options={{ title: 'Checkout' }} />
         <Stack.Screen name="vendedor" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
