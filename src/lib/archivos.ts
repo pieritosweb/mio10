@@ -42,6 +42,9 @@ export async function subirImagen(bucket: Bucket, carpeta: string, imagen: Image
   const archivo = await new File(imagen.uri).arrayBuffer();
   if (archivo.byteLength < 1024) throw new Error('No pudimos leer la imagen. Elige otra.');
   const { error } = await supabase.storage.from(bucket).upload(ruta, archivo, { contentType: mimeType });
-  if (error) throw new Error('No pudimos subir la imagen. Intenta de nuevo.');
+  if (error) {
+    console.warn('subirImagen', bucket, mimeType, archivo.byteLength, error);
+    throw new Error('No pudimos subir la imagen. Intenta de nuevo.');
+  }
   return ruta;
 }

@@ -24,6 +24,7 @@ export default function Producto() {
   const [reporte, setReporte] = useState<{ tipo: TipoReporte; id: string } | null>(null);
   const [reportados, setReportados] = useState<Set<string>>(new Set());
   const [bloqueando, setBloqueando] = useState(false);
+  const [cantidad, setCantidad] = useState(1);
 
   useEffect(() => {
     obtenerProducto(id)
@@ -42,6 +43,8 @@ export default function Producto() {
 
   const esMio = producto.tiendas?.dueno === session?.user.id;
   const disponible = producto.estado === 'publicado' && producto.stock > 0 && !esMio;
+  // Si el stock bajó mientras miraba, la cantidad elegida se ajusta.
+  const cant = Math.max(1, Math.min(cantidad, producto.stock));
 
   async function decirMio() {
     if (!session) {
@@ -50,7 +53,7 @@ export default function Producto() {
     }
     setComprando(true);
     try {
-      const ordenId = await comprar(producto!.id);
+      const ordenId = await comprar(producto!.id, cant);
       router.replace(`/checkout/${ordenId}`);
     } catch (e) {
       Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo completar la compra.');
@@ -117,7 +120,7 @@ export default function Producto() {
             {producto.stock === 0
               ? 'Agotado'
               : producto.stock === 1
-                ? '¡Solo queda 1! El primero en decir mío, se la lleva.'
+                ? '¡Solo queda 1! Toca ¡Mío! y es tuya.'
                 : `${producto.stock} disponibles`}
           </Text>
           {producto.tiendas && (
@@ -156,7 +159,29 @@ export default function Producto() {
         ) : comprando ? (
           <ActivityIndicator color={colors.coral} />
         ) : (
-          <BotonMio onPress={decirMio} deshabilitado={!disponible} />
+          <>
+            {disponible && producto.stock > 1 && (
+              <View style={styles.selector}>
+                <Pressable
+                  style={[styles.paso, cant <= 1 && styles.pasoInactivo]}
+                  disabled={cant <= 1}
+                  onPress={() => setCantidad(cant - 1)}
+                  hitSlop={8}>
+                  <Text style={styles.textoPaso}>−</Text>
+                </Pressable>
+                <Text style={styles.cantidad}>{cant}</Text>
+                <Pressable
+                  style={[styles.paso, cant >= producto.stock && styles.pasoInactivo]}
+                  disabled={cant >= producto.stock}
+                  onPress={() => setCantidad(cant + 1)}
+                  hitSlop={8}>
+                  <Text style={styles.textoPaso}>+</Text>
+                </Pressable>
+                {cant > 1 && <Text style={styles.total}>Total {formatoPrecio(producto.precio * cant)}</Text>}
+              </View>
+            )}
+            <BotonMio onPress={decirMio} deshabilitado={!disponible} />
+          </>
         )}
       </View>
       <HojaReporte
@@ -192,6 +217,20 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     overflow: 'hidden',
   },
+  selector: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 12 },
+  paso: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: colors.verde,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pasoInactivo: { opacity: 0.3 },
+  textoPaso: { fontSize: 22, fontWeight: '800', color: colors.verde, lineHeight: 26 },
+  cantidad: { fontFamily: 'Nunito_900Black', fontSize: 22, color: colors.verdeProfundo, minWidth: 28, textAlign: 'center' },
+  total: { fontSize: 15, fontWeight: '800', color: colors.coral },
   barra: {
     padding: 16,
     borderTopWidth: 1,

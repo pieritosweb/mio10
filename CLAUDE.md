@@ -46,7 +46,7 @@ Cuida el contraste: texto crema sobre verde o coral solo en tamaños grandes o e
 
 - Nunito (800/900) para títulos y logotipo; una sans neutra para el texto.
 - Tono cercano y rápido, de comunidad coleccionista; tuteo, frases cortas.
-- Frases de marca: "Di mío. Llévatela." / "El primero en decir mío, se la lleva."
+- Frases de marca: "Di mío. Llévatela." / "Dile ¡Mío! a tu próxima planta."
 
 ## El botón ¡Mío!
 
@@ -107,7 +107,7 @@ Por tener contenido de usuarios: reportar, bloquear, términos de uso y borrar c
 ## Fases
 
 1. Tiendas y venta a precio fijo.
-2. Pujas con temporizador.
+2. Pujas con temporizador (en pausa: por ahora la prioridad es pulir la compra y venta a precio fijo).
 3. Pagos dentro de la app (con split) y reseñas.
 4. Lives (video con LiveKit o Agora).
 

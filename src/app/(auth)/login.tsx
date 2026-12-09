@@ -62,7 +62,7 @@ export default function Login() {
       style={styles.contenedor}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Text style={styles.logo}>Mío 10</Text>
-      <Text style={styles.lema}>El primero en decir mío, se la lleva.</Text>
+      <Text style={styles.lema}>Dile ¡Mío! a tu próxima planta.</Text>
 
       {paso === 'telefono' ? (
         <View style={styles.formulario}>

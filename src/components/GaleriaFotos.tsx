@@ -1,18 +1,36 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { FotoProducto } from '@/components/FotoProducto';
+import { VisorFotos } from '@/components/VisorFotos';
 import { urlFoto } from '@/lib/productos';
 import { colors } from '@/theme/colors';
 
-/** Fotos cuadradas que se deslizan de lado, con puntos que indican cuál se ve. */
+/** Fotos (cuadradas, salvo en pantallas angostas) que se deslizan de lado, con puntos que indican cuál se ve. */
 export function GaleriaFotos({ fotos }: { fotos: string[] }) {
-  const { width } = useWindowDimensions();
+  const { width, height: alto } = useWindowDimensions();
+  // Como máximo el 40 % de la pantalla, para que precio, stock y tienda se vean sin scroll.
+  const height = Math.min(width, Math.round(alto * 0.4));
   const [actual, setActual] = useState(0);
+  const [visor, setVisor] = useState<number | null>(null);
+  // Pista de que la foto se puede ampliar; también la abre.
+  const ampliar = (i: number) => (
+    <Pressable style={styles.ampliar} onPress={() => setVisor(i)} hitSlop={8}>
+      <Text style={styles.textoAmpliar}>⤢ Ampliar</Text>
+    </Pressable>
+  );
+  const visorFotos = <VisorFotos fotos={fotos} inicio={visor} onCerrar={() => setVisor(null)} />;
 
   if (fotos.length <= 1) {
-    return <FotoProducto ruta={fotos[0]} style={{ width, height: width }} />;
+    if (!fotos[0]) return <FotoProducto style={{ width, height }} />;
+    return (
+      <Pressable onPress={() => setVisor(0)}>
+        <FotoProducto ruta={fotos[0]} style={{ width, height }} />
+        {ampliar(0)}
+        {visorFotos}
+      </Pressable>
+    );
   }
 
   return (
@@ -22,14 +40,15 @@ export function GaleriaFotos({ fotos }: { fotos: string[] }) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={(e) => setActual(Math.round(e.nativeEvent.contentOffset.x / width))}>
-        {fotos.map((ruta) => (
-          <Image
-            key={ruta}
-            source={urlFoto(ruta)}
-            style={{ width, height: width, backgroundColor: colors.hojaHasta }}
-            contentFit="cover"
-            transition={150}
-          />
+        {fotos.map((ruta, i) => (
+          <Pressable key={ruta} onPress={() => setVisor(i)}>
+            <Image
+              source={urlFoto(ruta)}
+              style={{ width, height, backgroundColor: colors.hojaHasta }}
+              contentFit="cover"
+              transition={150}
+            />
+          </Pressable>
         ))}
       </ScrollView>
       <View style={styles.puntos}>
@@ -37,6 +56,8 @@ export function GaleriaFotos({ fotos }: { fotos: string[] }) {
           <View key={ruta} style={[styles.punto, i === actual && styles.puntoActivo]} />
         ))}
       </View>
+      {ampliar(actual)}
+      {visorFotos}
     </View>
   );
 }
@@ -51,6 +72,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
   },
-  punto: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,248,236,0.6)' },
+  punto: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255,248,236,0.6)',
+  },
+  ampliar: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    backgroundColor: 'rgba(15,61,46,0.75)',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  textoAmpliar: { color: colors.crema, fontWeight: '800', fontSize: 13 },
   puntoActivo: { backgroundColor: colors.crema, width: 20 },
 });
