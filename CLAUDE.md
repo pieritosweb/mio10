@@ -14,7 +14,7 @@ App móvil de marketplace de plantas para Perú, inspirada en Palmstreet (EE.UU.
 - La app es nativa (no una página web).
 - Roles: comprador, vendedor, admin.
 - Los vendedores verifican su identidad (DNI, selfie con DNI y RUC opcional) y un admin aprueba, rechaza o suspende la tienda desde pantallas admin en la app (`perfiles.rol = 'admin'`). Sin validación automática con RENIEC por ahora.
-- La moderación de reportes se hace por ahora desde el panel de Supabase.
+- La moderación de reportes se hace desde el panel admin de la app (Panel > Reportes).
 
 ## Stack
 

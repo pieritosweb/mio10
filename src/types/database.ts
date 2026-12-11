@@ -346,8 +346,11 @@ export type Database = {
           estado: Database["public"]["Enums"]["estado_reporte"]
           id: string
           motivo: string
+          nota: string | null
           objetivo: string
           reportante: string | null
+          resuelto_en: string | null
+          resuelto_por: string | null
           tipo: Database["public"]["Enums"]["tipo_reporte"]
         }
         ComputedFields: never
@@ -356,8 +359,11 @@ export type Database = {
           estado?: Database["public"]["Enums"]["estado_reporte"]
           id?: string
           motivo: string
+          nota?: string | null
           objetivo: string
           reportante?: string | null
+          resuelto_en?: string | null
+          resuelto_por?: string | null
           tipo: Database["public"]["Enums"]["tipo_reporte"]
         }
         Update: {
@@ -365,14 +371,24 @@ export type Database = {
           estado?: Database["public"]["Enums"]["estado_reporte"]
           id?: string
           motivo?: string
+          nota?: string | null
           objetivo?: string
           reportante?: string | null
+          resuelto_en?: string | null
+          resuelto_por?: string | null
           tipo?: Database["public"]["Enums"]["tipo_reporte"]
         }
         Relationships: [
           {
             foreignKeyName: "reportes_reportante_fkey"
             columns: ["reportante"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reportes_resuelto_por_fkey"
+            columns: ["resuelto_por"]
             isOneToOne: false
             referencedRelation: "perfiles"
             referencedColumns: ["id"]
@@ -627,6 +643,37 @@ export type Database = {
         Returns: undefined
       }
       admin_detalle_usuario: { Args: { p_usuario: string }; Returns: Json }
+      admin_ocultar_producto: {
+        Args: { p_producto: string }
+        Returns: undefined
+      }
+      admin_reportes: {
+        Args: { p_estado?: Database["public"]["Enums"]["estado_reporte"] }
+        Returns: {
+          abiertos_objetivo: number
+          creado_en: string
+          estado: Database["public"]["Enums"]["estado_reporte"]
+          id: string
+          motivo: string
+          nota: string
+          objetivo: string
+          objetivo_nombre: string
+          objetivo_tienda: string
+          objetivo_usuario: string
+          reportante: string
+          reportante_nombre: string
+          resuelto_en: string
+          tipo: Database["public"]["Enums"]["tipo_reporte"]
+        }[]
+      }
+      admin_resolver_reporte: {
+        Args: {
+          p_estado: Database["public"]["Enums"]["estado_reporte"]
+          p_nota: string
+          p_reporte: string
+        }
+        Returns: undefined
+      }
       admin_usuarios: {
         Args: Record<PropertyKey, never>
         Returns: {

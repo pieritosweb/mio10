@@ -4,12 +4,19 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 
 import { Burbuja } from '@/components/Burbuja';
 import { Icono, type NombreIcono } from '@/components/Icono';
-import { listarUsuarios, limitesRango, ventasPorTienda } from '@/lib/admin';
+import { listarReportes, listarUsuarios, limitesRango, ventasPorTienda } from '@/lib/admin';
 import { formatoPrecio } from '@/lib/productos';
 import { contarPorRevisar } from '@/lib/verificacion';
 import { colors } from '@/theme/colors';
 
-type Resumen = { porRevisar: number; usuarios: number; conTienda: number; ventasMes: number; pedidosMes: number };
+type Resumen = {
+  reportes: number;
+  porRevisar: number;
+  usuarios: number;
+  conTienda: number;
+  ventasMes: number;
+  pedidosMes: number;
+};
 
 export default function PanelAdmin() {
   const [resumen, setResumen] = useState<Resumen | null>(null);
@@ -18,9 +25,10 @@ export default function PanelAdmin() {
   const cargar = useCallback(() => {
     setCargando(true);
     const [desde, hasta] = limitesRango('mes');
-    Promise.all([contarPorRevisar(), listarUsuarios(), ventasPorTienda(desde, hasta)])
-      .then(([porRevisar, usuarios, ventas]) =>
+    Promise.all([contarPorRevisar(), listarUsuarios(), ventasPorTienda(desde, hasta), listarReportes('abierto')])
+      .then(([porRevisar, usuarios, ventas, reportes]) =>
         setResumen({
+          reportes: reportes.length,
           porRevisar,
           usuarios: usuarios.length,
           conTienda: usuarios.filter((u) => u.tienda_id).length,
@@ -51,6 +59,19 @@ export default function PanelAdmin() {
         }
         burbuja={resumen?.porRevisar ?? 0}
         onPress={() => router.push('/admin' as Href)}
+      />
+      <Seccion
+        icono="reportar"
+        titulo="Reportes"
+        detalle={
+          resumen
+            ? resumen.reportes > 0
+              ? `${resumen.reportes} ${resumen.reportes === 1 ? 'abierto' : 'abiertos'}`
+              : 'Nada por revisar'
+            : 'Productos, tiendas y usuarios'
+        }
+        burbuja={resumen?.reportes ?? 0}
+        onPress={() => router.push('/admin/reportes')}
       />
       <Seccion
         icono="usuarios"

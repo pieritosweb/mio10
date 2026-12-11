@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { router, SplashScreen, Stack, type Href } from 'expo-router';
+import { router, SplashScreen, Stack, useNavigationContainerRef, type Href } from 'expo-router';
 import type { NotificationResponse } from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -22,7 +22,11 @@ export default function RootLayout() {
   );
 }
 
+// Notificación push ya abierta (evita repetirla si el efecto vuelve a correr).
+let ultimaAbierta: string | null = null;
+
 function Navegacion() {
+  const navegacion = useNavigationContainerRef();
   const [fuentesListas] = useFonts(fuentes);
   const { session, cargando } = useAuth();
   const autenticado = !!session;
@@ -38,22 +42,40 @@ function Navegacion() {
     if (uid) registrarPush().catch((e) => console.warn('registrarPush', e));
   }, [uid]);
 
-  // Tocar una notificación push abre su pantalla, también si la app estaba cerrada.
+  // Tocar una notificación push abre su pantalla (o la lista de notificaciones si no tiene una),
+  // también si la app estaba cerrada. Se espera a tener fuentes, sesión y navegación listas:
+  // antes de eso el router no existe y la navegación se perdería.
   useEffect(() => {
-    if (!pushDisponible()) return;
+    if (!listo || !pushDisponible()) return;
+    let vigente = true;
     let quitar: (() => void) | undefined;
+    let espera: ReturnType<typeof setTimeout> | undefined;
+
+    const ir = (ruta: string) => {
+      if (!vigente) return;
+      if (navegacion.isReady()) router.push(ruta as Href);
+      else espera = setTimeout(() => ir(ruta), 50);
+    };
+
     cargarNotificaciones().then((N) => {
+      if (!vigente) return;
       const abrir = (r: NotificationResponse | null) => {
-        const datos = r?.notification.request.content.data;
+        if (!r || r.notification.request.identifier === ultimaAbierta) return;
+        ultimaAbierta = r.notification.request.identifier;
+        const datos = r.notification.request.content.data;
         if (typeof datos?.notificacion === 'string') marcarLeida(datos.notificacion).catch(console.warn);
-        if (typeof datos?.ruta === 'string') router.push(datos.ruta as Href);
+        ir(typeof datos?.ruta === 'string' && datos.ruta ? datos.ruta : '/notificaciones');
       };
       N.getLastNotificationResponseAsync().then(abrir);
       const sub = N.addNotificationResponseReceivedListener(abrir);
       quitar = () => sub.remove();
     });
-    return () => quitar?.();
-  }, []);
+    return () => {
+      vigente = false;
+      clearTimeout(espera);
+      quitar?.();
+    };
+  }, [listo, navegacion]);
 
   if (!listo) return null;
 

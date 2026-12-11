@@ -1,3 +1,6 @@
+import type { NombreIcono } from '@/components/Icono';
+import { colors } from '@/theme/colors';
+
 import { supabase } from './supabase';
 
 // Todo pasa por RPC que validan es_admin() en la base.
@@ -116,3 +119,37 @@ export function limitesRango(rango: Exclude<Rango, 'fechas'>, ahora = new Date()
 
 export const fechaCorta = (f: Date) =>
   f.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+// Reportes ---------------------------------------------------------------------------
+
+export type EstadoReporte = 'abierto' | 'revisado' | 'descartado';
+
+export async function listarReportes(estado?: EstadoReporte) {
+  const { data, error: e } = await supabase.rpc('admin_reportes', estado ? { p_estado: estado } : {});
+  if (e) throw error(e);
+  return data;
+}
+
+export type ReporteAdmin = Awaited<ReturnType<typeof listarReportes>>[number];
+
+export async function resolverReporte(id: string, estado: 'revisado' | 'descartado', nota: string) {
+  const { error: e } = await supabase.rpc('admin_resolver_reporte', { p_reporte: id, p_estado: estado, p_nota: nota });
+  if (e) throw error(e);
+}
+
+export async function ocultarProducto(id: string) {
+  const { error: e } = await supabase.rpc('admin_ocultar_producto', { p_producto: id });
+  if (e) throw error(e);
+}
+
+export const TIPO_REPORTE: Record<ReporteAdmin['tipo'], { texto: string; icono: NombreIcono }> = {
+  producto: { texto: 'Producto', icono: 'planta' },
+  tienda: { texto: 'Tienda', icono: 'tienda' },
+  usuario: { texto: 'Usuario', icono: 'perfil' },
+};
+
+export const ESTADO_REPORTE: Record<EstadoReporte, { texto: string; fondo: string; color: string }> = {
+  abierto: { texto: 'Abierto', fondo: colors.tinteCoral, color: colors.textoTinteCoral },
+  revisado: { texto: 'Con acción', fondo: colors.tinteVerde, color: colors.texto },
+  descartado: { texto: 'Descartado', fondo: colors.superficieAlta, color: colors.textoSuave },
+};

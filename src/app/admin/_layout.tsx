@@ -35,6 +35,8 @@ export default function LayoutAdmin() {
       <Stack.Screen name="usuarios" options={{ title: 'Usuarios' }} />
       <Stack.Screen name="usuario/[id]" options={{ title: 'Usuario' }} />
       <Stack.Screen name="ventas" options={{ title: 'Ventas' }} />
+      <Stack.Screen name="reportes" options={{ title: 'Reportes' }} />
+      <Stack.Screen name="reporte/[id]" options={{ title: 'Reporte' }} />
     </Stack>
   );
 }

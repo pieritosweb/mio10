@@ -1,9 +1,22 @@
-import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { Fondo } from '@/components/Fondo';
 import { FotoProducto } from '@/components/FotoProducto';
+import { HojaReporte } from '@/components/HojaReporte';
+import { OpcionesAdmin } from '@/components/OpcionesAdmin';
+import { useEsAdmin } from '@/hooks/useEsAdmin';
 import { Icono } from '@/components/Icono';
 import { BotonSeguir, esDestacada, Estadisticas, TarjetaResena } from '@/components/Social';
 import { TarjetaProducto } from '@/components/TarjetaProducto';
@@ -15,6 +28,7 @@ import {
   type ProductoFeed,
   type TiendaPublica,
 } from '@/lib/productos';
+import { bloquear, claveReporte, misReportesAbiertos, type TipoReporte } from '@/lib/moderacion';
 import { listarResenas, misSeguidos, type Resena } from '@/lib/social';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
@@ -29,6 +43,11 @@ export default function Tienda() {
   const [resenas, setResenas] = useState<Resena[]>([]);
   const [siguiendo, setSiguiendo] = useState(false);
   const [bloqueada, setBloqueada] = useState(false);
+  // Un admin no sigue, reporta ni bloquea: ve opciones de moderación (y también tiendas no aprobadas).
+  const esAdmin = useEsAdmin();
+  const [reportada, setReportada] = useState(false);
+  const [reporte, setReporte] = useState<{ tipo: TipoReporte; id: string } | null>(null);
+  const [bloqueando, setBloqueando] = useState(false);
   const [cargando, setCargando] = useState(true);
 
   const cargar = useCallback(async () => {
@@ -38,12 +57,14 @@ export default function Tienda() {
       setTienda(t);
       if (t) {
         // hay_bloqueo y seguidos son solo para usuarios con sesión.
-        const [lista, bloqueo, opiniones, seguidos] = await Promise.all([
+        const [lista, bloqueo, opiniones, seguidos, reportes] = await Promise.all([
           listarProductosTienda(id),
           session ? hayBloqueo(t.dueno) : Promise.resolve(false),
           listarResenas(id),
           session ? misSeguidos() : Promise.resolve([] as string[]),
+          session ? misReportesAbiertos() : Promise.resolve(new Set<string>()),
         ]);
+        setReportada(reportes.has(claveReporte('tienda', id)));
         setProductos(lista);
         setBloqueada(bloqueo);
         setResenas(opiniones);
@@ -65,7 +86,7 @@ export default function Tienda() {
   if (cargando && !tienda) {
     return <ActivityIndicator style={styles.centro} color={colors.verde} />;
   }
-  if (!tienda || bloqueada || (tienda.estado !== 'aprobada' && tienda.dueno !== session?.user.id)) {
+  if (!tienda || bloqueada || (tienda.estado !== 'aprobada' && tienda.dueno !== session?.user.id && !esAdmin)) {
     return <Text style={[styles.centro, styles.textoVacio]}>Esta tienda no está disponible.</Text>;
   }
 
@@ -76,6 +97,31 @@ export default function Tienda() {
     setSiguiendo(sigue);
     // El contador lo actualiza la base; aquí se refleja al instante.
     setTienda((x) => (x ? { ...x, num_seguidores: Math.max(0, x.num_seguidores + (sigue ? 1 : -1)) } : x));
+  }
+
+  function bloquearTienda() {
+    Alert.alert(
+      `¿Bloquear ${t.nombre}?`,
+      'No verás sus plantas y no podrán venderte. Puedes desbloquear desde tu perfil.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Bloquear',
+          style: 'destructive',
+          onPress: async () => {
+            setBloqueando(true);
+            try {
+              await bloquear(t.dueno);
+              // Con el bloqueo, la RLS ya no muestra la tienda: se vuelve atrás.
+              router.back();
+            } catch (e) {
+              Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
+              setBloqueando(false);
+            }
+          },
+        },
+      ],
+    );
   }
 
   return (
@@ -119,7 +165,7 @@ export default function Tienda() {
               </View>
               <Estadisticas calificacion={t.calificacion} resenas={t.num_resenas} ventas={t.num_ventas} />
               {/* Sin WhatsApp aquí: el contacto directo es solo por un pedido, para que la venta pase por la app. */}
-              {!esMia && (
+              {!esMia && !esAdmin && (
                 <View style={styles.acciones}>
                   <BotonSeguir tienda={t.id} siguiendo={siguiendo} onCambio={cambiarSeguimiento} />
                 </View>
@@ -151,14 +197,39 @@ export default function Tienda() {
                 ))}
               </ScrollView>
             )}
+            {esAdmin && <OpcionesAdmin tiendaId={t.id} dueno={t.dueno} />}
+            {session && !esMia && !esAdmin && (
+              <View style={styles.moderacion}>
+                {reportada ? (
+                  <Text style={styles.reportada}>Reportada ✓</Text>
+                ) : (
+                  <Pressable
+                    onPress={() => setReporte({ tipo: 'tienda', id: t.id })}
+                    hitSlop={8}
+                    style={styles.conIcono}>
+                    <Icono nombre="reportar" tamano={16} color={colors.textoSuave} />
+                    <Text style={styles.enlaceModeracion}>Reportar tienda</Text>
+                  </Pressable>
+                )}
+                <Pressable onPress={bloquearTienda} disabled={bloqueando} hitSlop={8} style={styles.conIcono}>
+                  <Icono nombre="bloquear" tamano={16} color={colors.textoSuave} />
+                  <Text style={styles.enlaceModeracion}>Bloquear tienda</Text>
+                </Pressable>
+              </View>
+            )}
           </View>
         }
       />
+      <HojaReporte objetivo={reporte} onCerrar={() => setReporte(null)} onReportado={() => setReportada(true)} />
     </Fondo>
   );
 }
 
 const styles = StyleSheet.create({
+  moderacion: { flexDirection: 'row', justifyContent: 'center', gap: 24, marginTop: 24 },
+  conIcono: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  enlaceModeracion: { fontSize: 13, color: colors.textoSuave, textDecorationLine: 'underline' },
+  reportada: { fontSize: 13, color: colors.textoTenue },
   lista: { backgroundColor: 'transparent' },
   contenido: { padding: 12, gap: 12, paddingBottom: 48 },
   fila: { gap: 12 },

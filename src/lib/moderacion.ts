@@ -13,7 +13,7 @@ export const MOTIVOS_REPORTE = [
   'Otro',
 ];
 
-/** Los reportes se revisan desde el panel de Supabase (tabla reportes). */
+/** Los admins revisan los reportes desde el panel admin de la app (Panel > Reportes). */
 export async function reportar(tipo: TipoReporte, objetivo: string, motivo: string) {
   const { error } = await supabase.from('reportes').insert({ tipo, objetivo, motivo });
   // 23505: ya tenía un reporte abierto sobre esto; para la app cuenta como reportado.

@@ -9,6 +9,8 @@ import { Boton } from '@/components/Formulario';
 import { Icono } from '@/components/Icono';
 import { GaleriaFotos } from '@/components/GaleriaFotos';
 import { HojaReporte } from '@/components/HojaReporte';
+import { OpcionesAdmin } from '@/components/OpcionesAdmin';
+import { useEsAdmin } from '@/hooks/useEsAdmin';
 import { FotoProducto } from '@/components/FotoProducto';
 import { EtiquetasEnvio } from '@/components/Envios';
 import { Estrellas, Sellos, TarjetaResena } from '@/components/Social';
@@ -32,6 +34,8 @@ export default function Producto() {
   // Android a borde completo: la barra de navegación se dibuja encima de la app.
   const { bottom } = useSafeAreaInsets();
   const [producto, setProducto] = useState<ProductoDetalle | null>(null);
+  // Un admin no compra ni reporta: ve opciones de moderación.
+  const esAdmin = useEsAdmin();
   const [cargando, setCargando] = useState(true);
   const [comprando, setComprando] = useState(false);
   const [reporte, setReporte] = useState<{ tipo: TipoReporte; id: string } | null>(null);
@@ -57,7 +61,7 @@ export default function Producto() {
   }
 
   const esMio = producto.tiendas?.dueno === session?.user.id;
-  const disponible = producto.estado === 'publicado' && producto.stock > 0 && !esMio;
+  const disponible = producto.estado === 'publicado' && producto.stock > 0 && !esMio && !esAdmin;
   // Si el stock bajó mientras miraba, la cantidad elegida se ajusta.
   const cant = Math.max(1, Math.min(cantidad, producto.stock));
 
@@ -250,7 +254,15 @@ export default function Producto() {
                 ))}
               </View>
             ))}
-          {!esMio && session && (
+          {esAdmin && producto.tiendas && (
+            <OpcionesAdmin
+              tiendaId={producto.tiendas.id}
+              dueno={producto.tiendas.dueno}
+              producto={{ id: producto.id, publicado: producto.estado === 'publicado' }}
+              onOculto={() => setProducto({ ...producto, estado: 'archivado' })}
+            />
+          )}
+          {!esMio && !esAdmin && session && (
             <View style={styles.moderacion}>
               {todoReportado ? (
                 <Text style={styles.reportado}>Reportado ✓</Text>
@@ -271,6 +283,12 @@ export default function Producto() {
       <View style={[styles.barra, { paddingBottom: 16 + bottom }]}>
         {esMio ? (
           <Text style={styles.texto}>Este producto es de tu tienda.</Text>
+        ) : esAdmin ? (
+          <Text style={styles.texto}>
+            {producto.estado === 'publicado'
+              ? 'Vista de admin: esta cuenta no compra.'
+              : 'Producto oculto o no publicado.'}
+          </Text>
         ) : comprando ? (
           <ActivityIndicator color={colors.coral} />
         ) : (
