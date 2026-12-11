@@ -30,8 +30,11 @@ export default function LayoutAdmin() {
         headerTitleStyle: { fontFamily: 'Nunito_800ExtraBold' },
         contentStyle: { backgroundColor: colors.fondo },
       }}>
-      <Stack.Screen name="index" options={{ title: 'Panel admin' }} />
-      <Stack.Screen name="[tiendaId]" options={{ title: 'Solicitud' }} />
+      <Stack.Screen name="index" options={{ title: 'Tiendas' }} />
+      <Stack.Screen name="[tiendaId]" options={{ title: 'Tienda' }} />
+      <Stack.Screen name="usuarios" options={{ title: 'Usuarios' }} />
+      <Stack.Screen name="usuario/[id]" options={{ title: 'Usuario' }} />
+      <Stack.Screen name="ventas" options={{ title: 'Ventas' }} />
     </Stack>
   );
 }

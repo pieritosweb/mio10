@@ -105,7 +105,7 @@ export async function listarPedidosRecibidos(tiendaId: string) {
   const { data, error } = await supabase
     .from('ordenes')
     .select(
-      'id, comprador, total, estado, direccion, voucher_path, tracking, pagar_antes, creado_en, perfiles(nombre, telefono, avatar), orden_items(id, cantidad, precio_unitario, titulo, productos(titulo, fotos))',
+      'id, comprador, total, estado, direccion, voucher_path, tracking, pagar_antes, creado_en, perfiles!ordenes_comprador_fkey(nombre, telefono, avatar), orden_items(id, cantidad, precio_unitario, titulo, productos(titulo, fotos))',
     )
     .eq('tienda', tiendaId)
     .order('creado_en', { ascending: false });

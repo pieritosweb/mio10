@@ -53,6 +53,9 @@ const ICONOS = {
   peru: { android: 'public', ios: 'globe.americas' },
   buscar: { android: 'search', ios: 'magnifyingglass' },
   ordenar: { android: 'swap_vert', ios: 'arrow.up.arrow.down' },
+  usuarios: { android: 'group', ios: 'person.2' },
+  ventas: { android: 'bar_chart', ios: 'chart.bar' },
+  calendario: { android: 'calendar_month', ios: 'calendar' },
 } satisfies Record<string, Par>;
 
 export type NombreIcono = keyof typeof ICONOS;

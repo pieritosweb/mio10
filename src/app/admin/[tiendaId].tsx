@@ -86,7 +86,12 @@ export default function DetalleSolicitud() {
         <Dato etiqueta="Nombre en la app" valor={duenio?.nombre ?? 'Sin nombre'} />
         <Dato etiqueta="Celular" valor={duenio?.telefono ? `+${duenio.telefono}` : null} />
         {tienda?.whatsapp && (
-          <Pressable onPress={() => Linking.openURL(enlaceWhatsApp(tienda.whatsapp!, 'Hola, te escribimos de Mío 10 por la verificación de tu tienda.'))}>
+          <Pressable
+            onPress={() =>
+              Linking.openURL(
+                enlaceWhatsApp(tienda.whatsapp!, 'Hola, te escribimos de Mío 10 por la verificación de tu tienda.'),
+              )
+            }>
             <Text style={styles.enlace}>Escribir por WhatsApp</Text>
           </Pressable>
         )}
@@ -112,7 +117,9 @@ export default function DetalleSolicitud() {
           multiline
           maxLength={500}
           autoCapitalize="sentences"
-          placeholder={pendiente ? 'Ej.: la selfie no muestra el DNI completo.' : 'Ej.: reportes de estafa confirmados.'}
+          placeholder={
+            pendiente ? 'Ej.: la selfie no muestra el DNI completo.' : 'Ej.: reportes de estafa confirmados.'
+          }
         />
       )}
 
@@ -123,7 +130,12 @@ export default function DetalleSolicitud() {
             icono="ok"
             cargando={ocupado}
             onPress={() =>
-              confirmar('¿Aprobar esta tienda?', 'Sus productos publicados aparecerán en el feed.', () => aprobarTienda(tiendaId), 'Tienda aprobada.')
+              confirmar(
+                '¿Aprobar esta tienda?',
+                'Sus productos publicados aparecerán en el feed.',
+                () => aprobarTienda(tiendaId),
+                'Tienda aprobada.',
+              )
             }
           />
           <Boton
@@ -132,7 +144,12 @@ export default function DetalleSolicitud() {
             variante="peligro"
             deshabilitado={!motivo.trim() || ocupado}
             onPress={() =>
-              confirmar('¿Rechazar la verificación?', 'El vendedor verá el motivo y podrá reenviar.', () => rechazarVerificacion(tiendaId, motivo), 'Verificación rechazada.')
+              confirmar(
+                '¿Rechazar la verificación?',
+                'El vendedor verá el motivo y podrá reenviar.',
+                () => rechazarVerificacion(tiendaId, motivo),
+                'Verificación rechazada.',
+              )
             }
           />
         </>
@@ -145,7 +162,12 @@ export default function DetalleSolicitud() {
           variante="peligro"
           deshabilitado={!motivo.trim() || ocupado}
           onPress={() =>
-            confirmar('¿Suspender esta tienda?', 'Sus productos dejarán de verse en el feed.', () => suspenderTienda(tiendaId, motivo), 'Tienda suspendida.')
+            confirmar(
+              '¿Suspender esta tienda?',
+              'Sus productos dejarán de verse en el feed.',
+              () => suspenderTienda(tiendaId, motivo),
+              'Tienda suspendida.',
+            )
           }
         />
       )}
@@ -156,7 +178,12 @@ export default function DetalleSolicitud() {
           icono="ok"
           cargando={ocupado}
           onPress={() =>
-            confirmar('¿Reactivar esta tienda?', 'Volverá a aparecer en el feed.', () => aprobarTienda(tiendaId), 'Tienda reactivada.')
+            confirmar(
+              '¿Reactivar esta tienda?',
+              'Volverá a aparecer en el feed.',
+              () => aprobarTienda(tiendaId),
+              'Tienda reactivada.',
+            )
           }
         />
       )}

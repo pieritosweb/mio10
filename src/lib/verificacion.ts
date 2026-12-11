@@ -101,7 +101,7 @@ export async function obtenerSolicitud(tiendaId: string) {
   const { data, error } = await supabase
     .from('verificaciones')
     .select(
-      '*, tiendas(id, nombre, ciudad, descripcion, estado, motivo_suspension, dueno, perfiles(nombre, telefono))',
+      '*, tiendas(id, nombre, ciudad, descripcion, estado, motivo_suspension, dueno, perfiles!tiendas_dueno_fkey(nombre, telefono))',
     )
     .eq('tienda', tiendaId)
     .maybeSingle();

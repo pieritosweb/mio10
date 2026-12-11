@@ -14,7 +14,6 @@ import { useAuth } from '@/lib/auth';
 import { miPerfil } from '@/lib/avatares';
 import { borrarMiCuenta } from '@/lib/moderacion';
 import { supabase } from '@/lib/supabase';
-import { contarPorRevisar } from '@/lib/verificacion';
 import { colors } from '@/theme/colors';
 
 export default function Perfil() {
@@ -39,7 +38,6 @@ function PerfilConSesion() {
   const [guardando, setGuardando] = useState(false);
   const [borrando, setBorrando] = useState(false);
   const [esAdmin, setEsAdmin] = useState(false);
-  const [porRevisar, setPorRevisar] = useState(0);
   const [avatar, setAvatar] = useState<string | null>(null);
   const [eligiendo, setEligiendo] = useState(false);
   const { tienda } = useMiTienda();
@@ -53,7 +51,6 @@ function PerfilConSesion() {
           setNombreGuardado(data?.nombre ?? '');
           setAvatar(data?.avatar ?? null);
           setEsAdmin(data?.rol === 'admin');
-          if (data?.rol === 'admin') contarPorRevisar().then(setPorRevisar).catch(console.warn);
         })
         .catch(console.warn);
     }, [uid]),
@@ -150,14 +147,9 @@ function PerfilConSesion() {
 
       <View style={styles.menu}>
         {/* Las rutas tipadas registran vendedor/index como /vendedor/index; la ruta real es /vendedor. */}
-        {!tienda && <Opcion icono="tienda" texto="Abrir mi tienda" onPress={() => router.push('/vendedor' as Href)} />}
-        {esAdmin && (
-          <Opcion
-            icono="admin"
-            texto="Panel admin"
-            burbuja={porRevisar}
-            onPress={() => router.push('/admin' as Href)}
-          />
+        {/* Un admin no abre tienda; tiene su panel en la pestaña Panel. */}
+        {!tienda && !esAdmin && (
+          <Opcion icono="tienda" texto="Abrir mi tienda" onPress={() => router.push('/vendedor' as Href)} />
         )}
         <Opcion icono="bloquear" texto="Usuarios bloqueados" onPress={() => router.push('/ajustes/bloqueados')} />
         <Opcion icono="legal" texto="Términos y privacidad" onPress={() => router.push('/legal')} />

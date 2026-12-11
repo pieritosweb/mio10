@@ -622,6 +622,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_cambiar_rol: {
+        Args: { p_admin: boolean; p_usuario: string }
+        Returns: undefined
+      }
+      admin_detalle_usuario: { Args: { p_usuario: string }; Returns: Json }
+      admin_usuarios: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar: string
+          compras: number
+          creado_en: string
+          id: string
+          nombre: string
+          rol: Database["public"]["Enums"]["rol_usuario"]
+          telefono: string
+          tienda_estado: Database["public"]["Enums"]["estado_tienda"]
+          tienda_id: string
+          tienda_nombre: string
+        }[]
+      }
+      admin_ventas: {
+        Args: { p_desde: string; p_hasta: string }
+        Returns: {
+          entregados: number
+          estado: Database["public"]["Enums"]["estado_tienda"]
+          nombre: string
+          pedidos: number
+          tienda: string
+          total: number
+          unidades: number
+        }[]
+      }
       aprobar_tienda: { Args: { p_tienda: string }; Returns: undefined }
       borrar_mi_cuenta: { Args: Record<PropertyKey, never>; Returns: undefined }
       cancelar_orden: { Args: { p_orden: string }; Returns: undefined }
