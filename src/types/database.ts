@@ -73,6 +73,48 @@ export type Database = {
           },
         ]
       }
+      notificaciones: {
+        Row: {
+          creado_en: string
+          cuerpo: string
+          id: string
+          leida: boolean
+          ruta: string | null
+          tipo: string
+          titulo: string
+          usuario: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          cuerpo: string
+          id?: string
+          leida?: boolean
+          ruta?: string | null
+          tipo: string
+          titulo: string
+          usuario: string
+        }
+        Update: {
+          creado_en?: string
+          cuerpo?: string
+          id?: string
+          leida?: boolean
+          ruta?: string | null
+          tipo?: string
+          titulo?: string
+          usuario?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificaciones_usuario_fkey"
+            columns: ["usuario"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orden_items: {
         Row: {
           cantidad: number
@@ -246,6 +288,36 @@ export type Database = {
             columns: ["tienda"]
             isOneToOne: false
             referencedRelation: "tiendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_tokens: {
+        Row: {
+          actualizado_en: string
+          plataforma: string | null
+          token: string
+          usuario: string
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          plataforma?: string | null
+          token: string
+          usuario: string
+        }
+        Update: {
+          actualizado_en?: string
+          plataforma?: string | null
+          token?: string
+          usuario?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_usuario_fkey"
+            columns: ["usuario"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
             referencedColumns: ["id"]
           },
         ]
@@ -461,12 +533,26 @@ export type Database = {
         Args: { p_orden: string; p_tracking: string }
         Returns: undefined
       }
+      notificar: {
+        Args: {
+          p_cuerpo: string
+          p_ruta: string
+          p_tipo: string
+          p_titulo: string
+          p_usuario: string
+        }
+        Returns: undefined
+      }
       rechazar_verificacion: {
         Args: { p_motivo: string; p_tienda: string }
         Returns: undefined
       }
       registrar_pago: {
         Args: { p_direccion: string; p_orden: string; p_voucher_path: string }
+        Returns: undefined
+      }
+      registrar_push_token: {
+        Args: { p_plataforma: string; p_token: string }
         Returns: undefined
       }
       suspender_tienda: {
@@ -483,6 +569,7 @@ export type Database = {
         | "entregado"
         | "cancelado"
         | "anulado"
+        | "vencido"
       estado_producto: "borrador" | "publicado" | "agotado" | "archivado"
       estado_reporte: "abierto" | "revisado" | "descartado"
       estado_tienda: "pendiente" | "aprobada" | "suspendida"
@@ -628,6 +715,7 @@ export const Constants = {
         "entregado",
         "cancelado",
         "anulado",
+        "vencido",
       ],
       estado_producto: ["borrador", "publicado", "agotado", "archivado"],
       estado_reporte: ["abierto", "revisado", "descartado"],

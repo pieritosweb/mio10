@@ -39,6 +39,8 @@ const ICONOS = {
   archivar: { android: 'archive', ios: 'archivebox' },
   espera: { android: 'pending', ios: 'clock' },
   alerta: { android: 'error', ios: 'exclamationmark.circle' },
+  notificaciones: { android: 'notifications', ios: 'bell' },
+  leidas: { android: 'done_all', ios: 'checkmark.circle' },
 } satisfies Record<string, Par>;
 
 export type NombreIcono = keyof typeof ICONOS;

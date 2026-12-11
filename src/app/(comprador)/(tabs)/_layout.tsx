@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 
+import { Campana } from '@/components/Campana';
 import { Icono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
 
@@ -8,6 +9,7 @@ export default function TabsComprador() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.verde,
+        headerRight: () => <Campana />,
         headerTitleStyle: { fontFamily: 'Nunito_800ExtraBold', color: colors.verdeProfundo },
       }}>
       <Tabs.Screen

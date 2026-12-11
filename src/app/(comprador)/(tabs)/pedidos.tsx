@@ -86,7 +86,7 @@ function PedidosRealizados() {
       renderItem={({ item }) => {
         const producto = item.orden_items[0]?.productos;
         const pendiente = item.estado === 'pendiente_pago';
-        const cerrado = item.estado === 'cancelado' || item.estado === 'anulado';
+        const cerrado = ['cancelado', 'anulado', 'vencido'].includes(item.estado);
         return (
           <Link href={`/checkout/${item.id}`} asChild>
             <Pressable style={styles.fila}>

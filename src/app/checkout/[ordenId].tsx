@@ -293,6 +293,8 @@ function tituloEstado(o: Orden) {
       return 'Orden cancelada';
     case 'anulado':
       return 'Pedido anulado';
+    case 'vencido':
+      return 'Pedido vencido';
   }
 }
 
@@ -310,6 +312,8 @@ function detalleEstado(o: Orden) {
       return '¡Disfruta tu planta!';
     case 'cancelado':
       return 'Esta compra se canceló y la planta volvió a estar disponible.';
+    case 'vencido':
+      return 'No enviaste tu voucher a tiempo y el pedido venció. La planta volvió a estar disponible.';
     case 'anulado':
       return 'La tienda anuló este pedido y ya no está activo. No tienes que pagar nada; si ya habías pagado, escríbele para coordinar la devolución.';
   }

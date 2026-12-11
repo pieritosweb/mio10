@@ -42,3 +42,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Clave privada de Firebase para push (FCM V1): se sube a EAS, nunca al repo.
+*-firebase-adminsdk-*.json

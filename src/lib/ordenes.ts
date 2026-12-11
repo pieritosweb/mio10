@@ -111,4 +111,5 @@ export const ETIQUETA_ESTADO = {
   entregado: 'Entregado',
   cancelado: 'Cancelado',
   anulado: 'Anulado',
+  vencido: 'Vencido',
 } as const;
