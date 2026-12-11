@@ -1,5 +1,6 @@
 import { subirImagen, type ImagenLocal } from './archivos';
 
+import { avisarCambioPedidos } from './porAtender';
 import { formatoPrecio } from './productos';
 import { supabase } from './supabase';
 import { contactoTienda } from './vendedor';
@@ -8,12 +9,13 @@ export async function obtenerOrden(id: string) {
   const { data, error } = await supabase
     .from('ordenes')
     .select(
-      'id, total, estado, direccion, voucher_path, pagar_antes, tracking, tienda_nombre, tiendas(id, nombre), orden_items(id, cantidad, precio_unitario, titulo, productos(id, titulo, fotos))',
+      'id, total, descuento, estado, direccion, voucher_path, pagar_antes, tracking, tienda_nombre, tiendas(id, nombre), orden_items(id, cantidad, precio_unitario, titulo, productos(id, titulo, fotos))',
     )
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
+  avisarCambioPedidos();
   const contacto = data.tiendas ? await contactoTienda(data.tiendas.id) : null;
   return { ...data, tiendas: data.tiendas && { ...data.tiendas, ...contacto! } };
 }
@@ -78,7 +80,8 @@ export function mensajePedido({
   direccion?: string | null;
 }) {
   const lineas = items.map(
-    (i) => `• ${i.cantidad} × ${i.productos?.titulo ?? i.titulo ?? 'Producto'} — ${formatoPrecio(i.precio_unitario * i.cantidad)}`,
+    (i) =>
+      `• ${i.cantidad} × ${i.productos?.titulo ?? i.titulo ?? 'Producto'} — ${formatoPrecio(i.precio_unitario * i.cantidad)}`,
   );
   return [
     saludo,
@@ -89,6 +92,11 @@ export function mensajePedido({
     `Estado: ${ETIQUETA_ESTADO[estado]}`,
     ...(direccion ? [`Envío a: ${direccion}`] : []),
   ].join('\n');
+}
+
+/** Pedido cerrado sin venta: ya no se habilita el WhatsApp entre comprador y tienda. */
+export function pedidoCerrado(estado: string) {
+  return estado === 'vencido' || estado === 'cancelado' || estado === 'anulado';
 }
 
 export function enlaceWhatsApp(numero: string, mensaje: string) {
@@ -105,6 +113,7 @@ export async function listarMisOrdenes(compradorId: string) {
     .eq('comprador', compradorId)
     .order('creado_en', { ascending: false });
   if (error) throw error;
+  avisarCambioPedidos();
   return data;
 }
 

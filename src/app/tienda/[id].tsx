@@ -4,18 +4,22 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 
 import { Fondo } from '@/components/Fondo';
 import { FotoProducto } from '@/components/FotoProducto';
 import { HojaReporte } from '@/components/HojaReporte';
-import { OpcionesAdmin } from '@/components/OpcionesAdmin';
+import { accionesAdmin } from '@/components/OpcionesAdmin';
+import { BannerPromo } from '@/components/BannerPromo';
+import { BarraCabecera } from '@/components/BarraCabecera';
+import { HojaAcciones, type Accion } from '@/components/HojaAcciones';
+import { compartir } from '@/lib/compartir';
 import { useEsAdmin } from '@/hooks/useEsAdmin';
 import { Icono } from '@/components/Icono';
 import { BotonSeguir, esDestacada, Estadisticas, TarjetaResena } from '@/components/Social';
@@ -29,13 +33,15 @@ import {
   type TiendaPublica,
 } from '@/lib/productos';
 import { bloquear, claveReporte, misReportesAbiertos, type TipoReporte } from '@/lib/moderacion';
-import { listarResenas, misSeguidos, type Resena } from '@/lib/social';
+import { descuentoUsado, listarResenas, misSeguidos, type Resena } from '@/lib/social';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
 import { useMargenInferior } from '@/hooks/useMargenInferior';
 
 export default function Tienda() {
   const margen = useMargenInferior();
+  // Ancho fijo de columna: la última planta, si queda sola, no ocupa toda la fila.
+  const anchoCelda = (useWindowDimensions().width - 12 * 2 - 10) / 2;
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const [tienda, setTienda] = useState<TiendaPublica | null>(null);
@@ -47,7 +53,8 @@ export default function Tienda() {
   const esAdmin = useEsAdmin();
   const [reportada, setReportada] = useState(false);
   const [reporte, setReporte] = useState<{ tipo: TipoReporte; id: string } | null>(null);
-  const [bloqueando, setBloqueando] = useState(false);
+  const [usado, setUsado] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [cargando, setCargando] = useState(true);
 
   const cargar = useCallback(async () => {
@@ -57,13 +64,15 @@ export default function Tienda() {
       setTienda(t);
       if (t) {
         // hay_bloqueo y seguidos son solo para usuarios con sesión.
-        const [lista, bloqueo, opiniones, seguidos, reportes] = await Promise.all([
+        const [lista, bloqueo, opiniones, seguidos, reportes, yaUsado] = await Promise.all([
           listarProductosTienda(id),
           session ? hayBloqueo(t.dueno) : Promise.resolve(false),
           listarResenas(id),
           session ? misSeguidos() : Promise.resolve([] as string[]),
           session ? misReportesAbiertos() : Promise.resolve(new Set<string>()),
+          session ? descuentoUsado(id) : Promise.resolve(false),
         ]);
+        setUsado(yaUsado);
         setReportada(reportes.has(claveReporte('tienda', id)));
         setProductos(lista);
         setBloqueada(bloqueo);
@@ -109,14 +118,12 @@ export default function Tienda() {
           text: 'Bloquear',
           style: 'destructive',
           onPress: async () => {
-            setBloqueando(true);
             try {
               await bloquear(t.dueno);
               // Con el bloqueo, la RLS ya no muestra la tienda: se vuelve atrás.
               router.back();
             } catch (e) {
               Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
-              setBloqueando(false);
             }
           },
         },
@@ -124,9 +131,43 @@ export default function Tienda() {
     );
   }
 
+  // Menú ⋯: la dueña edita, un admin modera y los demás reportan o bloquean.
+  const acciones: Accion[] = esMia
+    ? [
+        { icono: 'editar', texto: 'Editar tienda', onPress: () => router.push('/vendedor/editar-tienda') },
+        { icono: 'promo', texto: 'Promociones', onPress: () => router.push('/vendedor/promociones') },
+      ]
+    : esAdmin
+      ? accionesAdmin({ tiendaId: t.id, dueno: t.dueno })
+      : session
+        ? [
+            ...(reportada
+              ? []
+              : [
+                  {
+                    icono: 'reportar',
+                    texto: 'Reportar tienda',
+                    peligro: true,
+                    onPress: () => setReporte({ tipo: 'tienda', id: t.id }),
+                  } satisfies Accion,
+                ]),
+            { icono: 'bloquear', texto: 'Bloquear tienda', peligro: true, onPress: bloquearTienda },
+          ]
+        : [];
+
   return (
     <Fondo>
-      <Stack.Screen options={{ title: t.nombre }} />
+      <Stack.Screen
+        options={{
+          title: t.nombre,
+          headerRight: () => (
+            <BarraCabecera
+              onCompartir={() => compartir('tienda', t.id, t.nombre)}
+              onMas={acciones.length ? () => setMenu(true) : undefined}
+            />
+          ),
+        }}
+      />
       <FlatList
         style={styles.lista}
         contentContainerStyle={[styles.contenido, margen]}
@@ -134,7 +175,11 @@ export default function Tienda() {
         keyExtractor={(p) => p.id}
         numColumns={2}
         columnWrapperStyle={styles.fila}
-        renderItem={({ item }) => <TarjetaProducto producto={item} />}
+        renderItem={({ item }) => (
+          <View style={{ width: anchoCelda }}>
+            <TarjetaProducto producto={item} />
+          </View>
+        )}
         refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colors.verde]} />}
         ListHeaderComponent={
           <View style={styles.cabecera}>
@@ -170,6 +215,11 @@ export default function Tienda() {
                   <BotonSeguir tienda={t.id} siguiendo={siguiendo} onCambio={cambiarSeguimiento} />
                 </View>
               )}
+              <BannerPromo
+                descuento={t.descuento_seguidores}
+                texto={t.promo_texto}
+                estado={esMia || esAdmin ? 'vista' : usado ? 'usado' : siguiendo ? 'listo' : 'invitar'}
+              />
             </View>
             {t.descripcion && <Text style={styles.descripcion}>{t.descripcion}</Text>}
             <Text style={styles.seccion}>Tienda</Text>
@@ -197,42 +247,19 @@ export default function Tienda() {
                 ))}
               </ScrollView>
             )}
-            {esAdmin && <OpcionesAdmin tiendaId={t.id} dueno={t.dueno} />}
-            {session && !esMia && !esAdmin && (
-              <View style={styles.moderacion}>
-                {reportada ? (
-                  <Text style={styles.reportada}>Reportada ✓</Text>
-                ) : (
-                  <Pressable
-                    onPress={() => setReporte({ tipo: 'tienda', id: t.id })}
-                    hitSlop={8}
-                    style={styles.conIcono}>
-                    <Icono nombre="reportar" tamano={16} color={colors.textoSuave} />
-                    <Text style={styles.enlaceModeracion}>Reportar tienda</Text>
-                  </Pressable>
-                )}
-                <Pressable onPress={bloquearTienda} disabled={bloqueando} hitSlop={8} style={styles.conIcono}>
-                  <Icono nombre="bloquear" tamano={16} color={colors.textoSuave} />
-                  <Text style={styles.enlaceModeracion}>Bloquear tienda</Text>
-                </Pressable>
-              </View>
-            )}
           </View>
         }
       />
+      <HojaAcciones visible={menu} acciones={acciones} onCerrar={() => setMenu(false)} />
       <HojaReporte objetivo={reporte} onCerrar={() => setReporte(null)} onReportado={() => setReportada(true)} />
     </Fondo>
   );
 }
 
 const styles = StyleSheet.create({
-  moderacion: { flexDirection: 'row', justifyContent: 'center', gap: 24, marginTop: 24 },
-  conIcono: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  enlaceModeracion: { fontSize: 13, color: colors.textoSuave, textDecorationLine: 'underline' },
-  reportada: { fontSize: 13, color: colors.textoTenue },
   lista: { backgroundColor: 'transparent' },
-  contenido: { padding: 12, gap: 12, paddingBottom: 48 },
-  fila: { gap: 12 },
+  contenido: { padding: 12, gap: 10, paddingBottom: 48 },
+  fila: { gap: 10 },
   flex: { flex: 1, gap: 4 },
   centro: { flex: 1, textAlign: 'center', textAlignVertical: 'center', backgroundColor: colors.fondo },
   cabecera: { gap: 8 },
@@ -241,13 +268,13 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: colors.borde,
-    padding: 16,
-    gap: 18,
+    padding: 12,
+    gap: 12,
   },
-  identidad: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  logo: { width: 84, height: 84, borderRadius: 42, borderWidth: 2, borderColor: colors.verde },
-  nombre: { ...tipografia.subtitulo, fontSize: 22, color: colors.texto },
-  detalle: { fontSize: 14, color: colors.textoSuave },
+  identidad: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  logo: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, borderColor: colors.verde },
+  nombre: { ...tipografia.subtitulo, fontSize: 19, color: colors.texto },
+  detalle: { fontSize: 13, color: colors.textoSuave },
   insignias: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   insignia: {
     flexDirection: 'row',
@@ -262,9 +289,9 @@ const styles = StyleSheet.create({
   destacada: { backgroundColor: colors.tinteAmarillo },
   textoDestacada: { color: colors.amarillo },
   acciones: { flexDirection: 'row', gap: 12 },
-  descripcion: { fontSize: 15, color: colors.texto, lineHeight: 22, marginTop: 8 },
-  seccion: { ...tipografia.subtitulo, fontSize: 20, color: colors.texto, marginTop: 12 },
-  subtitulo: { fontSize: 14, color: colors.textoSuave, marginBottom: 4 },
+  descripcion: { fontSize: 14, color: colors.texto, lineHeight: 20, marginTop: 4 },
+  seccion: { ...tipografia.subtitulo, fontSize: 17, color: colors.texto, marginTop: 8 },
+  subtitulo: { fontSize: 13, color: colors.textoSuave, marginBottom: 4 },
   sangria: { marginHorizontal: -12, marginTop: 8 },
   carrusel: { paddingHorizontal: 12, gap: 12 },
   textoVacio: { color: colors.texto, textAlign: 'center', padding: 32 },

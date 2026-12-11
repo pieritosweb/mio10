@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { CarritoProvider } from '@/lib/carrito';
 import { cargarNotificaciones, marcarLeida, pushDisponible, registrarPush } from '@/lib/notificaciones';
+import { CapaConfeti } from '@/components/CapaConfeti';
 import { colors } from '@/theme/colors';
 import { fuentes } from '@/theme/typography';
 
@@ -110,6 +111,7 @@ function Navegacion() {
         {/* Visible con o sin sesión: se enlaza desde el login. */}
         <Stack.Screen name="legal" options={{ title: 'Términos y privacidad' }} />
       </Stack>
+      <CapaConfeti />
     </>
   );
 }

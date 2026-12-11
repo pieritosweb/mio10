@@ -56,6 +56,10 @@ const ICONOS = {
   usuarios: { android: 'group', ios: 'person.2' },
   ventas: { android: 'bar_chart', ios: 'chart.bar' },
   calendario: { android: 'calendar_month', ios: 'calendar' },
+  compartir: { android: 'share', ios: 'square.and.arrow.up' },
+  mas: { android: 'more_horiz', ios: 'ellipsis' },
+  promo: { android: 'sell', ios: 'tag' },
+  ayuda: { android: 'support_agent', ios: 'questionmark.circle' },
 } satisfies Record<string, Par>;
 
 export type NombreIcono = keyof typeof ICONOS;

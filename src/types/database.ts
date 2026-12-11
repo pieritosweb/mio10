@@ -73,6 +73,92 @@ export type Database = {
           },
         ]
       }
+      cupones: {
+        Row: {
+          creado_en: string
+          id: string
+          monto: number
+          origen: string
+          pedido_minimo: number
+          usado_en: string | null
+          usuario: string
+          vence_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          id?: string
+          monto: number
+          origen: string
+          pedido_minimo?: number
+          usado_en?: string | null
+          usuario: string
+          vence_en: string
+        }
+        Update: {
+          creado_en?: string
+          id?: string
+          monto?: number
+          origen?: string
+          pedido_minimo?: number
+          usado_en?: string | null
+          usuario?: string
+          vence_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cupones_usuario_fkey"
+            columns: ["usuario"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      descuentos_usados: {
+        Row: {
+          creado_en: string
+          orden: string
+          tienda: string
+          usuario: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          orden: string
+          tienda: string
+          usuario: string
+        }
+        Update: {
+          creado_en?: string
+          orden?: string
+          tienda?: string
+          usuario?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "descuentos_usados_orden_fkey"
+            columns: ["orden"]
+            isOneToOne: false
+            referencedRelation: "ordenes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "descuentos_usados_tienda_fkey"
+            columns: ["tienda"]
+            isOneToOne: false
+            referencedRelation: "tiendas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "descuentos_usados_usuario_fkey"
+            columns: ["usuario"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notificaciones: {
         Row: {
           creado_en: string
@@ -163,6 +249,7 @@ export type Database = {
           actualizado_en: string
           comprador: string | null
           creado_en: string
+          descuento: number
           direccion: string | null
           estado: Database["public"]["Enums"]["estado_orden"]
           id: string
@@ -178,6 +265,7 @@ export type Database = {
           actualizado_en?: string
           comprador?: string | null
           creado_en?: string
+          descuento?: number
           direccion?: string | null
           estado?: Database["public"]["Enums"]["estado_orden"]
           id?: string
@@ -192,6 +280,7 @@ export type Database = {
           actualizado_en?: string
           comprador?: string | null
           creado_en?: string
+          descuento?: number
           direccion?: string | null
           estado?: Database["public"]["Enums"]["estado_orden"]
           id?: string
@@ -333,6 +422,36 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "push_tokens_usuario_fkey"
+            columns: ["usuario"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recordatorios: {
+        Row: {
+          enviado_en: string
+          id: number
+          tipo: string
+          usuario: string
+        }
+        ComputedFields: never
+        Insert: {
+          enviado_en?: string
+          id?: never
+          tipo: string
+          usuario: string
+        }
+        Update: {
+          enviado_en?: string
+          id?: never
+          tipo?: string
+          usuario?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recordatorios_usuario_fkey"
             columns: ["usuario"]
             isOneToOne: false
             referencedRelation: "perfiles"
@@ -499,6 +618,7 @@ export type Database = {
           ciudad: string | null
           creado_en: string
           descripcion: string | null
+          descuento_seguidores: number
           dueno: string
           estado: Database["public"]["Enums"]["estado_tienda"]
           id: string
@@ -508,6 +628,7 @@ export type Database = {
           num_resenas: number
           num_seguidores: number
           num_ventas: number
+          promo_texto: string | null
           ruc_verificado: boolean
           whatsapp: string | null
           yape_titular: string | null
@@ -520,6 +641,7 @@ export type Database = {
           ciudad?: string | null
           creado_en?: string
           descripcion?: string | null
+          descuento_seguidores?: number
           dueno?: string
           estado?: Database["public"]["Enums"]["estado_tienda"]
           id?: string
@@ -529,6 +651,7 @@ export type Database = {
           num_resenas?: number
           num_seguidores?: number
           num_ventas?: number
+          promo_texto?: string | null
           ruc_verificado?: boolean
           whatsapp?: string | null
           yape_titular?: string | null
@@ -540,6 +663,7 @@ export type Database = {
           ciudad?: string | null
           creado_en?: string
           descripcion?: string | null
+          descuento_seguidores?: number
           dueno?: string
           estado?: Database["public"]["Enums"]["estado_tienda"]
           id?: string
@@ -549,6 +673,7 @@ export type Database = {
           num_resenas?: number
           num_seguidores?: number
           num_ventas?: number
+          promo_texto?: string | null
           ruc_verificado?: boolean
           whatsapp?: string | null
           yape_titular?: string | null
@@ -727,6 +852,10 @@ export type Database = {
         }[]
       }
       devolver_stock: { Args: { p_orden: string }; Returns: undefined }
+      enviar_recordatorios: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enviar_verificacion: {
         Args: {
           p_dni: string
@@ -741,6 +870,15 @@ export type Database = {
       es_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       es_cliente_mio: { Args: { p_perfil: string }; Returns: boolean }
       es_dueno_tienda: { Args: { p_tienda: string }; Returns: boolean }
+      girar_ruleta: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          monto: number
+          nuevo: boolean
+          pedido_minimo: number
+          vence_en: string
+        }[]
+      }
       hay_bloqueo: { Args: { p_otro: string }; Returns: boolean }
       marcar_enviado: {
         Args: { p_orden: string; p_tracking: string }
@@ -756,6 +894,15 @@ export type Database = {
           p_usuario: string
         }
         Returns: undefined
+      }
+      push_directo: {
+        Args: {
+          p_cuerpo: string
+          p_ruta: string
+          p_titulo: string
+          p_usuario: string
+        }
+        Returns: boolean
       }
       rechazar_verificacion: {
         Args: { p_motivo: string; p_tienda: string }

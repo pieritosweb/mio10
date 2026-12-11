@@ -89,3 +89,9 @@ async function listarArchivos(bucket: string, carpeta: string): Promise<string[]
   }
   return rutas;
 }
+
+/** Si ya usé el descuento de seguidor de esta tienda (uno por persona y tienda). */
+export async function descuentoUsado(tiendaId: string) {
+  const { data } = await supabase.from('descuentos_usados').select('tienda').eq('tienda', tiendaId).maybeSingle();
+  return !!data;
+}

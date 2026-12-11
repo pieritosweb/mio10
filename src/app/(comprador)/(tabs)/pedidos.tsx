@@ -2,10 +2,12 @@ import { Link, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { Burbuja } from '@/components/Burbuja';
 import { FotoProducto } from '@/components/FotoProducto';
 import { PedidosRecibidos } from '@/components/PedidosRecibidos';
 import { PideSesion } from '@/components/PideSesion';
 import { useMiTienda } from '@/hooks/useMiTienda';
+import { usePorAtender } from '@/hooks/usePorAtender';
 import { useAuth } from '@/lib/auth';
 import { ETIQUETA_ESTADO, listarMisOrdenes, type OrdenResumen } from '@/lib/ordenes';
 import { formatoPrecio } from '@/lib/productos';
@@ -34,6 +36,7 @@ export default function Pedidos() {
 function PedidosConSesion() {
   const { tienda, cargando } = useMiTienda();
   const [vista, setVista] = useState<Vista | null>(null);
+  const porAtender = usePorAtender();
 
   if (cargando) return <View style={[styles.lista, styles.flex]} />;
   if (!tienda) return <PedidosRealizados />;
@@ -42,18 +45,39 @@ function PedidosConSesion() {
   return (
     <View style={[styles.lista, styles.flex]}>
       <View style={styles.segmento}>
-        <Segmento texto="Recibidos" activo={actual === 'recibidos'} onPress={() => setVista('recibidos')} />
-        <Segmento texto="Realizados" activo={actual === 'realizados'} onPress={() => setVista('realizados')} />
+        <Segmento
+          texto="Recibidos"
+          pendientes={porAtender.ventas}
+          activo={actual === 'recibidos'}
+          onPress={() => setVista('recibidos')}
+        />
+        <Segmento
+          texto="Realizados"
+          pendientes={porAtender.compras}
+          activo={actual === 'realizados'}
+          onPress={() => setVista('realizados')}
+        />
       </View>
       {actual === 'recibidos' ? <PedidosRecibidos tiendaId={tienda.id} /> : <PedidosRealizados />}
     </View>
   );
 }
 
-function Segmento({ texto, activo, onPress }: { texto: string; activo: boolean; onPress: () => void }) {
+function Segmento({
+  texto,
+  pendientes,
+  activo,
+  onPress,
+}: {
+  texto: string;
+  pendientes: number;
+  activo: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable style={[styles.opcionSegmento, activo && styles.opcionActiva]} onPress={onPress}>
       <Text style={[styles.textoSegmento, activo && styles.textoActivo]}>{texto}</Text>
+      <Burbuja cantidad={pendientes} tono="amarillo" />
     </Pressable>
   );
 }
@@ -135,7 +159,15 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: colors.superficieAlta,
   },
-  opcionSegmento: { flex: 1, paddingVertical: 8, borderRadius: 999, alignItems: 'center' },
+  opcionSegmento: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+    paddingVertical: 8,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   opcionActiva: { backgroundColor: colors.verde },
   textoSegmento: { fontWeight: '800', color: colors.texto },
   textoActivo: { color: colors.crema },
@@ -147,7 +179,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 10,
   },
-  miniatura: { width: 60, height: 60, borderRadius: 12 },
+  miniatura: { width: 50, height: 50, borderRadius: 10 },
   masFotos: {
     position: 'absolute',
     right: -6,
@@ -162,9 +194,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   mas: { fontWeight: '600', color: colors.textoSuave },
-  titulo: { fontSize: 15, fontWeight: '700', color: colors.texto },
+  titulo: { fontSize: 14, fontWeight: '700', color: colors.texto },
   tienda: { fontSize: 12, color: colors.textoSuave },
-  precio: { fontFamily: 'Nunito_900Black', fontSize: 16, color: colors.coral },
+  precio: { fontFamily: 'Nunito_900Black', fontSize: 15, color: colors.coral },
   estado: { fontSize: 12, fontWeight: '700', color: colors.verde },
   estadoPendiente: { color: colors.verdeProfundo, backgroundColor: colors.amarillo, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
   estadoCerrado: { color: colors.textoTenue },

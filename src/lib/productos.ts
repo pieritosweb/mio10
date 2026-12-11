@@ -18,8 +18,9 @@ export async function listarFeed({
   texto = '',
   orden = 'recientes',
   tiendas,
+  categoria,
   excluirDueno,
-}: { texto?: string; orden?: OrdenFeed; tiendas?: string[]; excluirDueno?: string } = {}) {
+}: { texto?: string; orden?: OrdenFeed; tiendas?: string[]; categoria?: string | null; excluirDueno?: string } = {}) {
   let consulta = supabase
     .from('productos')
     .select(CAMPOS_FEED)
@@ -30,6 +31,7 @@ export async function listarFeed({
 
   // Solo de estas tiendas (las que sigue el usuario).
   if (tiendas) consulta = consulta.in('tienda', tiendas);
+  if (categoria) consulta = consulta.eq('categoria', categoria);
   // El vendedor no ve sus propias plantas en el feed.
   if (excluirDueno) consulta = consulta.neq('tiendas.dueno', excluirDueno);
 
@@ -62,21 +64,19 @@ export function palabrasBusqueda(texto: string) {
 
 export type ProductoFeed = Awaited<ReturnType<typeof listarFeed>>[number];
 
-/** Tiendas aprobadas para el carrusel de Inicio, con fotos de sus últimas plantas como portada. */
+/** Tiendas aprobadas para Inicio, con fotos de sus últimas plantas como portada. */
 export async function listarTiendasDestacadas() {
   const { data, error } = await supabase
     .from('tiendas')
     .select(
-      'id, dueno, nombre, logo_path, ciudad, ruc_verificado, calificacion, num_resenas, num_ventas, productos(fotos)',
+      'id, dueno, nombre, logo_path, ciudad, ruc_verificado, calificacion, num_resenas, num_ventas, num_seguidores, creado_en, productos(fotos)',
     )
     .eq('estado', 'aprobada')
     .eq('productos.estado', 'publicado')
     .order('creado_en', { referencedTable: 'productos', ascending: false })
-    .limit(3, { referencedTable: 'productos' })
-    // Primero las que más venden: sirven de sugerencia a quien sigue pocas.
-    .order('num_ventas', { ascending: false })
+    .limit(2, { referencedTable: 'productos' })
     .order('creado_en', { ascending: false })
-    .limit(30);
+    .limit(100);
   if (error) throw error;
   return data;
 }
@@ -102,7 +102,7 @@ export async function obtenerTienda(id: string) {
   const { data, error } = await supabase
     .from('tiendas')
     .select(
-      'id, nombre, logo_path, descripcion, ciudad, dueno, estado, ruc_verificado, num_seguidores, num_resenas, calificacion, num_ventas',
+      'id, nombre, logo_path, descripcion, ciudad, dueno, estado, ruc_verificado, num_seguidores, num_resenas, calificacion, num_ventas, promo_texto, descuento_seguidores',
     )
     .eq('id', id)
     .maybeSingle();
@@ -136,7 +136,7 @@ export async function obtenerProducto(id: string) {
   const { data, error } = await supabase
     .from('productos')
     .select(
-      'id, titulo, descripcion, politicas_envio, envios, precio, stock, fotos, categoria, tipo, estado, tiendas(id, nombre, ciudad, dueno, ruc_verificado, logo_path, num_seguidores, num_resenas, calificacion, num_ventas)',
+      'id, titulo, descripcion, politicas_envio, envios, precio, stock, fotos, categoria, tipo, estado, tiendas(id, nombre, ciudad, dueno, ruc_verificado, logo_path, num_seguidores, num_resenas, calificacion, num_ventas, promo_texto, descuento_seguidores)',
     )
     .eq('id', id)
     .maybeSingle();

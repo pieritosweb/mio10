@@ -3,7 +3,7 @@ import type { NombreIcono } from '@/components/Icono';
 /** Opciones de envío que la tienda marca en cada producto (mismas claves que la base). */
 export const ENVIOS = {
   motorizado: { texto: 'Motorizado', icono: 'moto' },
-  auto: { texto: 'Auto', icono: 'auto' },
+  auto: { texto: 'Solo auto', icono: 'auto' },
   olva: { texto: 'Olva', icono: 'courier' },
   shalom: { texto: 'Shalom', icono: 'courier' },
   agencias_buses: { texto: 'Agencias de buses', icono: 'bus' },

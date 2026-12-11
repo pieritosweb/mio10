@@ -23,6 +23,7 @@ import {
   cancelarOrden,
   confirmarEntrega,
   enlaceWhatsApp,
+  pedidoCerrado,
   mensajePedido,
   obtenerOrden,
   registrarPago,
@@ -169,6 +170,12 @@ export default function Checkout() {
             </View>
           </View>
         ))}
+        {orden.descuento > 0 && (
+          <View style={styles.filaTotal}>
+            <Text style={styles.etiquetaDescuento}>Descuento por seguir a la tienda</Text>
+            <Text style={styles.descuento}>−{formatoPrecio(orden.descuento)}</Text>
+          </View>
+        )}
         <View style={styles.filaTotal}>
           <Text style={styles.etiquetaTotal}>Total</Text>
           <Text style={styles.total}>{formatoPrecio(orden.total)}</Text>
@@ -285,26 +292,30 @@ export default function Checkout() {
 
         {orden.estado === 'entregado' && tienda && <CalificarPedido ordenId={ordenId} tiendaNombre={tienda.nombre} />}
 
-        {tienda?.whatsapp && (
-          <Pressable
-            style={[styles.centrado, styles.fila]}
-            onPress={() =>
-              Linking.openURL(
-                enlaceWhatsApp(
-                  tienda.whatsapp!,
-                  mensajePedido({
-                    saludo: `Hola ${tienda.nombre}, te escribo por mi pedido.`,
-                    ordenId,
-                    items: orden.orden_items,
-                    total: orden.total,
-                    estado: orden.estado,
-                  }),
-                ),
-              )
-            }>
-            <Icono nombre="chat" tamano={20} color={colors.verde} />
-            <Text style={styles.enlace}>Escribir a la tienda por WhatsApp</Text>
-          </Pressable>
+        {pedidoCerrado(orden.estado) ? (
+          <Text style={styles.cerrado}>Este pedido está cerrado: ya no puedes escribir a la tienda desde aquí.</Text>
+        ) : (
+          tienda?.whatsapp && (
+            <Pressable
+              style={[styles.centrado, styles.fila]}
+              onPress={() =>
+                Linking.openURL(
+                  enlaceWhatsApp(
+                    tienda.whatsapp!,
+                    mensajePedido({
+                      saludo: `Hola ${tienda.nombre}, te escribo por mi pedido.`,
+                      ordenId,
+                      items: orden.orden_items,
+                      total: orden.total,
+                      estado: orden.estado,
+                    }),
+                  ),
+                )
+              }>
+              <Icono nombre="chat" tamano={20} color={colors.verde} />
+              <Text style={styles.enlace}>Escribir a la tienda por WhatsApp</Text>
+            </Pressable>
+          )
         )}
       </ScrollView>
     </KeyboardAvoidingView>
@@ -380,6 +391,8 @@ const styles = StyleSheet.create({
   },
   etiquetaTotal: { fontSize: 16, fontWeight: '700', color: colors.texto },
   total: { fontFamily: 'Nunito_900Black', fontSize: 26, color: colors.coral },
+  etiquetaDescuento: { fontSize: 14, color: colors.textoSuave },
+  descuento: { fontSize: 16, fontWeight: '800', color: colors.verde },
   seccion: { backgroundColor: colors.superficie, borderRadius: 16, padding: 16, gap: 10 },
   tituloSeccion: { ...tipografia.subtitulo, fontSize: 17, color: colors.texto },
   texto: { fontSize: 15, color: colors.texto, lineHeight: 21 },
@@ -414,5 +427,6 @@ const styles = StyleSheet.create({
   centrado: { alignSelf: 'center', padding: 8 },
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   enlace: { color: colors.verde, fontWeight: '700', fontSize: 15 },
+  cerrado: { fontSize: 13, color: colors.textoSuave, textAlign: 'center' },
   cancelar: { color: colors.error, fontWeight: '600' },
 });

@@ -27,6 +27,7 @@ export function Campana() {
 }
 
 const styles = StyleSheet.create({
-  boton: { marginRight: 16 },
-  burbuja: { position: 'absolute', top: -6, right: -10 },
+  // La burbuja queda dentro del área del botón: el encabezado recorta lo que sobresale.
+  boton: { padding: 6 },
+  burbuja: { position: 'absolute', top: 0, right: 0 },
 });

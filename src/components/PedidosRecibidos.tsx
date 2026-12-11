@@ -8,7 +8,7 @@ import { Boton, Campo } from '@/components/Formulario';
 import { Icono } from '@/components/Icono';
 import { HojaReporte } from '@/components/HojaReporte';
 import { bloquear, claveReporte, desbloquear, idsQueBloquee, misReportesAbiertos } from '@/lib/moderacion';
-import { cancelarOrden, enlaceWhatsApp, ETIQUETA_ESTADO, mensajePedido } from '@/lib/ordenes';
+import { cancelarOrden, enlaceWhatsApp, ETIQUETA_ESTADO, mensajePedido, pedidoCerrado } from '@/lib/ordenes';
 import { formatoPrecio } from '@/lib/productos';
 import { confirmarPago, listarPedidosRecibidos, marcarEnviado, urlVoucher, type PedidoRecibido } from '@/lib/vendedor';
 import { colors } from '@/theme/colors';
@@ -172,12 +172,17 @@ function TarjetaPedido({
         </Text>
         <Text style={styles.estado}>{ETIQUETA_ESTADO[pedido.estado]}</Text>
       </View>
-      <Text style={styles.total}>{formatoPrecio(pedido.total)}</Text>
+      <Text style={styles.total}>
+        {formatoPrecio(pedido.total)}
+        {pedido.descuento > 0 && (
+          <Text style={styles.descuento}> (incluye −{formatoPrecio(pedido.descuento)} por seguidor)</Text>
+        )}
+      </Text>
       <View style={styles.comprador}>
         <Avatar valor={comprador?.avatar} nombre={comprador?.nombre} tamano={32} />
         <Text style={[styles.texto, styles.flexTexto]}>
           {comprador?.nombre ?? 'Comprador'}
-          {comprador?.telefono ? ` · ${comprador.telefono}` : ''}
+          {comprador?.telefono && !pedidoCerrado(pedido.estado) ? ` · ${comprador.telefono}` : ''}
         </Text>
       </View>
       {pedido.direccion && <Text style={styles.texto}>📍 {pedido.direccion}</Text>}
@@ -231,7 +236,7 @@ function TarjetaPedido({
       )}
 
       <View style={styles.filaEnlaces}>
-        {comprador?.telefono && (
+        {comprador?.telefono && !pedidoCerrado(pedido.estado) && (
           <Pressable
             onPress={() =>
               Linking.openURL(
@@ -298,9 +303,9 @@ const styles = StyleSheet.create({
   flexTexto: { flex: 1 },
   lista: { backgroundColor: 'transparent' },
   contenido: { padding: 12, gap: 12 },
-  tarjeta: { backgroundColor: colors.superficie, borderRadius: 16, padding: 14, gap: 6 },
+  tarjeta: { backgroundColor: colors.superficie, borderRadius: 14, padding: 12, gap: 5 },
   filaTitulo: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
-  productos: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.texto },
+  productos: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.texto },
   estado: {
     fontSize: 12,
     fontWeight: '800',
@@ -311,8 +316,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     overflow: 'hidden',
   },
-  total: { fontFamily: 'Nunito_900Black', fontSize: 20, color: colors.coral },
-  texto: { fontSize: 14, color: colors.texto },
+  total: { fontFamily: 'Nunito_900Black', fontSize: 17, color: colors.coral },
+  descuento: { fontFamily: undefined, fontSize: 13, fontWeight: '700', color: colors.textoSuave },
+  texto: { fontSize: 13, color: colors.texto },
   ayuda: { fontSize: 13, color: colors.textoSuave },
   acciones: { gap: 8, marginTop: 6 },
   filaEnlaces: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },

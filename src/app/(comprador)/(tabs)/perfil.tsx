@@ -10,8 +10,10 @@ import { Boton, Campo, Tarjeta } from '@/components/Formulario';
 import { Icono, type NombreIcono } from '@/components/Icono';
 import { PideSesion } from '@/components/PideSesion';
 import { useMiTienda } from '@/hooks/useMiTienda';
+import { escribirSoporteCorreo, escribirSoporteWhatsApp } from '@/lib/soporte';
 import { useAuth } from '@/lib/auth';
 import { miPerfil } from '@/lib/avatares';
+import { miCuponBienvenida, type Cupon } from '@/lib/cupones';
 import { borrarMiCuenta } from '@/lib/moderacion';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/theme/colors';
@@ -40,11 +42,13 @@ function PerfilConSesion() {
   const [esAdmin, setEsAdmin] = useState(false);
   const [avatar, setAvatar] = useState<string | null>(null);
   const [eligiendo, setEligiendo] = useState(false);
+  const [cupon, setCupon] = useState<Cupon | null>(null);
   const { tienda } = useMiTienda();
 
   useFocusEffect(
     useCallback(() => {
       if (!uid) return;
+      miCuponBienvenida().then(setCupon).catch(console.warn);
       miPerfil(uid)
         .then((data) => {
           setNombre(data?.nombre ?? '');
@@ -145,13 +149,41 @@ function PerfilConSesion() {
         </Pressable>
       )}
 
+      {cupon && (
+        <View style={styles.cupon}>
+          <Icono nombre="promo" tamano={28} color={colors.coral} />
+          <View style={styles.flex}>
+            <Text style={styles.etiquetaTienda}>Tu cupón de bienvenida</Text>
+            <Text style={styles.montoCupon}>S/ {Number(cupon.monto)} de descuento</Text>
+            <Text style={styles.estadoTienda}>
+              Desde S/ {Number(cupon.pedido_minimo)} · Vence el {new Date(cupon.vence_en).toLocaleDateString('es-PE')} ·
+              Lo podrás usar cuando activemos los pagos en la app.
+            </Text>
+          </View>
+        </View>
+      )}
+
       <View style={styles.menu}>
         {/* Las rutas tipadas registran vendedor/index como /vendedor/index; la ruta real es /vendedor. */}
         {/* Un admin no abre tienda; tiene su panel en la pestaña Panel. */}
+        {tienda && (
+          <Opcion icono="tienda" texto="Ver mi tienda" onPress={() => router.push(`/tienda/${tienda.id}`)} />
+        )}
         {!tienda && !esAdmin && (
           <Opcion icono="tienda" texto="Abrir mi tienda" onPress={() => router.push('/vendedor' as Href)} />
         )}
         <Opcion icono="bloquear" texto="Usuarios bloqueados" onPress={() => router.push('/ajustes/bloqueados')} />
+        <Opcion
+          icono="ayuda"
+          texto="Ayuda y contacto"
+          onPress={() =>
+            Alert.alert('¿Cómo quieres escribirnos?', 'La administración de Mío 10 te responde.', [
+              { text: 'WhatsApp', onPress: () => escribirSoporteWhatsApp().catch(() => {}) },
+              { text: 'Correo', onPress: () => escribirSoporteCorreo().catch(() => {}) },
+              { text: 'Cancelar', style: 'cancel' },
+            ])
+          }
+        />
         <Opcion icono="legal" texto="Términos y privacidad" onPress={() => router.push('/legal')} />
       </View>
 
@@ -228,6 +260,17 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   logoTienda: { width: 52, height: 52, borderRadius: 26 },
+  cupon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: colors.superficie,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: colors.coral,
+    padding: 14,
+  },
+  montoCupon: { fontFamily: 'Nunito_800ExtraBold', fontSize: 18, color: colors.texto },
   etiquetaTienda: { fontSize: 12, fontWeight: '800', color: colors.verde, textTransform: 'uppercase' },
   nombreTienda: { fontFamily: 'Nunito_800ExtraBold', fontSize: 18, color: colors.texto },
   estadoTienda: { fontSize: 13, color: colors.textoSuave },

@@ -11,8 +11,8 @@ import { colors } from '@/theme/colors';
 /** Fotos (cuadradas, salvo en pantallas angostas) que se deslizan de lado, con puntos que indican cuál se ve. */
 export function GaleriaFotos({ fotos }: { fotos: string[] }) {
   const { width, height: alto } = useWindowDimensions();
-  // Como máximo el 40 % de la pantalla, para que precio, stock y tienda se vean sin scroll.
-  const height = Math.min(width, Math.round(alto * 0.4));
+  // Vista previa baja (28 % de la pantalla): para verla entera está "Ampliar".
+  const height = Math.min(width, Math.round(alto * 0.28));
   const [actual, setActual] = useState(0);
   const [visor, setVisor] = useState<number | null>(null);
   // Pista de que la foto se puede ampliar; también la abre.

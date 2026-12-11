@@ -1,4 +1,6 @@
 import type { TablesInsert, TablesUpdate } from '@/types/database';
+import { CATEGORIAS_PLANTAS } from '@/lib/categorias';
+import { avisarCambioPedidos } from '@/lib/porAtender';
 
 import { supabase } from './supabase';
 
@@ -58,7 +60,7 @@ export function normalizarWhatsApp(texto: string) {
 
 // Productos -------------------------------------------------------------------
 
-export const CATEGORIAS = ['Aráceas', 'Suculentas', 'Cactus', 'Calatheas', 'Helechos', 'Hoyas', 'Otras'];
+export const CATEGORIAS = CATEGORIAS_PLANTAS.map((c) => c.nombre);
 
 export async function listarMisProductos(tiendaId: string) {
   const { data, error } = await supabase
@@ -105,11 +107,12 @@ export async function listarPedidosRecibidos(tiendaId: string) {
   const { data, error } = await supabase
     .from('ordenes')
     .select(
-      'id, comprador, total, estado, direccion, voucher_path, tracking, pagar_antes, creado_en, perfiles!ordenes_comprador_fkey(nombre, telefono, avatar), orden_items(id, cantidad, precio_unitario, titulo, productos(titulo, fotos))',
+      'id, comprador, total, descuento, estado, direccion, voucher_path, tracking, pagar_antes, creado_en, perfiles!ordenes_comprador_fkey(nombre, telefono, avatar), orden_items(id, cantidad, precio_unitario, titulo, productos(titulo, fotos))',
     )
     .eq('tienda', tiendaId)
     .order('creado_en', { ascending: false });
   if (error) throw error;
+  avisarCambioPedidos();
   return data;
 }
 
@@ -130,4 +133,24 @@ export async function confirmarPago(ordenId: string) {
 export async function marcarEnviado(ordenId: string, tracking: string) {
   const { error } = await supabase.rpc('marcar_enviado', { p_orden: ordenId, p_tracking: tracking });
   if (error) throw new Error(error.message);
+}
+
+// Promociones -------------------------------------------------------------------
+
+export async function obtenerPromo(tiendaId: string) {
+  const { data, error } = await supabase
+    .from('tiendas')
+    .select('promo_texto, descuento_seguidores')
+    .eq('id', tiendaId)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function guardarPromo(tiendaId: string, promo_texto: string, descuento_seguidores: number) {
+  const { error } = await supabase
+    .from('tiendas')
+    .update({ promo_texto: promo_texto.trim() || null, descuento_seguidores })
+    .eq('id', tiendaId);
+  if (error) throw new Error('No pudimos guardar la promoción.');
 }

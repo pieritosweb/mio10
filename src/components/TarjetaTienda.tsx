@@ -6,28 +6,18 @@ import { Sellos } from '@/components/Social';
 import type { TiendaDestacada } from '@/lib/productos';
 import { colors } from '@/theme/colors';
 
-/** Tarjeta grande de tienda para el carrusel de Inicio: portada con sus plantas, logo y nombre. */
+/** Tarjeta compacta de tienda para la cuadrícula de 2 columnas de Inicio. */
 export function TarjetaTienda({ tienda }: { tienda: TiendaDestacada }) {
-  // Primero la foto principal de cada planta; si son pocas, se completa con las demás.
-  const fotos = [...tienda.productos.map((p) => p.fotos[0]), ...tienda.productos.flatMap((p) => p.fotos.slice(1))]
-    .filter(Boolean)
-    .slice(0, 3);
+  // La foto principal de sus dos últimas plantas; sin plantas, su logo.
+  const fotos = tienda.productos.map((p) => p.fotos[0]).filter(Boolean);
   return (
     <Link href={`/tienda/${tienda.id}`} asChild>
       <Pressable style={styles.tarjeta} accessibilityLabel={`Tienda ${tienda.nombre}`}>
         <View style={styles.portada}>
           {fotos.length === 0 ? (
             <FotoProducto ruta={tienda.logo_path ?? undefined} style={styles.llena} />
-          ) : fotos.length < 3 ? (
-            <FotoProducto ruta={fotos[0]} style={styles.llena} />
           ) : (
-            <>
-              <FotoProducto ruta={fotos[0]} style={styles.principal} />
-              <View style={styles.columna}>
-                <FotoProducto ruta={fotos[1]} style={styles.llena} />
-                <FotoProducto ruta={fotos[2]} style={styles.llena} />
-              </View>
-            </>
+            fotos.slice(0, 2).map((f) => <FotoProducto key={f} ruta={f} style={styles.llena} />)
           )}
         </View>
         <View style={styles.pie}>
@@ -37,13 +27,11 @@ export function TarjetaTienda({ tienda }: { tienda: TiendaDestacada }) {
               <Text style={styles.nombre} numberOfLines={1}>
                 {tienda.nombre}
               </Text>
-              <Sellos tienda={tienda} tamano={14} />
+              <Sellos tienda={tienda} tamano={12} />
             </View>
             <Text style={styles.ciudad} numberOfLines={1}>
               {tienda.calificacion != null && (
-                <Text style={styles.calificacion}>
-                  ★ {tienda.calificacion.toFixed(1)} ({tienda.num_resenas}) ·{' '}
-                </Text>
+                <Text style={styles.calificacion}>★ {tienda.calificacion.toFixed(1)} · </Text>
               )}
               {tienda.ciudad ?? 'Perú'}
             </Text>
@@ -56,22 +44,20 @@ export function TarjetaTienda({ tienda }: { tienda: TiendaDestacada }) {
 
 const styles = StyleSheet.create({
   tarjeta: {
-    width: 250,
-    borderRadius: 18,
+    flex: 1,
+    borderRadius: 14,
     overflow: 'hidden',
     backgroundColor: colors.superficie,
-    borderWidth: 1.5,
-    borderColor: colors.verde,
+    borderWidth: 1,
+    borderColor: colors.borde,
   },
-  portada: { height: 170, flexDirection: 'row', gap: 2, backgroundColor: colors.superficieAlta },
-  principal: { flex: 2 },
-  columna: { flex: 1, gap: 2 },
+  portada: { aspectRatio: 1.6, flexDirection: 'row', gap: 2, backgroundColor: colors.superficieAlta },
   llena: { flex: 1 },
-  pie: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10 },
-  logo: { width: 38, height: 38, borderRadius: 19, borderWidth: 1.5, borderColor: colors.borde },
+  pie: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 8 },
+  logo: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: colors.borde },
   flex: { flex: 1 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  nombre: { flexShrink: 1, fontFamily: 'Nunito_800ExtraBold', fontSize: 16, color: colors.texto },
-  ciudad: { fontSize: 12, color: colors.textoSuave },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  nombre: { flexShrink: 1, fontFamily: 'Nunito_800ExtraBold', fontSize: 13, color: colors.texto },
+  ciudad: { fontSize: 11, color: colors.textoSuave },
   calificacion: { color: colors.amarillo, fontWeight: '800' },
 });

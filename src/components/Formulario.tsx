@@ -103,18 +103,18 @@ export const estilos = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: 16,
+    fontSize: 15,
     color: colors.texto,
   },
   multilinea: { minHeight: 90, textAlignVertical: 'top' },
-  boton: { borderRadius: 12, paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center' },
+  boton: { borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, alignItems: 'center' },
   principal: { backgroundColor: colors.verde },
   secundario: { borderWidth: 1.5, borderColor: colors.verde },
   peligro: {},
   inactivo: { opacity: 0.5 },
   // Crema sobre verde: en negrita.
   filaBoton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  textoBoton: { color: colors.crema, fontWeight: '800', fontSize: 16 },
+  textoBoton: { color: colors.crema, fontWeight: '800', fontSize: 15 },
   texto_secundario: { color: colors.verde },
   texto_peligro: { color: colors.error, fontWeight: '700' },
   chip: {
@@ -127,7 +127,7 @@ export const estilos = StyleSheet.create({
   chipActivo: { backgroundColor: colors.verde },
   textoChip: { color: colors.verde, fontWeight: '700' },
   textoChipActivo: { color: colors.crema },
-  tarjeta: { backgroundColor: colors.superficie, borderRadius: 16, padding: 16, gap: 12 },
+  tarjeta: { backgroundColor: colors.superficie, borderRadius: 14, padding: 14, gap: 10 },
   tituloTarjeta: { ...tipografia.subtitulo, fontSize: 17, color: colors.texto },
 });
 
@@ -148,5 +148,5 @@ export function PantallaFormulario({ children }: { children: ReactNode }) {
 
 const estilosPantalla = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.fondo },
-  contenido: { padding: 16, gap: 16, paddingBottom: 48 },
+  contenido: { padding: 12, gap: 12, paddingBottom: 48 },
 });

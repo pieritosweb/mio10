@@ -5,12 +5,17 @@ import { BotonCarrito } from '@/components/BotonCarrito';
 import { Campana } from '@/components/Campana';
 import { Fondo } from '@/components/Fondo';
 import { Icono } from '@/components/Icono';
+import { RuletaBienvenida } from '@/components/RuletaBienvenida';
 import { useEsAdmin } from '@/hooks/useEsAdmin';
+import { usePorAtender } from '@/hooks/usePorAtender';
 import { colors } from '@/theme/colors';
 
 export default function TabsComprador() {
   // Un admin no compra: en lugar de Pedidos tiene el panel admin.
   const esAdmin = useEsAdmin();
+  // Con tienda, la pestaña cuenta solo los recibidos por atender; las compras se ven dentro, en "Realizados".
+  const porAtender = usePorAtender();
+  const pendientes = porAtender.tieneTienda ? porAtender.ventas : porAtender.compras;
   return (
     <Fondo>
       <Tabs
@@ -22,7 +27,7 @@ export default function TabsComprador() {
           headerShadowVisible: false,
           sceneStyle: { backgroundColor: 'transparent' },
           headerRight: () => (
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginRight: 8 }}>
               <BotonCarrito />
               <Campana />
             </View>
@@ -39,6 +44,14 @@ export default function TabsComprador() {
             title: 'Pedidos',
             href: esAdmin ? null : undefined,
             tabBarIcon: ({ color }) => <Icono nombre="pedidos" color={color} />,
+            // Amarillo como la etiqueta de los pedidos que esperan una acción tuya.
+            tabBarBadge: pendientes > 0 ? (pendientes > 99 ? '99+' : pendientes) : undefined,
+            tabBarBadgeStyle: {
+              backgroundColor: colors.amarillo,
+              color: colors.verdeProfundo,
+              fontWeight: '800',
+              fontSize: 11,
+            },
           }}
         />
         <Tabs.Screen
@@ -55,6 +68,7 @@ export default function TabsComprador() {
           options={{ title: 'Perfil', tabBarIcon: ({ color }) => <Icono nombre="perfil" color={color} /> }}
         />
       </Tabs>
+      <RuletaBienvenida />
     </Fondo>
   );
 }

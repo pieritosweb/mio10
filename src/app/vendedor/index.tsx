@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View
 import { FotoProducto } from '@/components/FotoProducto';
 import { useMiTienda } from '@/hooks/useMiTienda';
 import { cerrarMiTienda } from '@/lib/social';
+import { escribirSoporteCorreo, escribirSoporteWhatsApp } from '@/lib/soporte';
 import { obtenerMiVerificacion, type MiVerificacion } from '@/lib/verificacion';
 import { Icono, type NombreIcono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
@@ -99,6 +100,12 @@ export default function PanelVendedor() {
         titulo="Editar tienda"
         detalle="Nombre, logo, WhatsApp y descripción"
       />
+      <Opcion
+        icono="promo"
+        href="/vendedor/promociones"
+        titulo="Promociones"
+        detalle="Descuento para seguidores y mensaje destacado"
+      />
       <Pressable onPress={cerrar} disabled={cerrando} style={styles.cerrar} accessibilityRole="button">
         {cerrando ? (
           <ActivityIndicator color={colors.error} />
@@ -147,11 +154,43 @@ function AvisoVerificacion({ verificacion }: { verificacion: MiVerificacion | nu
               icono: 'espera',
             }
           : {
-              titulo: 'Identidad verificada',
-              detalle: 'Los compradores te ven como vendedor verificado.',
+              titulo: '¿Dudas o algún problema?',
+              detalle: 'Comunícate con la administración de Mío 10 ante cualquier eventualidad o pregunta.',
               tema: TEMAS.ok,
-              icono: 'ok',
+              icono: 'ayuda',
             };
+
+  // Con la identidad aprobada no hay nada que hacer en Verificación: el aviso ofrece contactar a la administración.
+  if (verificacion?.estado === 'aprobada') {
+    return (
+      <View
+        style={[
+          styles.opcion,
+          styles.conBorde,
+          { backgroundColor: contenido.tema.fondo, borderColor: contenido.tema.borde },
+        ]}>
+        <Icono nombre={contenido.icono} tamano={26} color={contenido.tema.texto} />
+        <View style={styles.flex}>
+          <Text style={[styles.tituloOpcion, { color: contenido.tema.texto }]}>{contenido.titulo}</Text>
+          <Text style={[styles.detalle, { color: contenido.tema.texto }]}>{contenido.detalle}</Text>
+          <View style={styles.contactos}>
+            <Pressable
+              style={styles.contacto}
+              onPress={() => escribirSoporteWhatsApp().catch(() => Alert.alert('No pudimos abrir WhatsApp.'))}
+              accessibilityRole="button">
+              <Text style={styles.textoContacto}>WhatsApp</Text>
+            </Pressable>
+            <Pressable
+              style={styles.contacto}
+              onPress={() => escribirSoporteCorreo().catch(() => Alert.alert('No pudimos abrir tu correo.'))}
+              accessibilityRole="button">
+              <Text style={styles.textoContacto}>Correo</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <Link href="/vendedor/verificacion" asChild>
@@ -180,7 +219,7 @@ function Opcion({
   detalle,
 }: {
   icono: NombreIcono;
-  href: '/vendedor/productos' | '/vendedor/pedidos' | '/vendedor/editar-tienda';
+  href: '/vendedor/productos' | '/vendedor/pedidos' | '/vendedor/editar-tienda' | '/vendedor/promociones';
   titulo: string;
   detalle: string;
 }) {
@@ -210,6 +249,15 @@ const styles = StyleSheet.create({
   ciudad: { color: colors.textoSuave },
   aviso: { borderRadius: 12, padding: 12 },
   conBorde: { borderWidth: 1.5 },
+  contactos: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  contacto: {
+    borderWidth: 1.5,
+    borderColor: colors.verde,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  textoContacto: { color: colors.textoTinteVerde, fontWeight: '800' },
   textoAviso: { color: colors.texto, fontWeight: '600' },
   opcion: {
     flexDirection: 'row',

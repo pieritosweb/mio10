@@ -3,13 +3,17 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BotonCarrito } from '@/components/BotonCarrito';
+import { BannerPromo } from '@/components/BannerPromo';
+import { BarraCabecera } from '@/components/BarraCabecera';
+import { HojaAcciones, type Accion } from '@/components/HojaAcciones';
 import { BotonMio } from '@/components/BotonMio';
+import { lanzarConfeti } from '@/components/CapaConfeti';
 import { Boton } from '@/components/Formulario';
 import { Icono } from '@/components/Icono';
 import { GaleriaFotos } from '@/components/GaleriaFotos';
 import { HojaReporte } from '@/components/HojaReporte';
-import { OpcionesAdmin } from '@/components/OpcionesAdmin';
+import { accionesAdmin } from '@/components/OpcionesAdmin';
+import { compartir } from '@/lib/compartir';
 import { useEsAdmin } from '@/hooks/useEsAdmin';
 import { FotoProducto } from '@/components/FotoProducto';
 import { EtiquetasEnvio } from '@/components/Envios';
@@ -19,7 +23,7 @@ import { useCarrito } from '@/lib/carrito';
 import { bloquear, claveReporte, misReportesAbiertos, type TipoReporte } from '@/lib/moderacion';
 import { comprar, formatoPrecio, obtenerProducto, type ProductoDetalle } from '@/lib/productos';
 import { opcionesEnvio } from '@/lib/envios';
-import { listarResenas, type Resena } from '@/lib/social';
+import { descuentoUsado, listarResenas, misSeguidos, type Resena } from '@/lib/social';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
 
@@ -40,14 +44,24 @@ export default function Producto() {
   const [comprando, setComprando] = useState(false);
   const [reporte, setReporte] = useState<{ tipo: TipoReporte; id: string } | null>(null);
   const [reportados, setReportados] = useState<Set<string>>(new Set());
-  const [bloqueando, setBloqueando] = useState(false);
+  const [menu, setMenu] = useState(false);
+  // Para la promo de la tienda: si la sigue y si ya usó su descuento de seguidor.
+  const [promo, setPromo] = useState({ siguiendo: false, usado: false });
   const [cantidad, setCantidad] = useState(1);
   const [pestana, setPestana] = useState<Pestana>('descripcion');
   const [resenas, setResenas] = useState<Resena[] | null>(null);
 
   useEffect(() => {
     obtenerProducto(id)
-      .then(setProducto)
+      .then((p) => {
+        setProducto(p);
+        const tiendaId = p?.tiendas?.id;
+        if (session && tiendaId && p.tiendas!.descuento_seguidores > 0) {
+          Promise.all([misSeguidos(), descuentoUsado(tiendaId)])
+            .then(([seguidos, usado]) => setPromo({ siguiendo: seguidos.includes(tiendaId), usado }))
+            .catch(console.warn);
+        }
+      })
       .catch((e) => console.warn(e))
       .finally(() => setCargando(false));
     if (session) misReportesAbiertos().then(setReportados);
@@ -74,6 +88,7 @@ export default function Producto() {
     setComprando(true);
     try {
       const ordenId = await comprar(producto!.id, cant);
+      lanzarConfeti();
       router.replace(`/checkout/${ordenId}`);
     } catch (e) {
       Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo completar la compra.');
@@ -118,24 +133,6 @@ export default function Producto() {
   // Solo se ofrece lo que aún no reportó (un reporte abierto por objetivo).
   const productoReportado = reportados.has(claveReporte('producto', producto.id));
   const tiendaReportada = !producto.tiendas || reportados.has(claveReporte('tienda', producto.tiendas.id));
-  const todoReportado = productoReportado && tiendaReportada;
-
-  function elegirReporte() {
-    const p = producto!;
-    const opciones = [];
-    if (!tiendaReportada && p.tiendas) {
-      const tiendaId = p.tiendas.id;
-      opciones.push({ text: 'La tienda', onPress: () => setReporte({ tipo: 'tienda', id: tiendaId }) });
-    }
-    if (!productoReportado) {
-      opciones.push({ text: 'Este producto', onPress: () => setReporte({ tipo: 'producto', id: p.id }) });
-    }
-    if (opciones.length === 1) {
-      opciones[0].onPress();
-      return;
-    }
-    Alert.alert('¿Qué quieres reportar?', undefined, [{ text: 'Cancelar', style: 'cancel' }, ...opciones]);
-  }
 
   function bloquearTienda() {
     const t = producto!.tiendas;
@@ -149,14 +146,12 @@ export default function Producto() {
           text: 'Bloquear',
           style: 'destructive',
           onPress: async () => {
-            setBloqueando(true);
             try {
               await bloquear(t.dueno);
               // Con el bloqueo, la RLS ya no muestra sus productos: se vuelve al feed.
               router.back();
             } catch (e) {
               Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
-              setBloqueando(false);
             }
           },
         },
@@ -164,9 +159,59 @@ export default function Producto() {
     );
   }
 
+  // Menú ⋯: la dueña edita, un admin modera y los demás reportan o bloquean.
+  const p = producto;
+  const acciones: Accion[] = [];
+  if (esMio) {
+    acciones.push({
+      icono: 'editar',
+      texto: 'Editar producto',
+      onPress: () => router.push(`/vendedor/productos/${p.id}`),
+    });
+  } else if (esAdmin && p.tiendas) {
+    acciones.push(
+      ...accionesAdmin({
+        tiendaId: p.tiendas.id,
+        dueno: p.tiendas.dueno,
+        producto: { id: p.id, publicado: p.estado === 'publicado' },
+        onOculto: () => setProducto({ ...p, estado: 'archivado' }),
+      }),
+    );
+  } else if (session) {
+    if (!productoReportado) {
+      acciones.push({
+        icono: 'reportar',
+        texto: 'Reportar producto',
+        peligro: true,
+        onPress: () => setReporte({ tipo: 'producto', id: p.id }),
+      });
+    }
+    if (!tiendaReportada && p.tiendas) {
+      const tiendaId = p.tiendas.id;
+      acciones.push({
+        icono: 'reportar',
+        texto: 'Reportar tienda',
+        peligro: true,
+        onPress: () => setReporte({ tipo: 'tienda', id: tiendaId }),
+      });
+    }
+    if (p.tiendas)
+      acciones.push({ icono: 'bloquear', texto: 'Bloquear tienda', peligro: true, onPress: bloquearTienda });
+  }
+
   return (
     <View style={styles.pantalla}>
-      <Stack.Screen options={{ title: producto.titulo, headerRight: () => <BotonCarrito /> }} />
+      <Stack.Screen
+        options={{
+          title: producto.titulo,
+          headerRight: () => (
+            <BarraCabecera
+              onCompartir={() => compartir('producto', p.id, p.titulo)}
+              onMas={acciones.length ? () => setMenu(true) : undefined}
+            />
+          ),
+        }}
+      />
       <ScrollView contentContainerStyle={styles.contenido}>
         <GaleriaFotos fotos={producto.fotos} />
         <View style={styles.info}>
@@ -203,6 +248,14 @@ export default function Producto() {
                 <Icono nombre="siguiente" tamano={22} color={colors.textoTenue} />
               </Pressable>
             </Link>
+          )}
+          {producto.tiendas && (
+            <BannerPromo
+              compacto
+              descuento={producto.tiendas.descuento_seguidores}
+              texto={producto.tiendas.promo_texto}
+              estado={esMio || esAdmin ? 'vista' : promo.usado ? 'usado' : promo.siguiendo ? 'listo' : 'invitar'}
+            />
           )}
           <View style={styles.pestanas}>
             {(Object.keys(PESTANAS) as Pestana[]).map((p) => (
@@ -254,30 +307,6 @@ export default function Producto() {
                 ))}
               </View>
             ))}
-          {esAdmin && producto.tiendas && (
-            <OpcionesAdmin
-              tiendaId={producto.tiendas.id}
-              dueno={producto.tiendas.dueno}
-              producto={{ id: producto.id, publicado: producto.estado === 'publicado' }}
-              onOculto={() => setProducto({ ...producto, estado: 'archivado' })}
-            />
-          )}
-          {!esMio && !esAdmin && session && (
-            <View style={styles.moderacion}>
-              {todoReportado ? (
-                <Text style={styles.reportado}>Reportado ✓</Text>
-              ) : (
-                <Pressable onPress={elegirReporte} hitSlop={8} style={styles.conIcono}>
-                  <Icono nombre="reportar" tamano={16} color={colors.textoSuave} />
-                  <Text style={styles.enlaceModeracion}>Reportar</Text>
-                </Pressable>
-              )}
-              <Pressable onPress={bloquearTienda} disabled={bloqueando} hitSlop={8} style={styles.conIcono}>
-                <Icono nombre="bloquear" tamano={16} color={colors.textoSuave} />
-                <Text style={styles.enlaceModeracion}>Bloquear tienda</Text>
-              </Pressable>
-            </View>
-          )}
         </View>
       </ScrollView>
       <View style={[styles.barra, { paddingBottom: 16 + bottom }]}>
@@ -330,6 +359,7 @@ export default function Producto() {
           </>
         )}
       </View>
+      <HojaAcciones visible={menu} acciones={acciones} onCerrar={() => setMenu(false)} />
       <HojaReporte
         objetivo={reporte}
         onCerrar={() => setReporte(null)}
@@ -343,16 +373,12 @@ const styles = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colors.fondo },
   centro: { flex: 1, textAlign: 'center', textAlignVertical: 'center', backgroundColor: colors.fondo },
   contenido: { paddingBottom: 24 },
-  info: { padding: 16, gap: 8 },
-  titulo: { ...tipografia.subtitulo, fontSize: 24, color: colors.texto },
-  precio: { fontFamily: 'Nunito_900Black', fontSize: 28, color: colors.coral },
-  stock: { fontSize: 15, fontWeight: '700', color: colors.texto },
+  info: { padding: 14, gap: 6 },
+  titulo: { ...tipografia.subtitulo, fontSize: 20, color: colors.texto },
+  precio: { fontFamily: 'Nunito_900Black', fontSize: 24, color: colors.coral },
+  stock: { fontSize: 14, fontWeight: '700', color: colors.texto },
   tienda: { fontSize: 15, fontWeight: '700', color: colors.verde },
-  texto: { fontSize: 15, color: colors.texto, lineHeight: 22 },
-  moderacion: { flexDirection: 'row', gap: 24, marginTop: 16 },
-  conIcono: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  enlaceModeracion: { fontSize: 13, color: colors.textoSuave, textDecorationLine: 'underline' },
-  reportado: { fontSize: 13, color: colors.textoTenue },
+  texto: { fontSize: 14, color: colors.texto, lineHeight: 20 },
   flex: { flex: 1, gap: 4 },
   tarjetaTienda: {
     flexDirection: 'row',
@@ -365,9 +391,9 @@ const styles = StyleSheet.create({
     padding: 12,
     marginTop: 4,
   },
-  logoTienda: { width: 48, height: 48, borderRadius: 24 },
+  logoTienda: { width: 40, height: 40, borderRadius: 20 },
   filaTienda: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  nombreTienda: { flexShrink: 1, fontFamily: 'Nunito_800ExtraBold', fontSize: 16, color: colors.texto },
+  nombreTienda: { flexShrink: 1, fontFamily: 'Nunito_800ExtraBold', fontSize: 15, color: colors.texto },
   pastilla: {
     fontSize: 12,
     fontWeight: '700',

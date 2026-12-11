@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotonMio } from '@/components/BotonMio';
+import { lanzarConfeti } from '@/components/CapaConfeti';
 import { Fondo } from '@/components/Fondo';
 import { FotoProducto } from '@/components/FotoProducto';
 import { Icono } from '@/components/Icono';
@@ -59,6 +60,7 @@ export default function Carrito() {
     try {
       const ordenId = await comprarCarrito(comprables.map((i) => ({ producto: i.producto, cantidad: i.cantidad })));
       comprables.forEach((i) => carrito.quitar(i.producto));
+      lanzarConfeti();
       router.push(`/checkout/${ordenId}`);
     } catch (e) {
       Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo hacer el pedido.');
