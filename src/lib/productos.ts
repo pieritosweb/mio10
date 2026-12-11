@@ -2,22 +2,49 @@ import { supabase } from './supabase';
 
 const CAMPOS_FEED = 'id, titulo, precio, stock, fotos, categoria, tiendas!inner(id, nombre, dueno, estado)';
 
+export const ORDENES_FEED = {
+  recientes: 'Recientes',
+  menor_precio: 'Menor precio',
+  mayor_precio: 'Mayor precio',
+} as const;
+
+export type OrdenFeed = keyof typeof ORDENES_FEED;
+
 /**
  * Feed de venta directa. La RLS ya limita a productos publicados o agotados de tiendas
  * aprobadas y oculta los de tiendas con bloqueo en cualquier dirección.
  */
-export async function listarFeed() {
-  const { data, error } = await supabase
+export async function listarFeed({ texto = '', orden = 'recientes' }: { texto?: string; orden?: OrdenFeed } = {}) {
+  let consulta = supabase
     .from('productos')
     .select(CAMPOS_FEED)
     .eq('tipo', 'fijo')
     .eq('estado', 'publicado')
     // La RLS deja al dueño ver sus productos aunque su tienda no esté aprobada; el feed no.
-    .eq('tiendas.estado', 'aprobada')
-    .order('creado_en', { ascending: false })
-    .limit(50);
+    .eq('tiendas.estado', 'aprobada');
+
+  // Cada palabra, en cualquier orden y sin tildes, debe estar en el título o la descripción
+  // (columna "busqueda", normalizada en la base).
+  for (const palabra of palabrasBusqueda(texto)) consulta = consulta.ilike('busqueda', `%${palabra}%`);
+
+  if (orden === 'recientes') consulta = consulta.order('creado_en', { ascending: false });
+  else consulta = consulta.order('precio', { ascending: orden === 'menor_precio' }).order('creado_en', { ascending: false });
+
+  const { data, error } = await consulta.limit(50);
   if (error) throw error;
   return data;
+}
+
+/** Minúsculas, sin tildes ni comodines de SQL, separado en palabras. */
+function palabrasBusqueda(texto: string) {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[%_\\]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 6);
 }
 
 export type ProductoFeed = Awaited<ReturnType<typeof listarFeed>>[number];

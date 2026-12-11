@@ -241,6 +241,7 @@ export type Database = {
       productos: {
         Row: {
           actualizado_en: string
+          busqueda: string | null
           categoria: string | null
           creado_en: string
           descripcion: string | null
@@ -256,6 +257,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           actualizado_en?: string
+          busqueda?: never
           categoria?: string | null
           creado_en?: string
           descripcion?: string | null
@@ -270,6 +272,7 @@ export type Database = {
         }
         Update: {
           actualizado_en?: string
+          busqueda?: never
           categoria?: string | null
           creado_en?: string
           descripcion?: string | null
@@ -555,6 +558,7 @@ export type Database = {
         Args: { p_plataforma: string; p_token: string }
         Returns: undefined
       }
+      sin_tildes: { Args: { p_texto: string }; Returns: string }
       suspender_tienda: {
         Args: { p_motivo: string; p_tienda: string }
         Returns: undefined
