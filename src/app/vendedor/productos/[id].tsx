@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { Boton, Campo, Chip, PantallaFormulario, Tarjeta } from '@/components/Formulario';
+import { SelectorEnvios } from '@/components/Envios';
 import { Icono } from '@/components/Icono';
 import { useMiTienda } from '@/hooks/useMiTienda';
 import { elegirImagenes, subirImagen, type ImagenLocal } from '@/lib/archivos';
+import { opcionesEnvio, type OpcionEnvio } from '@/lib/envios';
 import { urlFoto } from '@/lib/productos';
 import { archivarProducto, CATEGORIAS, guardarProducto, obtenerMiProducto } from '@/lib/vendedor';
 import { colors } from '@/theme/colors';
@@ -24,6 +26,8 @@ export default function EditarProducto() {
   const [cargando, setCargando] = useState(!esNuevo);
   const [titulo, setTitulo] = useState('');
   const [descripcion, setDescripcion] = useState('');
+  const [politicas, setPoliticas] = useState('');
+  const [envios, setEnvios] = useState<OpcionEnvio[]>([]);
   const [categoria, setCategoria] = useState<string | null>(null);
   const [precio, setPrecio] = useState('');
   const [stock, setStock] = useState('1');
@@ -38,6 +42,8 @@ export default function EditarProducto() {
         if (!p) return;
         setTitulo(p.titulo);
         setDescripcion(p.descripcion ?? '');
+        setPoliticas(p.politicas_envio ?? '');
+        setEnvios(opcionesEnvio(p.envios));
         setCategoria(p.categoria);
         setPrecio(String(p.precio));
         setStock(String(p.stock));
@@ -74,6 +80,8 @@ export default function EditarProducto() {
       await guardarProducto(tienda.id, esNuevo ? null : id, {
         titulo: titulo.trim(),
         descripcion: descripcion.trim() || null,
+        politicas_envio: politicas.trim() || null,
+        envios,
         categoria,
         fotos: rutas,
         precio: Math.round(precioNum * 100) / 100,
@@ -113,7 +121,9 @@ export default function EditarProducto() {
       <Stack.Screen options={{ title: esNuevo ? 'Nuevo producto' : 'Editar producto' }} />
 
       <Tarjeta titulo={`Fotos (${fotos.length}/${MAX_FOTOS})`}>
-        <Text style={styles.ayuda}>La portada es la que se ve en el feed. Toca otra foto para usarla como portada.</Text>
+        <Text style={styles.ayuda}>
+          La portada es la que se ve en el feed. Toca otra foto para usarla como portada.
+        </Text>
         <View style={styles.galeria}>
           {fotos.map((f, i) => (
             <Pressable
@@ -123,7 +133,10 @@ export default function EditarProducto() {
               onPress={() =>
                 Alert.alert('¿Usar como portada?', 'Será la foto que se vea en el feed.', [
                   { text: 'Cancelar', style: 'cancel' },
-                  { text: 'Usar como portada', onPress: () => setFotos((fs) => [fs[i], ...fs.filter((_, j) => j !== i)]) },
+                  {
+                    text: 'Usar como portada',
+                    onPress: () => setFotos((fs) => [fs[i], ...fs.filter((_, j) => j !== i)]),
+                  },
                 ])
               }>
               <Image
@@ -157,6 +170,19 @@ export default function EditarProducto() {
         maxLength={2000}
         autoCapitalize="sentences"
         placeholder="Tamaño, maceta, cuidados, estado de la planta…"
+      />
+      <View style={styles.campo}>
+        <Text style={styles.etiqueta}>¿Cómo envías?</Text>
+        <SelectorEnvios valor={envios} onCambiar={setEnvios} />
+      </View>
+      <Campo
+        etiqueta="Envío y políticas"
+        value={politicas}
+        onChangeText={setPoliticas}
+        multiline
+        maxLength={1000}
+        autoCapitalize="sentences"
+        placeholder="Costo, en cuántos días sale, cómo se empaca, si aceptas cambios…"
       />
 
       <View style={styles.campo}>
@@ -216,23 +242,29 @@ export default function EditarProducto() {
         <Switch
           value={publicar}
           onValueChange={setPublicar}
-          trackColor={{ true: colors.verde, false: '#D9E4DC' }}
+          trackColor={{ true: colors.verde, false: colors.borde }}
           thumbColor="#FFFFFF"
         />
       </View>
       {publicar && fotos.length === 0 && <Text style={styles.ayuda}>Agrega al menos una foto para publicar.</Text>}
 
-      <Boton texto="Guardar" icono="guardar" onPress={guardar} deshabilitado={!valido || !tienda} cargando={guardando} />
+      <Boton
+        texto="Guardar"
+        icono="guardar"
+        onPress={guardar}
+        deshabilitado={!valido || !tienda}
+        cargando={guardando}
+      />
       {!esNuevo && <Boton texto="Archivar producto" icono="archivar" variante="peligro" onPress={archivar} />}
     </PantallaFormulario>
   );
 }
 
 const styles = StyleSheet.create({
-  centro: { flex: 1, backgroundColor: colors.crema },
+  centro: { flex: 1, backgroundColor: colors.fondo },
   flex: { flex: 1 },
   galeria: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  foto: { width: 84, height: 84, borderRadius: 12, overflow: 'hidden', backgroundColor: '#EEE' },
+  foto: { width: 84, height: 84, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.superficieAlta },
   portada: {
     position: 'absolute',
     bottom: 0,
@@ -265,8 +297,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   campo: { gap: 6 },
-  etiqueta: { fontSize: 14, fontWeight: '700', color: colors.verdeProfundo },
-  ayuda: { fontSize: 12, color: '#5B6F65' },
+  etiqueta: { fontSize: 14, fontWeight: '700', color: colors.texto },
+  ayuda: { fontSize: 12, color: colors.textoSuave },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   fila: { flexDirection: 'row', gap: 12 },
   campoStock: { gap: 6 },
@@ -285,13 +317,13 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     height: 44,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.superficie,
     borderWidth: 1.5,
-    borderColor: '#D9E4DC',
+    borderColor: colors.borde,
     borderRadius: 12,
     fontSize: 16,
     textAlign: 'center',
-    color: colors.verdeProfundo,
+    color: colors.texto,
   },
   filaSwitch: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

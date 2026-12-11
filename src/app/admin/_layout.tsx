@@ -24,9 +24,11 @@ export default function LayoutAdmin() {
   return (
     <Stack
       screenOptions={{
-        headerTintColor: colors.verdeProfundo,
+        headerTintColor: colors.texto,
+        headerStyle: { backgroundColor: colors.fondo },
+        headerShadowVisible: false,
         headerTitleStyle: { fontFamily: 'Nunito_800ExtraBold' },
-        contentStyle: { backgroundColor: colors.crema },
+        contentStyle: { backgroundColor: colors.fondo },
       }}>
       <Stack.Screen name="index" options={{ title: 'Panel admin' }} />
       <Stack.Screen name="[tiendaId]" options={{ title: 'Solicitud' }} />
@@ -35,5 +37,5 @@ export default function LayoutAdmin() {
 }
 
 const styles = StyleSheet.create({
-  centro: { flex: 1, backgroundColor: colors.crema },
+  centro: { flex: 1, backgroundColor: colors.fondo },
 });

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { Icono, type NombreIcono } from '@/components/Icono';
+import { Fondo } from '@/components/Fondo';
 import { useAuth } from '@/lib/auth';
 import {
   escucharNotificaciones,
@@ -12,6 +13,7 @@ import {
   type Notificacion,
 } from '@/lib/notificaciones';
 import { colors } from '@/theme/colors';
+import { useMargenInferior } from '@/hooks/useMargenInferior';
 
 const ICONO_POR_TIPO: Record<string, NombreIcono> = {
   nuevo_pedido: 'pedidos',
@@ -29,6 +31,7 @@ const ICONO_POR_TIPO: Record<string, NombreIcono> = {
 };
 
 export default function Notificaciones() {
+  const margen = useMargenInferior();
   const { session } = useAuth();
   const uid = session?.user.id;
   const [lista, setLista] = useState<Notificacion[]>([]);
@@ -68,7 +71,7 @@ export default function Notificaciones() {
   }
 
   return (
-    <>
+    <Fondo>
       <Stack.Screen
         options={{
           headerRight: () =>
@@ -82,7 +85,7 @@ export default function Notificaciones() {
       />
       <FlatList
         style={styles.lista}
-        contentContainerStyle={styles.contenido}
+        contentContainerStyle={[styles.contenido, margen]}
         data={lista}
         keyExtractor={(n) => n.id}
         refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colors.verde]} />}
@@ -100,13 +103,13 @@ export default function Notificaciones() {
         ListEmptyComponent={
           cargando ? undefined : (
             <View style={styles.vacio}>
-              <Icono nombre="notificaciones" tamano={40} color="#8A9A92" />
+              <Icono nombre="notificaciones" tamano={40} color={colors.textoTenue} />
               <Text style={styles.textoVacio}>Aquí verás tus pedidos, pagos y envíos.</Text>
             </View>
           )
         }
       />
-    </>
+    </Fondo>
   );
 }
 
@@ -122,25 +125,25 @@ function haceCuanto(fecha: string) {
 }
 
 const styles = StyleSheet.create({
-  lista: { backgroundColor: colors.crema },
+  lista: { backgroundColor: 'transparent' },
   contenido: { padding: 12, gap: 8, paddingBottom: 48 },
   flex: { flex: 1, gap: 2 },
   fila: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.superficie,
     borderRadius: 16,
     padding: 14,
   },
-  filaNoLeida: { backgroundColor: '#EAF7EE' },
-  titulo: { fontSize: 15, fontWeight: '700', color: colors.verdeProfundo },
+  filaNoLeida: { backgroundColor: colors.tinteVerde },
+  titulo: { fontSize: 15, fontWeight: '700', color: colors.texto },
   tituloNoLeido: { fontWeight: '900' },
-  cuerpo: { fontSize: 14, color: colors.verdeProfundo, lineHeight: 20 },
-  fecha: { fontSize: 12, color: '#8A9A92', marginTop: 2 },
+  cuerpo: { fontSize: 14, color: colors.texto, lineHeight: 20 },
+  fecha: { fontSize: 12, color: colors.textoTenue, marginTop: 2 },
   punto: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.coral, marginTop: 6 },
   leerTodas: { flexDirection: 'row', alignItems: 'center', gap: 4, marginRight: 8 },
   textoLeerTodas: { color: colors.verde, fontWeight: '800' },
   vacio: { alignItems: 'center', padding: 48, gap: 12 },
-  textoVacio: { color: '#5B6F65', textAlign: 'center' },
+  textoVacio: { color: colors.textoSuave, textAlign: 'center' },
 });

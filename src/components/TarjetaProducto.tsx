@@ -32,10 +32,11 @@ export function TarjetaProducto({ producto }: { producto: ProductoFeed }) {
 const styles = StyleSheet.create({
   tarjeta: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.superficie,
     borderRadius: 16,
     overflow: 'hidden',
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: colors.borde,
   },
   foto: { aspectRatio: 1 },
   insignia: {
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
   },
   textoInsignia: { color: colors.verdeProfundo, fontWeight: '800', fontSize: 12 },
   info: { padding: 10, gap: 2 },
-  titulo: { fontSize: 14, fontWeight: '600', color: colors.verdeProfundo, minHeight: 36 },
+  titulo: { fontSize: 14, fontWeight: '600', color: colors.texto, minHeight: 36 },
   precio: { fontFamily: 'Nunito_900Black', fontSize: 18, color: colors.coral },
-  tienda: { fontSize: 12, color: '#5B6F65' },
+  tienda: { fontSize: 12, color: colors.textoSuave },
 });

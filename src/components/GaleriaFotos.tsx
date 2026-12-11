@@ -58,6 +58,12 @@ export function GaleriaFotos({ fotos }: { fotos: string[] }) {
           <View key={ruta} style={[styles.punto, i === actual && styles.puntoActivo]} />
         ))}
       </View>
+      <View style={styles.contador} accessibilityLabel={`Foto ${actual + 1} de ${fotos.length}`}>
+        <Icono nombre="galeria" tamano={14} color={colors.crema} />
+        <Text style={styles.textoAmpliar}>
+          {actual + 1}/{fotos.length}
+        </Text>
+      </View>
       {ampliar(actual)}
       {visorFotos}
     </View>
@@ -93,5 +99,18 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   textoAmpliar: { color: colors.crema, fontWeight: '800', fontSize: 13 },
+  // Sobre la foto: crema, no el color de fondo del tema.
   puntoActivo: { backgroundColor: colors.crema, width: 20 },
+  contador: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    position: 'absolute',
+    bottom: 8,
+    right: 12,
+    backgroundColor: 'rgba(15,61,46,0.75)',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
 });

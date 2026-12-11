@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
+import { useMargenInferior } from '@/hooks/useMargenInferior';
 
 // BORRADOR: revisar con un abogado antes de publicar en las tiendas.
 // Versión web pública (Google Play): web/privacidad/ → jarjargreen.com/mio10/privacidad/
@@ -59,8 +60,9 @@ const SECCIONES: { titulo: string; parrafos: string[] }[] = [
 ];
 
 export default function Legal() {
+  const margen = useMargenInferior();
   return (
-    <ScrollView style={styles.pantalla} contentContainerStyle={styles.contenido}>
+    <ScrollView style={styles.pantalla} contentContainerStyle={[styles.contenido, margen]}>
       <Text style={styles.actualizado}>
         Responsable: {RESPONSABLE}. Última actualización: {ACTUALIZADO}
       </Text>
@@ -79,10 +81,10 @@ export default function Legal() {
 }
 
 const styles = StyleSheet.create({
-  pantalla: { backgroundColor: colors.crema },
+  pantalla: { backgroundColor: colors.fondo },
   contenido: { padding: 20, gap: 20, paddingBottom: 48 },
-  actualizado: { fontSize: 13, color: '#5B6F65' },
+  actualizado: { fontSize: 13, color: colors.textoSuave },
   seccion: { gap: 8 },
-  titulo: { ...tipografia.subtitulo, fontSize: 18, color: colors.verdeProfundo },
-  parrafo: { fontSize: 15, lineHeight: 22, color: colors.verdeProfundo },
+  titulo: { ...tipografia.subtitulo, fontSize: 18, color: colors.texto },
+  parrafo: { fontSize: 15, lineHeight: 22, color: colors.texto },
 });

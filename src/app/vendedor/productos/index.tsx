@@ -8,10 +8,12 @@ import { useMiTienda } from '@/hooks/useMiTienda';
 import { formatoPrecio } from '@/lib/productos';
 import { listarMisProductos, type MiProducto } from '@/lib/vendedor';
 import { colors } from '@/theme/colors';
+import { useMargenInferior } from '@/hooks/useMargenInferior';
 
 const ETIQUETA = { publicado: 'Publicado', borrador: 'Borrador', agotado: 'Agotado', archivado: 'Archivado' };
 
 export default function MisProductos() {
+  const margen = useMargenInferior();
   const { tienda } = useMiTienda();
   const tiendaId = tienda?.id;
   const [productos, setProductos] = useState<MiProducto[]>([]);
@@ -31,7 +33,7 @@ export default function MisProductos() {
   return (
     <FlatList
       style={styles.lista}
-      contentContainerStyle={styles.contenido}
+      contentContainerStyle={[styles.contenido, margen]}
       data={productos}
       keyExtractor={(p) => p.id}
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colors.verde]} />}
@@ -63,22 +65,22 @@ export default function MisProductos() {
 }
 
 const styles = StyleSheet.create({
-  lista: { backgroundColor: colors.crema },
+  lista: { backgroundColor: colors.fondo },
   contenido: { padding: 12, gap: 10 },
   flex: { flex: 1 },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.superficie,
     borderRadius: 16,
     padding: 10,
   },
   miniatura: { width: 60, height: 60, borderRadius: 12 },
-  titulo: { fontSize: 15, fontWeight: '700', color: colors.verdeProfundo },
+  titulo: { fontSize: 15, fontWeight: '700', color: colors.texto },
   precio: { fontFamily: 'Nunito_900Black', fontSize: 16, color: colors.coral },
-  detalle: { fontSize: 12, color: '#5B6F65' },
-  estado: { fontSize: 12, fontWeight: '700', color: '#5B6F65' },
+  detalle: { fontSize: 12, color: colors.textoSuave },
+  estado: { fontSize: 12, fontWeight: '700', color: colors.textoSuave },
   publicado: { color: colors.verde },
-  vacio: { textAlign: 'center', color: colors.verdeProfundo, padding: 32 },
+  vacio: { textAlign: 'center', color: colors.texto, padding: 32 },
 });

@@ -81,7 +81,7 @@ export async function obtenerMiProducto(id: string) {
 
 export type DatosProducto = Pick<
   TablesUpdate<'productos'>,
-  'titulo' | 'descripcion' | 'categoria' | 'fotos' | 'precio' | 'stock' | 'estado'
+  'titulo' | 'descripcion' | 'politicas_envio' | 'envios' | 'categoria' | 'fotos' | 'precio' | 'stock' | 'estado'
 >;
 
 export async function guardarProducto(tiendaId: string, id: string | null, datos: DatosProducto) {
@@ -105,7 +105,7 @@ export async function listarPedidosRecibidos(tiendaId: string) {
   const { data, error } = await supabase
     .from('ordenes')
     .select(
-      'id, comprador, total, estado, direccion, voucher_path, tracking, pagar_antes, creado_en, perfiles(nombre, telefono), orden_items(id, cantidad, precio_unitario, productos(titulo, fotos))',
+      'id, comprador, total, estado, direccion, voucher_path, tracking, pagar_antes, creado_en, perfiles(nombre, telefono, avatar), orden_items(id, cantidad, precio_unitario, titulo, productos(titulo, fotos))',
     )
     .eq('tienda', tiendaId)
     .order('creado_en', { ascending: false });

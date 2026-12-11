@@ -122,6 +122,7 @@ export type Database = {
           orden: string
           precio_unitario: number
           producto: string | null
+          titulo: string | null
         }
         ComputedFields: never
         Insert: {
@@ -130,6 +131,7 @@ export type Database = {
           orden: string
           precio_unitario: number
           producto?: string | null
+          titulo?: string | null
         }
         Update: {
           cantidad?: number
@@ -137,6 +139,7 @@ export type Database = {
           orden?: string
           precio_unitario?: number
           producto?: string | null
+          titulo?: string | null
         }
         Relationships: [
           {
@@ -165,6 +168,7 @@ export type Database = {
           id: string
           pagar_antes: string | null
           tienda: string | null
+          tienda_nombre: string | null
           total: number
           tracking: string | null
           voucher_path: string | null
@@ -179,6 +183,7 @@ export type Database = {
           id?: string
           pagar_antes?: string | null
           tienda?: string | null
+          tienda_nombre?: string | null
           total: number
           tracking?: string | null
           voucher_path?: string | null
@@ -192,6 +197,7 @@ export type Database = {
           id?: string
           pagar_antes?: string | null
           tienda?: string | null
+          tienda_nombre?: string | null
           total?: number
           tracking?: string | null
           voucher_path?: string | null
@@ -215,6 +221,7 @@ export type Database = {
       }
       perfiles: {
         Row: {
+          avatar: string | null
           creado_en: string
           id: string
           nombre: string | null
@@ -223,6 +230,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar?: string | null
           creado_en?: string
           id: string
           nombre?: string | null
@@ -230,6 +238,7 @@ export type Database = {
           telefono?: string | null
         }
         Update: {
+          avatar?: string | null
           creado_en?: string
           id?: string
           nombre?: string | null
@@ -245,9 +254,11 @@ export type Database = {
           categoria: string | null
           creado_en: string
           descripcion: string | null
+          envios: string[]
           estado: Database["public"]["Enums"]["estado_producto"]
           fotos: string[]
           id: string
+          politicas_envio: string | null
           precio: number
           stock: number
           tienda: string
@@ -261,9 +272,11 @@ export type Database = {
           categoria?: string | null
           creado_en?: string
           descripcion?: string | null
+          envios?: string[]
           estado?: Database["public"]["Enums"]["estado_producto"]
           fotos?: string[]
           id?: string
+          politicas_envio?: string | null
           precio: number
           stock?: number
           tienda: string
@@ -276,9 +289,11 @@ export type Database = {
           categoria?: string | null
           creado_en?: string
           descripcion?: string | null
+          envios?: string[]
           estado?: Database["public"]["Enums"]["estado_producto"]
           fotos?: string[]
           id?: string
+          politicas_envio?: string | null
           precio?: number
           stock?: number
           tienda?: string
@@ -364,9 +379,107 @@ export type Database = {
           },
         ]
       }
+      resenas: {
+        Row: {
+          actualizado_en: string
+          autor: string | null
+          autor_avatar: string | null
+          autor_nombre: string
+          comentario: string | null
+          creado_en: string
+          estrellas: number
+          id: string
+          orden: string
+          tienda: string
+        }
+        ComputedFields: never
+        Insert: {
+          actualizado_en?: string
+          autor?: string | null
+          autor_avatar?: string | null
+          autor_nombre: string
+          comentario?: string | null
+          creado_en?: string
+          estrellas: number
+          id?: string
+          orden: string
+          tienda: string
+        }
+        Update: {
+          actualizado_en?: string
+          autor?: string | null
+          autor_avatar?: string | null
+          autor_nombre?: string
+          comentario?: string | null
+          creado_en?: string
+          estrellas?: number
+          id?: string
+          orden?: string
+          tienda?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resenas_autor_fkey"
+            columns: ["autor"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resenas_orden_fkey"
+            columns: ["orden"]
+            isOneToOne: true
+            referencedRelation: "ordenes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resenas_tienda_fkey"
+            columns: ["tienda"]
+            isOneToOne: false
+            referencedRelation: "tiendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seguidos: {
+        Row: {
+          creado_en: string
+          tienda: string
+          usuario: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          tienda: string
+          usuario?: string
+        }
+        Update: {
+          creado_en?: string
+          tienda?: string
+          usuario?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seguidos_tienda_fkey"
+            columns: ["tienda"]
+            isOneToOne: false
+            referencedRelation: "tiendas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seguidos_usuario_fkey"
+            columns: ["usuario"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tiendas: {
         Row: {
           actualizado_en: string
+          busqueda: string | null
+          calificacion: number | null
           ciudad: string | null
           creado_en: string
           descripcion: string | null
@@ -376,6 +489,9 @@ export type Database = {
           logo_path: string | null
           motivo_suspension: string | null
           nombre: string
+          num_resenas: number
+          num_seguidores: number
+          num_ventas: number
           ruc_verificado: boolean
           whatsapp: string | null
           yape_titular: string | null
@@ -383,6 +499,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           actualizado_en?: string
+          busqueda?: never
+          calificacion?: number | null
           ciudad?: string | null
           creado_en?: string
           descripcion?: string | null
@@ -392,12 +510,17 @@ export type Database = {
           logo_path?: string | null
           motivo_suspension?: string | null
           nombre: string
+          num_resenas?: number
+          num_seguidores?: number
+          num_ventas?: number
           ruc_verificado?: boolean
           whatsapp?: string | null
           yape_titular?: string | null
         }
         Update: {
           actualizado_en?: string
+          busqueda?: never
+          calificacion?: number | null
           ciudad?: string | null
           creado_en?: string
           descripcion?: string | null
@@ -407,6 +530,9 @@ export type Database = {
           logo_path?: string | null
           motivo_suspension?: string | null
           nombre?: string
+          num_resenas?: number
+          num_seguidores?: number
+          num_ventas?: number
           ruc_verificado?: boolean
           whatsapp?: string | null
           yape_titular?: string | null
@@ -503,10 +629,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      cerrar_mi_tienda: {
+        Args: { p_solo_validar?: boolean }
+        Returns: undefined
+      }
       comprar: {
         Args: { p_cantidad?: number; p_producto: string }
         Returns: string
       }
+      comprar_carrito: { Args: { p_items: Json }; Returns: string }
       confirmar_entrega: { Args: { p_orden: string }; Returns: undefined }
       confirmar_pago: { Args: { p_orden: string }; Returns: undefined }
       contacto_tienda: {
@@ -536,6 +667,7 @@ export type Database = {
         Args: { p_orden: string; p_tracking: string }
         Returns: undefined
       }
+      nombre_de_pila: { Args: { p_nombre: string }; Returns: string }
       notificar: {
         Args: {
           p_cuerpo: string
@@ -556,6 +688,10 @@ export type Database = {
       }
       registrar_push_token: {
         Args: { p_plataforma: string; p_token: string }
+        Returns: undefined
+      }
+      resenar_orden: {
+        Args: { p_comentario?: string; p_estrellas: number; p_orden: string }
         Returns: undefined
       }
       sin_tildes: { Args: { p_texto: string }; Returns: string }

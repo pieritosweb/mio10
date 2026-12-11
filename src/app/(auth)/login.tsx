@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 
+import { Fondo } from '@/components/Fondo';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
@@ -56,98 +57,91 @@ export default function Login() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.contenedor}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Text style={styles.logo}>Mío 10</Text>
-      <Text style={styles.lema}>Dile ¡Mío! a tu próxima planta.</Text>
+    <Fondo>
+      <KeyboardAvoidingView style={styles.contenedor} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <Text style={styles.logo}>Mío 10</Text>
+        <Text style={styles.lema}>Dile ¡Mío! a tu próxima planta.</Text>
 
-      {paso === 'telefono' ? (
-        <View style={styles.formulario}>
-          <Text style={styles.etiqueta}>Tu celular</Text>
-          <View style={styles.filaTelefono}>
-            <Text style={styles.prefijo}>+51</Text>
-            <TextInput
-              style={[styles.input, styles.inputTelefono]}
-              value={digitos}
-              onChangeText={(t) => setDigitos(t.replace(/\D/g, '').slice(0, 9))}
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              placeholder="987 654 321"
-              placeholderTextColor="#8A9A92"
-              maxLength={9}
+        {paso === 'telefono' ? (
+          <View style={styles.formulario}>
+            <Text style={styles.etiqueta}>Tu celular</Text>
+            <View style={styles.filaTelefono}>
+              <Text style={styles.prefijo}>+51</Text>
+              <TextInput
+                style={[styles.input, styles.inputTelefono]}
+                value={digitos}
+                onChangeText={(t) => setDigitos(t.replace(/\D/g, '').slice(0, 9))}
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                placeholder="987 654 321"
+                placeholderTextColor={colors.textoTenue}
+                maxLength={9}
+              />
+            </View>
+            <BotonPrincipal
+              texto="Envíame el código"
+              onPress={enviarCodigo}
+              deshabilitado={!telefono}
+              cargando={cargando}
             />
           </View>
-          <BotonPrincipal
-            texto="Envíame el código"
-            onPress={enviarCodigo}
-            deshabilitado={!telefono}
-            cargando={cargando}
-          />
-        </View>
-      ) : (
-        <View style={styles.formulario}>
-          <Text style={styles.etiqueta}>Código enviado a {telefono}</Text>
-          <TextInput
-            style={[styles.input, styles.inputCodigo]}
-            value={codigo}
-            onChangeText={(t) => setCodigo(t.replace(/\D/g, '').slice(0, 6))}
-            keyboardType="number-pad"
-            autoComplete="sms-otp"
-            textContentType="oneTimeCode"
-            placeholder="······"
-            placeholderTextColor="#8A9A92"
-            maxLength={6}
-            autoFocus
-          />
-          <BotonPrincipal
-            texto="Entrar"
-            onPress={verificar}
-            deshabilitado={codigo.length !== 6}
-            cargando={cargando}
-          />
-          <View style={styles.filaEnlaces}>
-            <Pressable onPress={enviarCodigo} disabled={cargando}>
-              <Text style={styles.enlace}>Reenviar código</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                setPaso('telefono');
-                setError(null);
-              }}>
-              <Text style={styles.enlace}>Cambiar número</Text>
-            </Pressable>
+        ) : (
+          <View style={styles.formulario}>
+            <Text style={styles.etiqueta}>Código enviado a {telefono}</Text>
+            <TextInput
+              style={[styles.input, styles.inputCodigo]}
+              value={codigo}
+              onChangeText={(t) => setCodigo(t.replace(/\D/g, '').slice(0, 6))}
+              keyboardType="number-pad"
+              autoComplete="sms-otp"
+              textContentType="oneTimeCode"
+              placeholder="······"
+              placeholderTextColor={colors.textoTenue}
+              maxLength={6}
+              autoFocus
+            />
+            <BotonPrincipal
+              texto="Entrar"
+              onPress={verificar}
+              deshabilitado={codigo.length !== 6}
+              cargando={cargando}
+            />
+            <View style={styles.filaEnlaces}>
+              <Pressable onPress={enviarCodigo} disabled={cargando}>
+                <Text style={styles.enlace}>Reenviar código</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setPaso('telefono');
+                  setError(null);
+                }}>
+                <Text style={styles.enlace}>Cambiar número</Text>
+              </Pressable>
+            </View>
           </View>
-        </View>
-      )}
+        )}
 
-      {error && <Text style={styles.error}>{error}</Text>}
+        {error && <Text style={styles.error}>{error}</Text>}
 
-      <Text style={styles.legal}>
-        Al continuar aceptas los{' '}
-        <Link href="/legal" style={styles.enlaceLegal}>
-          Términos y la Política de privacidad
-        </Link>
-        .
-      </Text>
+        <Text style={styles.legal}>
+          Al continuar aceptas los{' '}
+          <Link href="/legal" style={styles.enlaceLegal}>
+            Términos y la Política de privacidad
+          </Link>
+          .
+        </Text>
 
-      {/* TODO: login con Google (fase 1, después del OTP). */}
+        {/* TODO: login con Google (fase 1, después del OTP). */}
 
-      <Pressable
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        style={styles.seguir}>
-        <Text style={styles.enlace}>Seguir mirando sin cuenta</Text>
-      </Pressable>
-    </KeyboardAvoidingView>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.seguir}>
+          <Text style={styles.enlace}>Seguir mirando sin cuenta</Text>
+        </Pressable>
+      </KeyboardAvoidingView>
+    </Fondo>
   );
 }
 
-function BotonPrincipal(props: {
-  texto: string;
-  onPress: () => void;
-  deshabilitado: boolean;
-  cargando: boolean;
-}) {
+function BotonPrincipal(props: { texto: string; onPress: () => void; deshabilitado: boolean; cargando: boolean }) {
   const inactivo = props.deshabilitado || props.cargando;
   return (
     <Pressable
@@ -167,26 +161,25 @@ function BotonPrincipal(props: {
 const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
-    backgroundColor: colors.crema,
     justifyContent: 'center',
     padding: 24,
     gap: 8,
   },
   logo: { ...tipografia.titulo, fontSize: 44, color: colors.verde, textAlign: 'center' },
-  lema: { fontSize: 16, color: colors.verdeProfundo, textAlign: 'center', marginBottom: 32 },
+  lema: { fontSize: 16, color: colors.texto, textAlign: 'center', marginBottom: 32 },
   formulario: { gap: 12 },
-  etiqueta: { fontSize: 15, fontWeight: '600', color: colors.verdeProfundo },
+  etiqueta: { fontSize: 15, fontWeight: '600', color: colors.texto },
   filaTelefono: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  prefijo: { fontSize: 18, fontWeight: '700', color: colors.verdeProfundo },
+  prefijo: { fontSize: 18, fontWeight: '700', color: colors.texto },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.superficie,
     borderWidth: 1.5,
-    borderColor: '#D9E4DC',
+    borderColor: colors.borde,
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 18,
-    color: colors.verdeProfundo,
+    color: colors.texto,
   },
   inputTelefono: { flex: 1 },
   inputCodigo: { letterSpacing: 8, textAlign: 'center', fontSize: 24 },
@@ -201,8 +194,8 @@ const styles = StyleSheet.create({
   textoBoton: { color: colors.crema, fontSize: 17, fontWeight: '800' },
   filaEnlaces: { flexDirection: 'row', justifyContent: 'space-between' },
   enlace: { color: colors.verde, fontWeight: '700', fontSize: 15 },
-  error: { color: '#C62828', textAlign: 'center', marginTop: 8 },
+  error: { color: colors.error, textAlign: 'center', marginTop: 8 },
   seguir: { alignSelf: 'center', marginTop: 32 },
-  legal: { fontSize: 12, color: '#5B6F65', textAlign: 'center', marginTop: 24 },
+  legal: { fontSize: 12, color: colors.textoSuave, textAlign: 'center', marginTop: 24 },
   enlaceLegal: { color: colors.verde, fontWeight: '700' },
 });

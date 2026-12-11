@@ -18,7 +18,7 @@ export function Campana() {
       hitSlop={10}
       style={styles.boton}
       accessibilityLabel={noLeidas ? `Notificaciones, ${noLeidas} sin leer` : 'Notificaciones'}>
-      <Icono nombre="notificaciones" tamano={26} color={colors.verdeProfundo} />
+      <Icono nombre="notificaciones" tamano={26} color={colors.texto} />
       <View style={styles.burbuja}>
         <Burbuja cantidad={noLeidas} />
       </View>

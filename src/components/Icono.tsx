@@ -41,6 +41,16 @@ const ICONOS = {
   alerta: { android: 'error', ios: 'exclamationmark.circle' },
   notificaciones: { android: 'notifications', ios: 'bell' },
   leidas: { android: 'done_all', ios: 'checkmark.circle' },
+  carrito: { android: 'shopping_cart', ios: 'cart' },
+  seguir: { android: 'person_add', ios: 'person.badge.plus' },
+  siguiendo: { android: 'how_to_reg', ios: 'person.crop.circle.badge.checkmark' },
+  estrella: { android: 'star', ios: 'star.fill' },
+  moto: { android: 'two_wheeler', ios: 'scooter' },
+  auto: { android: 'directions_car', ios: 'car.fill' },
+  courier: { android: 'local_shipping', ios: 'shippingbox' },
+  bus: { android: 'directions_bus', ios: 'bus' },
+  ubicacion: { android: 'location_on', ios: 'mappin.and.ellipse' },
+  peru: { android: 'public', ios: 'globe.americas' },
   buscar: { android: 'search', ios: 'magnifyingglass' },
   ordenar: { android: 'swap_vert', ios: 'arrow.up.arrow.down' },
 } satisfies Record<string, Par>;
@@ -50,13 +60,25 @@ export type NombreIcono = keyof typeof ICONOS;
 export function Icono({
   nombre,
   tamano = 22,
-  color = colors.verdeProfundo,
+  color = colors.texto,
   style,
+  accessibilityLabel,
 }: {
   nombre: NombreIcono;
   tamano?: number;
   color?: ColorValue;
   style?: StyleProp<ViewStyle>;
+  /** Solo si el ícono dice algo por sí solo (un sello); si acompaña un texto, no hace falta. */
+  accessibilityLabel?: string;
 }) {
-  return <SymbolView name={ICONOS[nombre]} size={tamano} tintColor={color} style={style} />;
+  return (
+    <SymbolView
+      name={ICONOS[nombre]}
+      size={tamano}
+      tintColor={color}
+      style={style}
+      accessible={!!accessibilityLabel}
+      accessibilityLabel={accessibilityLabel}
+    />
+  );
 }

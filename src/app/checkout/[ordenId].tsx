@@ -29,7 +29,11 @@ import {
   subirVoucher,
   type Orden,
 } from '@/lib/ordenes';
+import { useAuth } from '@/lib/auth';
+import { miPerfil } from '@/lib/avatares';
 import { formatoPrecio } from '@/lib/productos';
+import { supabase } from '@/lib/supabase';
+import { CalificarPedido } from '@/components/CalificarPedido';
 import { Icono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
@@ -41,6 +45,11 @@ export default function Checkout() {
   const [orden, setOrden] = useState<Orden | null>(null);
   const [cargando, setCargando] = useState(true);
   const [direccion, setDireccion] = useState('');
+  const { session } = useAuth();
+  const uid = session?.user.id;
+  // Si su perfil no tiene nombre, se le pide aquí: es cuando la tienda lo necesita.
+  const [pideNombre, setPideNombre] = useState(false);
+  const [nombre, setNombre] = useState('');
   const [voucher, setVoucher] = useState<ImagenLocal | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [cambiandoVoucher, setCambiandoVoucher] = useState(false);
@@ -56,6 +65,13 @@ export default function Checkout() {
   const cargar = useCallback(() => obtenerOrden(ordenId).then(aplicar), [ordenId, aplicar]);
 
   useEffect(() => {
+    if (!uid) return;
+    miPerfil(uid)
+      .then((p) => setPideNombre(!p?.nombre?.trim()))
+      .catch(console.warn);
+  }, [uid]);
+
+  useEffect(() => {
     obtenerOrden(ordenId)
       .then(aplicar)
       .catch((e) => console.warn(e))
@@ -69,7 +85,7 @@ export default function Checkout() {
   // Mientras el vendedor no confirme, el comprador puede reemplazar el voucher.
   const puedeCambiarVoucher = orden.estado === 'en_validacion';
   const esperaPago = orden.estado === 'pendiente_pago' || (puedeCambiarVoucher && cambiandoVoucher);
-  const listo = direccion.trim().length >= 10 && !!voucher;
+  const listo = direccion.trim().length >= 10 && !!voucher && (!pideNombre || nombre.trim().length >= 3);
 
   async function elegirVoucher() {
     const [imagen] = await elegirImagenes(1);
@@ -80,6 +96,11 @@ export default function Checkout() {
     if (!voucher) return;
     setEnviando(true);
     try {
+      if (pideNombre && uid) {
+        const { error } = await supabase.from('perfiles').update({ nombre: nombre.trim() }).eq('id', uid);
+        if (error) throw new Error('No pudimos guardar tu nombre.');
+        setPideNombre(false);
+      }
       const ruta = await subirVoucher(ordenId, voucher);
       await registrarPago(ordenId, direccion, ruta);
       await cargar();
@@ -141,7 +162,7 @@ export default function Checkout() {
           <View key={item.id} style={styles.item}>
             <FotoProducto ruta={item.productos?.fotos[0]} style={styles.miniatura} />
             <View style={styles.flex}>
-              <Text style={styles.tituloItem}>{item.productos?.titulo ?? 'Producto'}</Text>
+              <Text style={styles.tituloItem}>{item.productos?.titulo ?? item.titulo ?? 'Producto'}</Text>
               <Text style={styles.texto}>
                 {item.cantidad} × {formatoPrecio(item.precio_unitario)}
               </Text>
@@ -170,7 +191,8 @@ export default function Checkout() {
               )}
               {orden.pagar_antes && (
                 <Text style={styles.plazo}>
-                  Tienes hasta {new Date(orden.pagar_antes).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })}
+                  Tienes hasta{' '}
+                  {new Date(orden.pagar_antes).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })}
                 </Text>
               )}
             </Seccion>
@@ -189,12 +211,25 @@ export default function Checkout() {
             </Seccion>
 
             <Seccion titulo="3. ¿A dónde la enviamos?">
+              {pideNombre && (
+                <TextInput
+                  style={styles.input}
+                  value={nombre}
+                  onChangeText={setNombre}
+                  placeholder="Nombre de quien recibe"
+                  placeholderTextColor={colors.textoTenue}
+                  maxLength={80}
+                  autoCapitalize="words"
+                  autoComplete="name"
+                  textContentType="name"
+                />
+              )}
               <TextInput
                 style={styles.input}
                 value={direccion}
                 onChangeText={setDireccion}
                 placeholder="Dirección, distrito, referencia"
-                placeholderTextColor="#8A9A92"
+                placeholderTextColor={colors.textoTenue}
                 multiline
                 maxLength={300}
                 autoCorrect
@@ -238,10 +273,7 @@ export default function Checkout() {
               </Pressable>
             )}
             {orden.estado === 'enviado' && (
-              <Pressable
-                onPress={recibida}
-                disabled={enviando}
-                style={[styles.boton, enviando && styles.inactivo]}>
+              <Pressable onPress={recibida} disabled={enviando} style={[styles.boton, enviando && styles.inactivo]}>
                 <View style={styles.fila}>
                   <Icono nombre="ok" tamano={20} color={colors.crema} />
                   <Text style={styles.textoBoton}>Ya la recibí</Text>
@@ -250,6 +282,8 @@ export default function Checkout() {
             )}
           </Seccion>
         )}
+
+        {orden.estado === 'entregado' && tienda && <CalificarPedido ordenId={ordenId} tiendaNombre={tienda.nombre} />}
 
         {tienda?.whatsapp && (
           <Pressable
@@ -329,29 +363,29 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
 }
 
 const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.crema },
-  centro: { flex: 1, textAlign: 'center', textAlignVertical: 'center', backgroundColor: colors.crema },
+  pantalla: { flex: 1, backgroundColor: colors.fondo },
+  centro: { flex: 1, textAlign: 'center', textAlignVertical: 'center', backgroundColor: colors.fondo },
   contenido: { padding: 16, gap: 16, paddingBottom: 40 },
   flex: { flex: 1 },
   item: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   miniatura: { width: 64, height: 64, borderRadius: 12 },
-  tituloItem: { fontSize: 16, fontWeight: '700', color: colors.verdeProfundo },
+  tituloItem: { fontSize: 16, fontWeight: '700', color: colors.texto },
   filaTotal: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#E8E0D0',
+    borderTopColor: colors.borde,
     paddingTop: 12,
   },
-  etiquetaTotal: { fontSize: 16, fontWeight: '700', color: colors.verdeProfundo },
+  etiquetaTotal: { fontSize: 16, fontWeight: '700', color: colors.texto },
   total: { fontFamily: 'Nunito_900Black', fontSize: 26, color: colors.coral },
-  seccion: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, gap: 10 },
-  tituloSeccion: { ...tipografia.subtitulo, fontSize: 17, color: colors.verdeProfundo },
-  texto: { fontSize: 15, color: colors.verdeProfundo, lineHeight: 21 },
+  seccion: { backgroundColor: colors.superficie, borderRadius: 16, padding: 16, gap: 10 },
+  tituloSeccion: { ...tipografia.subtitulo, fontSize: 17, color: colors.texto },
+  texto: { fontSize: 15, color: colors.texto, lineHeight: 21 },
   numero: { fontFamily: 'Nunito_900Black', fontSize: 24, color: colors.verde, letterSpacing: 1 },
-  titular: { fontSize: 13, color: '#8A9A92', marginTop: -4 },
-  plazo: { fontSize: 13, color: '#5B6F65' },
+  titular: { fontSize: 13, color: colors.textoTenue, marginTop: -4 },
+  plazo: { fontSize: 13, color: colors.textoSuave },
   cajaVoucher: {
     gap: 6,
     borderWidth: 1.5,
@@ -366,13 +400,13 @@ const styles = StyleSheet.create({
   voucher: { width: '100%', height: 160 },
   input: {
     borderWidth: 1.5,
-    borderColor: '#D9E4DC',
+    borderColor: colors.borde,
     borderRadius: 12,
     padding: 12,
     fontSize: 15,
     minHeight: 80,
     textAlignVertical: 'top',
-    color: colors.verdeProfundo,
+    color: colors.texto,
   },
   boton: { backgroundColor: colors.verde, borderRadius: 12, paddingVertical: 16, alignItems: 'center' },
   inactivo: { opacity: 0.5 },
@@ -380,5 +414,5 @@ const styles = StyleSheet.create({
   centrado: { alignSelf: 'center', padding: 8 },
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   enlace: { color: colors.verde, fontWeight: '700', fontSize: 15 },
-  cancelar: { color: '#C62828', fontWeight: '600' },
+  cancelar: { color: colors.error, fontWeight: '600' },
 });

@@ -85,17 +85,28 @@ function PedidosRealizados() {
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colors.verde]} />}
       renderItem={({ item }) => {
         const producto = item.orden_items[0]?.productos;
+        const otros = item.orden_items.length - 1;
+        const unidades = item.orden_items.reduce((n, i) => n + i.cantidad, 0);
         const pendiente = item.estado === 'pendiente_pago';
         const cerrado = ['cancelado', 'anulado', 'vencido'].includes(item.estado);
         return (
           <Link href={`/checkout/${item.id}`} asChild>
             <Pressable style={styles.fila}>
-              <FotoProducto ruta={producto?.fotos[0]} style={styles.miniatura} />
+              <View>
+                <FotoProducto ruta={producto?.fotos[0]} style={styles.miniatura} />
+                {otros > 0 && <Text style={styles.masFotos}>+{otros}</Text>}
+              </View>
               <View style={styles.flex}>
                 <Text style={styles.titulo} numberOfLines={1}>
-                  {producto?.titulo ?? 'Pedido'}
+                  {producto?.titulo ?? item.orden_items[0]?.titulo ?? 'Pedido'}
+                  {otros > 0 && <Text style={styles.mas}>{` y ${otros} más`}</Text>}
                 </Text>
-                <Text style={styles.tienda}>{item.tiendas?.nombre}</Text>
+                {unidades > 1 && (
+                  <Text style={styles.tienda}>
+                    {unidades} productos
+                  </Text>
+                )}
+                <Text style={styles.tienda}>{item.tiendas?.nombre ?? item.tienda_nombre ?? 'Tienda cerrada'}</Text>
                 <Text style={styles.precio}>{formatoPrecio(item.total)}</Text>
               </View>
               <Text style={[styles.estado, pendiente && styles.estadoPendiente, cerrado && styles.estadoCerrado]}>
@@ -113,7 +124,7 @@ function PedidosRealizados() {
 }
 
 const styles = StyleSheet.create({
-  lista: { backgroundColor: colors.crema },
+  lista: { backgroundColor: 'transparent' },
   contenido: { padding: 12, gap: 10 },
   flex: { flex: 1 },
   segmento: {
@@ -122,26 +133,40 @@ const styles = StyleSheet.create({
     marginBottom: 0,
     padding: 4,
     borderRadius: 999,
-    backgroundColor: '#EDE5D6',
+    backgroundColor: colors.superficieAlta,
   },
   opcionSegmento: { flex: 1, paddingVertical: 8, borderRadius: 999, alignItems: 'center' },
   opcionActiva: { backgroundColor: colors.verde },
-  textoSegmento: { fontWeight: '800', color: colors.verdeProfundo },
+  textoSegmento: { fontWeight: '800', color: colors.texto },
   textoActivo: { color: colors.crema },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.superficie,
     borderRadius: 16,
     padding: 10,
   },
   miniatura: { width: 60, height: 60, borderRadius: 12 },
-  titulo: { fontSize: 15, fontWeight: '700', color: colors.verdeProfundo },
-  tienda: { fontSize: 12, color: '#5B6F65' },
+  masFotos: {
+    position: 'absolute',
+    right: -6,
+    bottom: -6,
+    backgroundColor: colors.verde,
+    color: colors.crema,
+    fontSize: 12,
+    fontWeight: '900',
+    borderRadius: 999,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    overflow: 'hidden',
+  },
+  mas: { fontWeight: '600', color: colors.textoSuave },
+  titulo: { fontSize: 15, fontWeight: '700', color: colors.texto },
+  tienda: { fontSize: 12, color: colors.textoSuave },
   precio: { fontFamily: 'Nunito_900Black', fontSize: 16, color: colors.coral },
   estado: { fontSize: 12, fontWeight: '700', color: colors.verde },
   estadoPendiente: { color: colors.verdeProfundo, backgroundColor: colors.amarillo, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
-  estadoCerrado: { color: '#8A9A92' },
-  vacio: { textAlign: 'center', color: colors.verdeProfundo, padding: 32 },
+  estadoCerrado: { color: colors.textoTenue },
+  vacio: { textAlign: 'center', color: colors.texto, padding: 32 },
 });

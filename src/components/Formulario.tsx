@@ -24,7 +24,7 @@ export function Campo({ etiqueta, ayuda, ...props }: TextInputProps & { etiqueta
     <View style={estilos.campo}>
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       <TextInput
-        placeholderTextColor="#8A9A92"
+        placeholderTextColor={colors.textoTenue}
         autoCorrect
         spellCheck
         {...props}
@@ -65,7 +65,7 @@ export function Boton({
             <Icono
               nombre={icono}
               tamano={20}
-              color={variante === 'principal' ? colors.crema : variante === 'peligro' ? '#C62828' : colors.verde}
+              color={variante === 'principal' ? colors.crema : variante === 'peligro' ? colors.error : colors.verde}
             />
           )}
           <Text style={[estilos.textoBoton, variante !== 'principal' && estilos[`texto_${variante}`]]}>{texto}</Text>
@@ -94,17 +94,17 @@ export function Tarjeta({ titulo, children }: { titulo?: string; children: React
 
 export const estilos = StyleSheet.create({
   campo: { gap: 6 },
-  etiqueta: { fontSize: 14, fontWeight: '700', color: colors.verdeProfundo },
-  ayuda: { fontSize: 12, color: '#5B6F65' },
+  etiqueta: { fontSize: 14, fontWeight: '700', color: colors.texto },
+  ayuda: { fontSize: 12, color: colors.textoSuave },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.superficie,
     borderWidth: 1.5,
-    borderColor: '#D9E4DC',
+    borderColor: colors.borde,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 16,
-    color: colors.verdeProfundo,
+    color: colors.texto,
   },
   multilinea: { minHeight: 90, textAlignVertical: 'top' },
   boton: { borderRadius: 12, paddingVertical: 14, paddingHorizontal: 16, alignItems: 'center' },
@@ -116,7 +116,7 @@ export const estilos = StyleSheet.create({
   filaBoton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   textoBoton: { color: colors.crema, fontWeight: '800', fontSize: 16 },
   texto_secundario: { color: colors.verde },
-  texto_peligro: { color: '#C62828', fontWeight: '700' },
+  texto_peligro: { color: colors.error, fontWeight: '700' },
   chip: {
     borderWidth: 1.5,
     borderColor: colors.verde,
@@ -127,8 +127,8 @@ export const estilos = StyleSheet.create({
   chipActivo: { backgroundColor: colors.verde },
   textoChip: { color: colors.verde, fontWeight: '700' },
   textoChipActivo: { color: colors.crema },
-  tarjeta: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, gap: 12 },
-  tituloTarjeta: { ...tipografia.subtitulo, fontSize: 17, color: colors.verdeProfundo },
+  tarjeta: { backgroundColor: colors.superficie, borderRadius: 16, padding: 16, gap: 12 },
+  tituloTarjeta: { ...tipografia.subtitulo, fontSize: 17, color: colors.texto },
 });
 
 /** Pantalla con scroll que no queda tapada por el teclado (Android a borde completo). */
@@ -147,6 +147,6 @@ export function PantallaFormulario({ children }: { children: ReactNode }) {
 }
 
 const estilosPantalla = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.crema },
+  flex: { flex: 1, backgroundColor: colors.fondo },
   contenido: { padding: 16, gap: 16, paddingBottom: 48 },
 });

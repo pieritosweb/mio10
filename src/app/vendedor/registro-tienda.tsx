@@ -33,5 +33,5 @@ export default function RegistroTienda() {
 }
 
 const styles = StyleSheet.create({
-  intro: { fontSize: 15, color: colors.verdeProfundo, lineHeight: 21 },
+  intro: { fontSize: 15, color: colors.texto, lineHeight: 21 },
 });

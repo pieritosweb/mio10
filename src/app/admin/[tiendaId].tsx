@@ -181,13 +181,13 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: string | null | un
 }
 
 const styles = StyleSheet.create({
-  centro: { flex: 1, backgroundColor: colors.crema, textAlign: 'center', textAlignVertical: 'center' },
-  etiqueta: { fontSize: 12, fontWeight: '700', color: '#5B6F65' },
-  texto: { fontSize: 15, color: colors.verdeProfundo },
-  ayuda: { fontSize: 13, color: '#5B6F65' },
+  centro: { flex: 1, backgroundColor: colors.fondo, textAlign: 'center', textAlignVertical: 'center' },
+  etiqueta: { fontSize: 12, fontWeight: '700', color: colors.textoSuave },
+  texto: { fontSize: 15, color: colors.texto },
+  ayuda: { fontSize: 13, color: colors.textoSuave },
   enlace: { color: colors.verde, fontWeight: '700' },
   galeria: { flexDirection: 'row', gap: 8 },
-  foto: { flex: 1, aspectRatio: 0.75, borderRadius: 12, overflow: 'hidden', backgroundColor: '#EEE' },
+  foto: { flex: 1, aspectRatio: 0.75, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.superficieAlta },
   etiquetaFoto: {
     position: 'absolute',
     bottom: 0,

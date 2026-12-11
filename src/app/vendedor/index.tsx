@@ -1,27 +1,31 @@
-import { Link, Redirect, useFocusEffect } from 'expo-router';
+import { Link, Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FotoProducto } from '@/components/FotoProducto';
 import { useMiTienda } from '@/hooks/useMiTienda';
+import { cerrarMiTienda } from '@/lib/social';
 import { obtenerMiVerificacion, type MiVerificacion } from '@/lib/verificacion';
 import { Icono, type NombreIcono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
+import { useMargenInferior } from '@/hooks/useMargenInferior';
 
 const ESTADO = {
   pendiente: {
     texto: 'Tu tienda aún no está visible. Mientras la aprobamos, ya puedes cargar productos.',
-    fondo: colors.amarillo,
+    fondo: colors.tinteAmarillo,
   },
-  aprobada: { texto: 'Tu tienda está visible para todos.', fondo: '#D7F2DF' },
-  suspendida: { texto: 'Tu tienda está suspendida. Escríbenos para revisarlo.', fondo: '#FAD4CC' },
+  aprobada: { texto: 'Tu tienda está visible para todos.', fondo: colors.tinteVerde },
+  suspendida: { texto: 'Tu tienda está suspendida. Escríbenos para revisarlo.', fondo: colors.tinteCoral },
 } as const;
 
 export default function PanelVendedor() {
+  const margen = useMargenInferior();
   const { tienda, cargando } = useMiTienda();
   const tiendaId = tienda?.id;
   const [verificacion, setVerificacion] = useState<MiVerificacion | null | undefined>(undefined);
+  const [cerrando, setCerrando] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -36,9 +40,35 @@ export default function PanelVendedor() {
   if (!tienda) return <Redirect href="/vendedor/registro-tienda" />;
 
   const estado = ESTADO[tienda.estado];
+  const id = tienda.id;
+
+  function cerrar() {
+    Alert.alert(
+      '¿Cerrar tu tienda?',
+      'Se borran tu tienda, tus productos y fotos, tu verificación, reseñas y seguidores. Los pedidos que esperan pago se anulan. No se puede deshacer.\n\nSi tienes pedidos pagados, por validar o en camino, primero complétalos.',
+      [
+        { text: 'Volver', style: 'cancel' },
+        {
+          text: 'Cerrar tienda',
+          style: 'destructive',
+          onPress: async () => {
+            setCerrando(true);
+            try {
+              await cerrarMiTienda(id);
+              Alert.alert('Tu tienda se cerró', 'Puedes abrir otra cuando quieras desde tu perfil.');
+              router.dismissTo('/perfil');
+            } catch (e) {
+              Alert.alert('No se pudo cerrar', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
+              setCerrando(false);
+            }
+          },
+        },
+      ],
+    );
+  }
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido}>
+    <ScrollView contentContainerStyle={[styles.contenido, margen]}>
       <View style={styles.cabecera}>
         <FotoProducto ruta={tienda.logo_path ?? undefined} style={styles.logo} />
         <Text style={styles.nombre}>{tienda.nombre}</Text>
@@ -69,16 +99,28 @@ export default function PanelVendedor() {
         titulo="Editar tienda"
         detalle="Nombre, logo, WhatsApp y descripción"
       />
+      <Pressable onPress={cerrar} disabled={cerrando} style={styles.cerrar} accessibilityRole="button">
+        {cerrando ? (
+          <ActivityIndicator color={colors.error} />
+        ) : (
+          <>
+            <Icono nombre="borrar" tamano={18} color={colors.error} />
+            <Text style={styles.textoCerrar}>
+              {tienda.estado === 'aprobada' ? 'Cerrar mi tienda' : 'Retirar mi solicitud de tienda'}
+            </Text>
+          </>
+        )}
+      </Pressable>
     </ScrollView>
   );
 }
 
 // Colores por estado de la verificación, distintos de las opciones blancas del menú.
 const TEMAS = {
-  accion: { fondo: '#FFF1BF', borde: colors.amarillo, texto: colors.verdeProfundo },
-  espera: { fondo: '#DCEBFA', borde: '#7FB0E3', texto: '#163A5F' },
-  error: { fondo: '#FDE2DC', borde: '#E5533D', texto: '#8A1F11' },
-  ok: { fondo: '#D7F2DF', borde: colors.verde, texto: colors.verdeProfundo },
+  accion: { fondo: colors.tinteAmarillo, borde: colors.amarillo, texto: colors.texto },
+  espera: { fondo: colors.tinteAzul, borde: colors.bordeAzul, texto: colors.textoTinteAzul },
+  error: { fondo: colors.tinteCoral, borde: '#E5533D', texto: colors.textoTinteCoral },
+  ok: { fondo: colors.tinteVerde, borde: colors.verde, texto: colors.texto },
 };
 
 function AvisoVerificacion({ verificacion }: { verificacion: MiVerificacion | null }) {
@@ -157,25 +199,27 @@ function Opcion({
 }
 
 const styles = StyleSheet.create({
-  centro: { flex: 1, backgroundColor: colors.crema },
+  cerrar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 16, marginTop: 24 },
+  textoCerrar: { color: colors.error, fontWeight: '700', fontSize: 15 },
+  centro: { flex: 1, backgroundColor: colors.fondo },
   contenido: { padding: 16, gap: 12 },
   flex: { flex: 1 },
   cabecera: { alignItems: 'center', gap: 4, marginBottom: 8 },
   logo: { width: 96, height: 96, borderRadius: 48 },
-  nombre: { ...tipografia.titulo, fontSize: 26, color: colors.verdeProfundo, marginTop: 8 },
-  ciudad: { color: '#5B6F65' },
+  nombre: { ...tipografia.titulo, fontSize: 26, color: colors.texto, marginTop: 8 },
+  ciudad: { color: colors.textoSuave },
   aviso: { borderRadius: 12, padding: 12 },
   conBorde: { borderWidth: 1.5 },
-  textoAviso: { color: colors.verdeProfundo, fontWeight: '600' },
+  textoAviso: { color: colors.texto, fontWeight: '600' },
   opcion: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.superficie,
     borderRadius: 16,
     padding: 16,
     gap: 12,
   },
-  tituloOpcion: { fontSize: 17, fontWeight: '800', color: colors.verdeProfundo },
-  detalle: { fontSize: 13, color: '#5B6F65' },
+  tituloOpcion: { fontSize: 17, fontWeight: '800', color: colors.texto },
+  detalle: { fontSize: 13, color: colors.textoSuave },
   flecha: { fontSize: 28, color: colors.verde },
 });

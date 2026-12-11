@@ -120,18 +120,25 @@ export async function registrarPush() {
 
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: proyecto });
   const { error } = await supabase.rpc('registrar_push_token', { p_token: token, p_plataforma: Platform.OS });
+  if (!error) tokenRegistrado = token;
   if (error) console.warn('registrarPush', error.message);
 }
 
 /** Al cerrar sesión, el teléfono deja de recibir push de esa cuenta. */
+// Token de este teléfono, guardado al registrarlo: al salir se borra sin volver a pedirlo a Expo.
+let tokenRegistrado: string | null = null;
+
+/** Deja de enviar push a este teléfono. Nunca tarda más de 3 s ni lanza errores. */
 export async function olvidarPush() {
-  const proyecto = pushDisponible();
-  if (!proyecto) return;
-  try {
-    const Notifications = await cargarNotificaciones();
-    const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: proyecto });
-    await supabase.from('push_tokens').delete().eq('token', token);
-  } catch (e) {
-    console.warn('olvidarPush', e);
-  }
+  const token = tokenRegistrado;
+  if (!token) return;
+  tokenRegistrado = null;
+  const borrar = supabase
+    .from('push_tokens')
+    .delete()
+    .eq('token', token)
+    .then(({ error }) => {
+      if (error) console.warn('olvidarPush', error.message);
+    });
+  await Promise.race([borrar, new Promise((listo) => setTimeout(listo, 3000))]);
 }

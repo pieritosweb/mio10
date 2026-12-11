@@ -17,11 +17,11 @@ export function Pantalla({ titulo, children }: { titulo: string; children?: Reac
 const styles = StyleSheet.create({
   contenedor: {
     flex: 1,
-    backgroundColor: colors.crema,
+    backgroundColor: colors.fondo,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 16,
     padding: 24,
   },
-  titulo: { ...tipografia.titulo, color: colors.verdeProfundo, textAlign: 'center' },
+  titulo: { ...tipografia.titulo, color: colors.texto, textAlign: 'center' },
 });

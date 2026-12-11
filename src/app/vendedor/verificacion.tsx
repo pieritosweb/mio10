@@ -186,13 +186,13 @@ export default function Verificacion() {
 }
 
 const styles = StyleSheet.create({
-  centro: { flex: 1, backgroundColor: colors.crema },
+  centro: { flex: 1, backgroundColor: colors.fondo },
   flex: { flex: 1 },
-  texto: { fontSize: 15, lineHeight: 21, color: colors.verdeProfundo },
-  ayuda: { fontSize: 13, color: '#5B6F65' },
+  texto: { fontSize: 15, lineHeight: 21, color: colors.texto },
+  ayuda: { fontSize: 13, color: colors.textoSuave },
   enlace: { color: colors.verde, fontWeight: '700' },
-  rechazo: { backgroundColor: '#FAD4CC', borderRadius: 12, padding: 14, gap: 6 },
-  tituloRechazo: { fontSize: 16, fontWeight: '800', color: colors.verdeProfundo },
+  rechazo: { backgroundColor: colors.tinteCoral, borderRadius: 12, padding: 14, gap: 6 },
+  tituloRechazo: { fontSize: 16, fontWeight: '800', color: colors.texto },
   ranura: {
     gap: 6,
     height: 160,

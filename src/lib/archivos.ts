@@ -31,7 +31,7 @@ export async function tomarFoto(opciones?: { frontal?: boolean }): Promise<Image
   return { uri: a.uri, mimeType: a.mimeType };
 }
 
-export type Bucket = 'fotos' | 'vouchers' | 'identidad';
+export type Bucket = 'fotos' | 'vouchers' | 'identidad' | 'avatares';
 
 /** Sube una imagen local a {bucket}/{carpeta}/... y devuelve la ruta. */
 export async function subirImagen(bucket: Bucket, carpeta: string, imagen: ImagenLocal) {

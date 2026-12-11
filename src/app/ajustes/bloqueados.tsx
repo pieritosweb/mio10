@@ -4,8 +4,10 @@ import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } fr
 
 import { desbloquear, listarBloqueados, type Bloqueado } from '@/lib/moderacion';
 import { colors } from '@/theme/colors';
+import { useMargenInferior } from '@/hooks/useMargenInferior';
 
 export default function Bloqueados() {
+  const margen = useMargenInferior();
   const [bloqueados, setBloqueados] = useState<Bloqueado[]>([]);
   const [cargando, setCargando] = useState(false);
 
@@ -31,7 +33,7 @@ export default function Bloqueados() {
   return (
     <FlatList
       style={styles.lista}
-      contentContainerStyle={styles.contenido}
+      contentContainerStyle={[styles.contenido, margen]}
       data={bloqueados}
       keyExtractor={(b) => b.id}
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colors.verde]} />}
@@ -49,17 +51,17 @@ export default function Bloqueados() {
 }
 
 const styles = StyleSheet.create({
-  lista: { backgroundColor: colors.crema },
+  lista: { backgroundColor: colors.fondo },
   contenido: { padding: 12, gap: 10 },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.superficie,
     borderRadius: 16,
     padding: 16,
   },
-  nombre: { fontSize: 16, fontWeight: '600', color: colors.verdeProfundo },
+  nombre: { fontSize: 16, fontWeight: '600', color: colors.texto },
   enlace: { color: colors.verde, fontWeight: '700' },
-  vacio: { textAlign: 'center', color: colors.verdeProfundo, padding: 32 },
+  vacio: { textAlign: 'center', color: colors.texto, padding: 32 },
 });

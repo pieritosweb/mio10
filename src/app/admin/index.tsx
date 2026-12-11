@@ -6,6 +6,7 @@ import { Burbuja } from '@/components/Burbuja';
 import { Icono } from '@/components/Icono';
 import { estadoAdmin, listarTiendasAdmin, type EstadoAdmin, type TiendaAdmin } from '@/lib/verificacion';
 import { colors } from '@/theme/colors';
+import { useMargenInferior } from '@/hooks/useMargenInferior';
 
 type Filtro = 'todas' | EstadoAdmin;
 
@@ -19,14 +20,15 @@ const FILTROS: { clave: Filtro; texto: string }[] = [
 ];
 
 const ESTADOS: Record<EstadoAdmin, { texto: string; fondo: string; color: string }> = {
-  pendiente: { texto: 'Por revisar', fondo: '#DCEBFA', color: '#163A5F' },
-  aprobada: { texto: 'Aprobada', fondo: '#D7F2DF', color: colors.verdeProfundo },
-  rechazada: { texto: 'Rechazada', fondo: '#FDE2DC', color: '#8A1F11' },
-  suspendida: { texto: 'Suspendida', fondo: '#F3D0D0', color: '#7A1010' },
-  sin_verificar: { texto: 'Sin documentos', fondo: '#EDE5D6', color: '#5B6F65' },
+  pendiente: { texto: 'Por revisar', fondo: colors.tinteAzul, color: colors.textoTinteAzul },
+  aprobada: { texto: 'Aprobada', fondo: colors.tinteVerde, color: colors.texto },
+  rechazada: { texto: 'Rechazada', fondo: colors.tinteCoral, color: colors.textoTinteCoral },
+  suspendida: { texto: 'Suspendida', fondo: colors.tinteRojo, color: colors.textoTinteRojo },
+  sin_verificar: { texto: 'Sin documentos', fondo: colors.superficieAlta, color: colors.textoSuave },
 };
 
 export default function PanelAdmin() {
+  const margen = useMargenInferior();
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [tiendas, setTiendas] = useState<TiendaAdmin[]>([]);
   const [cargando, setCargando] = useState(false);
@@ -47,7 +49,7 @@ export default function PanelAdmin() {
   return (
     <FlatList
       style={styles.lista}
-      contentContainerStyle={styles.contenido}
+      contentContainerStyle={[styles.contenido, margen]}
       data={visibles}
       keyExtractor={(t) => t.id}
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colors.verde]} />}
@@ -119,7 +121,7 @@ function FiltroChip({
 }
 
 const styles = StyleSheet.create({
-  lista: { backgroundColor: colors.crema },
+  lista: { backgroundColor: colors.fondo },
   contenido: { padding: 12, gap: 10 },
   flex: { flex: 1, gap: 2 },
   filtros: { gap: 8, paddingBottom: 4 },
@@ -140,12 +142,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.superficie,
     borderRadius: 16,
     padding: 14,
   },
   cabeceraFila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tienda: { flexShrink: 1, fontSize: 16, fontWeight: '800', color: colors.verdeProfundo },
+  tienda: { flexShrink: 1, fontSize: 16, fontWeight: '800', color: colors.texto },
   estado: {
     fontSize: 11,
     fontWeight: '800',
@@ -154,6 +156,6 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     overflow: 'hidden',
   },
-  detalle: { fontSize: 13, color: '#5B6F65' },
-  vacio: { textAlign: 'center', color: colors.verdeProfundo, padding: 32 },
+  detalle: { fontSize: 13, color: colors.textoSuave },
+  vacio: { textAlign: 'center', color: colors.texto, padding: 32 },
 });

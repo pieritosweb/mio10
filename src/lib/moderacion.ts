@@ -87,6 +87,9 @@ export async function borrarMiCuenta(uid: string) {
       }
     }
   }
+  // Foto de avatar propia (los avatares de la app no se suben).
+  const { data: avatares } = await supabase.storage.from('avatares').list(uid, { limit: 100 });
+  if (avatares?.length) await supabase.storage.from('avatares').remove(avatares.map((a) => `${uid}/${a.name}`));
   const { error } = await supabase.rpc('borrar_mi_cuenta');
   if (error) throw new Error(error.message);
   await supabase.auth.signOut();

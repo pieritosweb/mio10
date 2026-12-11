@@ -23,13 +23,13 @@ export function PideSesion({ icono, titulo, texto }: { icono: NombreIcono; titul
 const styles = StyleSheet.create({
   pantalla: {
     flex: 1,
-    backgroundColor: colors.crema,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 32,
     gap: 10,
   },
-  titulo: { ...tipografia.subtitulo, fontSize: 22, color: colors.verdeProfundo, textAlign: 'center' },
-  texto: { fontSize: 15, color: '#5B6F65', textAlign: 'center', lineHeight: 21 },
+  titulo: { ...tipografia.subtitulo, fontSize: 22, color: colors.texto, textAlign: 'center' },
+  texto: { fontSize: 15, color: colors.textoSuave, textAlign: 'center', lineHeight: 21 },
   boton: { alignSelf: 'stretch', marginTop: 12 },
 });

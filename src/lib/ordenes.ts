@@ -8,7 +8,7 @@ export async function obtenerOrden(id: string) {
   const { data, error } = await supabase
     .from('ordenes')
     .select(
-      'id, total, estado, direccion, voucher_path, pagar_antes, tracking, tiendas(id, nombre), orden_items(id, cantidad, precio_unitario, productos(id, titulo, fotos))',
+      'id, total, estado, direccion, voucher_path, pagar_antes, tracking, tienda_nombre, tiendas(id, nombre), orden_items(id, cantidad, precio_unitario, titulo, productos(id, titulo, fotos))',
     )
     .eq('id', id)
     .maybeSingle();
@@ -46,7 +46,12 @@ export async function cancelarOrden(ordenId: string) {
 }
 
 /** Enlace de WhatsApp a partir del número de la tienda (+51...). */
-type ItemMensaje = { cantidad: number; precio_unitario: number; productos: { titulo: string } | null };
+type ItemMensaje = {
+  cantidad: number;
+  precio_unitario: number;
+  titulo?: string | null;
+  productos: { titulo: string } | null;
+};
 
 /** Código corto del pedido para hablar de él (primeros 8 caracteres del id). */
 export function codigoPedido(ordenId: string) {
@@ -73,7 +78,7 @@ export function mensajePedido({
   direccion?: string | null;
 }) {
   const lineas = items.map(
-    (i) => `• ${i.cantidad} × ${i.productos?.titulo ?? 'Producto'} — ${formatoPrecio(i.precio_unitario * i.cantidad)}`,
+    (i) => `• ${i.cantidad} × ${i.productos?.titulo ?? i.titulo ?? 'Producto'} — ${formatoPrecio(i.precio_unitario * i.cantidad)}`,
   );
   return [
     saludo,
@@ -94,7 +99,9 @@ export function enlaceWhatsApp(numero: string, mensaje: string) {
 export async function listarMisOrdenes(compradorId: string) {
   const { data, error } = await supabase
     .from('ordenes')
-    .select('id, total, estado, creado_en, tiendas(nombre), orden_items(productos(titulo, fotos))')
+    .select(
+      'id, total, estado, creado_en, tienda_nombre, tiendas(nombre), orden_items(id, cantidad, titulo, productos(titulo, fotos))',
+    )
     .eq('comprador', compradorId)
     .order('creado_en', { ascending: false });
   if (error) throw error;

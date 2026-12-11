@@ -14,7 +14,12 @@ export type OrdenFeed = keyof typeof ORDENES_FEED;
  * Feed de venta directa. La RLS ya limita a productos publicados o agotados de tiendas
  * aprobadas y oculta los de tiendas con bloqueo en cualquier dirección.
  */
-export async function listarFeed({ texto = '', orden = 'recientes' }: { texto?: string; orden?: OrdenFeed } = {}) {
+export async function listarFeed({
+  texto = '',
+  orden = 'recientes',
+  tiendas,
+  excluirDueno,
+}: { texto?: string; orden?: OrdenFeed; tiendas?: string[]; excluirDueno?: string } = {}) {
   let consulta = supabase
     .from('productos')
     .select(CAMPOS_FEED)
@@ -23,12 +28,20 @@ export async function listarFeed({ texto = '', orden = 'recientes' }: { texto?: 
     // La RLS deja al dueño ver sus productos aunque su tienda no esté aprobada; el feed no.
     .eq('tiendas.estado', 'aprobada');
 
+  // Solo de estas tiendas (las que sigue el usuario).
+  if (tiendas) consulta = consulta.in('tienda', tiendas);
+  // El vendedor no ve sus propias plantas en el feed.
+  if (excluirDueno) consulta = consulta.neq('tiendas.dueno', excluirDueno);
+
   // Cada palabra, en cualquier orden y sin tildes, debe estar en el título o la descripción
   // (columna "busqueda", normalizada en la base).
   for (const palabra of palabrasBusqueda(texto)) consulta = consulta.ilike('busqueda', `%${palabra}%`);
 
   if (orden === 'recientes') consulta = consulta.order('creado_en', { ascending: false });
-  else consulta = consulta.order('precio', { ascending: orden === 'menor_precio' }).order('creado_en', { ascending: false });
+  else
+    consulta = consulta
+      .order('precio', { ascending: orden === 'menor_precio' })
+      .order('creado_en', { ascending: false });
 
   const { data, error } = await consulta.limit(50);
   if (error) throw error;
@@ -36,7 +49,7 @@ export async function listarFeed({ texto = '', orden = 'recientes' }: { texto?: 
 }
 
 /** Minúsculas, sin tildes ni comodines de SQL, separado en palabras. */
-function palabrasBusqueda(texto: string) {
+export function palabrasBusqueda(texto: string) {
   return texto
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -49,11 +62,48 @@ function palabrasBusqueda(texto: string) {
 
 export type ProductoFeed = Awaited<ReturnType<typeof listarFeed>>[number];
 
+/** Tiendas aprobadas para el carrusel de Inicio, con fotos de sus últimas plantas como portada. */
+export async function listarTiendasDestacadas() {
+  const { data, error } = await supabase
+    .from('tiendas')
+    .select(
+      'id, dueno, nombre, logo_path, ciudad, ruc_verificado, calificacion, num_resenas, num_ventas, productos(fotos)',
+    )
+    .eq('estado', 'aprobada')
+    .eq('productos.estado', 'publicado')
+    .order('creado_en', { referencedTable: 'productos', ascending: false })
+    .limit(3, { referencedTable: 'productos' })
+    // Primero las que más venden: sirven de sugerencia a quien sigue pocas.
+    .order('num_ventas', { ascending: false })
+    .order('creado_en', { ascending: false })
+    .limit(30);
+  if (error) throw error;
+  return data;
+}
+
+export type TiendaDestacada = Awaited<ReturnType<typeof listarTiendasDestacadas>>[number];
+
+/** Buscador general: tiendas y plantas cuyo texto contiene todas las palabras, sin tildes. */
+export async function buscarTodo(texto: string) {
+  const palabras = palabrasBusqueda(texto);
+  if (palabras.length === 0) return { tiendas: [], plantas: [] };
+  let tiendas = supabase.from('tiendas').select('id, nombre, logo_path, ciudad').eq('estado', 'aprobada');
+  for (const p of palabras) tiendas = tiendas.ilike('busqueda', `%${p}%`);
+  const [t, plantas] = await Promise.all([
+    tiendas.order('nombre').limit(12),
+    listarFeed({ texto }).then((l) => l.slice(0, 20)),
+  ]);
+  if (t.error) throw t.error;
+  return { tiendas: t.data, plantas };
+}
+
 /** Perfil público de una tienda (la RLS solo deja ver las aprobadas, la propia o, a un admin, todas). */
 export async function obtenerTienda(id: string) {
   const { data, error } = await supabase
     .from('tiendas')
-    .select('id, nombre, logo_path, descripcion, ciudad, dueno, estado, ruc_verificado')
+    .select(
+      'id, nombre, logo_path, descripcion, ciudad, dueno, estado, ruc_verificado, num_seguidores, num_resenas, calificacion, num_ventas',
+    )
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
@@ -85,7 +135,9 @@ export async function hayBloqueo(otro: string) {
 export async function obtenerProducto(id: string) {
   const { data, error } = await supabase
     .from('productos')
-    .select('id, titulo, descripcion, precio, stock, fotos, categoria, tipo, estado, tiendas(id, nombre, ciudad, dueno, ruc_verificado)')
+    .select(
+      'id, titulo, descripcion, politicas_envio, envios, precio, stock, fotos, categoria, tipo, estado, tiendas(id, nombre, ciudad, dueno, ruc_verificado, logo_path, num_seguidores, num_resenas, calificacion, num_ventas)',
+    )
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
@@ -98,6 +150,24 @@ export type ProductoDetalle = NonNullable<Awaited<ReturnType<typeof obtenerProdu
 export async function comprar(productoId: string, cantidad = 1) {
   const { data, error } = await supabase.rpc('comprar', { p_producto: productoId, p_cantidad: cantidad });
   if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Una orden con varios productos de una tienda; todo o nada en la base. */
+export async function comprarCarrito(items: { producto: string; cantidad: number }[]) {
+  const { data, error } = await supabase.rpc('comprar_carrito', { p_items: items });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Precio, stock y estado actuales de los productos del carrito (la RLS oculta los que ya no se ven). */
+export async function productosCarrito(ids: string[]) {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase
+    .from('productos')
+    .select('id, titulo, precio, stock, estado, fotos, tiendas!inner(id, nombre, estado)')
+    .in('id', ids);
+  if (error) throw error;
   return data;
 }
 

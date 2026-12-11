@@ -29,5 +29,5 @@ export default function EditarTienda() {
 }
 
 const styles = StyleSheet.create({
-  centro: { flex: 1, backgroundColor: colors.crema },
+  centro: { flex: 1, backgroundColor: colors.fondo },
 });

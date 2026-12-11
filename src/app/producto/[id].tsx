@@ -3,20 +3,32 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icono } from '@/components/Icono';
+import { BotonCarrito } from '@/components/BotonCarrito';
 import { BotonMio } from '@/components/BotonMio';
+import { Boton } from '@/components/Formulario';
+import { Icono } from '@/components/Icono';
 import { GaleriaFotos } from '@/components/GaleriaFotos';
 import { HojaReporte } from '@/components/HojaReporte';
+import { FotoProducto } from '@/components/FotoProducto';
+import { EtiquetasEnvio } from '@/components/Envios';
+import { Estrellas, Sellos, TarjetaResena } from '@/components/Social';
 import { useAuth } from '@/lib/auth';
+import { useCarrito } from '@/lib/carrito';
 import { bloquear, claveReporte, misReportesAbiertos, type TipoReporte } from '@/lib/moderacion';
 import { comprar, formatoPrecio, obtenerProducto, type ProductoDetalle } from '@/lib/productos';
+import { opcionesEnvio } from '@/lib/envios';
+import { listarResenas, type Resena } from '@/lib/social';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
+
+const PESTANAS = { descripcion: 'Descripción', envio: 'Envío y políticas', resenas: 'Reseñas' } as const;
+type Pestana = keyof typeof PESTANAS;
 
 // TODO: temporizador e historial de pujas (fase 2).
 export default function Producto() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
+  const carrito = useCarrito();
   // Android a borde completo: la barra de navegación se dibuja encima de la app.
   const { bottom } = useSafeAreaInsets();
   const [producto, setProducto] = useState<ProductoDetalle | null>(null);
@@ -26,6 +38,8 @@ export default function Producto() {
   const [reportados, setReportados] = useState<Set<string>>(new Set());
   const [bloqueando, setBloqueando] = useState(false);
   const [cantidad, setCantidad] = useState(1);
+  const [pestana, setPestana] = useState<Pestana>('descripcion');
+  const [resenas, setResenas] = useState<Resena[] | null>(null);
 
   useEffect(() => {
     obtenerProducto(id)
@@ -65,6 +79,38 @@ export default function Producto() {
     }
   }
 
+  function agregarAlCarrito() {
+    const p = producto!;
+    if (!p.tiendas) return;
+    carrito.agregar({
+      producto: p.id,
+      tienda: p.tiendas.id,
+      tiendaNombre: p.tiendas.nombre,
+      titulo: p.titulo,
+      precio: p.precio,
+      foto: p.fotos[0],
+      stock: p.stock,
+      cantidad: cant,
+    });
+    Alert.alert('Agregado al carrito', `${p.titulo} está en tu carrito.`, [
+      { text: 'Seguir mirando', style: 'cancel' },
+      { text: 'Ver carrito', onPress: () => router.push('/carrito') },
+    ]);
+  }
+
+  function abrirPestana(p: Pestana) {
+    setPestana(p);
+    // Las reseñas de la tienda se piden recién al abrir su pestaña.
+    if (p === 'resenas' && resenas === null && producto?.tiendas) {
+      listarResenas(producto.tiendas.id, 10)
+        .then(setResenas)
+        .catch((e) => {
+          console.warn(e);
+          setResenas([]);
+        });
+    }
+  }
+
   // Solo se ofrece lo que aún no reportó (un reporte abierto por objetivo).
   const productoReportado = reportados.has(claveReporte('producto', producto.id));
   const tiendaReportada = !producto.tiendas || reportados.has(claveReporte('tienda', producto.tiendas.id));
@@ -90,29 +136,33 @@ export default function Producto() {
   function bloquearTienda() {
     const t = producto!.tiendas;
     if (!t) return;
-    Alert.alert(`¿Bloquear ${t.nombre}?`, 'No verás sus plantas y no podrán venderte. Puedes desbloquear desde tu perfil.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Bloquear',
-        style: 'destructive',
-        onPress: async () => {
-          setBloqueando(true);
-          try {
-            await bloquear(t.dueno);
-            // Con el bloqueo, la RLS ya no muestra sus productos: se vuelve al feed.
-            router.back();
-          } catch (e) {
-            Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
-            setBloqueando(false);
-          }
+    Alert.alert(
+      `¿Bloquear ${t.nombre}?`,
+      'No verás sus plantas y no podrán venderte. Puedes desbloquear desde tu perfil.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Bloquear',
+          style: 'destructive',
+          onPress: async () => {
+            setBloqueando(true);
+            try {
+              await bloquear(t.dueno);
+              // Con el bloqueo, la RLS ya no muestra sus productos: se vuelve al feed.
+              router.back();
+            } catch (e) {
+              Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
+              setBloqueando(false);
+            }
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   return (
     <View style={styles.pantalla}>
-      <Stack.Screen options={{ title: producto.titulo }} />
+      <Stack.Screen options={{ title: producto.titulo, headerRight: () => <BotonCarrito /> }} />
       <ScrollView contentContainerStyle={styles.contenido}>
         <GaleriaFotos fotos={producto.fotos} />
         <View style={styles.info}>
@@ -126,31 +176,92 @@ export default function Producto() {
                 : `${producto.stock} disponibles`}
           </Text>
           {producto.tiendas && (
-            <Link href={`/tienda/${producto.tiendas.id}`} style={styles.tienda}>
-              {producto.tiendas.nombre}
-              {producto.tiendas.ciudad ? ` · ${producto.tiendas.ciudad}` : ''} ›
+            <Link href={`/tienda/${producto.tiendas.id}`} asChild>
+              <Pressable style={styles.tarjetaTienda} accessibilityLabel={`Ver la tienda ${producto.tiendas.nombre}`}>
+                <FotoProducto ruta={producto.tiendas.logo_path ?? undefined} style={styles.logoTienda} />
+                <View style={styles.flex}>
+                  <View style={styles.filaTienda}>
+                    <Text style={styles.nombreTienda} numberOfLines={1}>
+                      {producto.tiendas.nombre}
+                    </Text>
+                    <Sellos tienda={producto.tiendas} />
+                  </View>
+                  <View style={styles.filaTienda}>
+                    <Text style={styles.pastilla}>
+                      {producto.tiendas.calificacion != null ? producto.tiendas.calificacion.toFixed(1) : 'Nueva'}{' '}
+                      <Text style={{ color: colors.amarillo }}>★</Text>
+                    </Text>
+                    <Text style={styles.pastilla}>
+                      {producto.tiendas.num_ventas} {producto.tiendas.num_ventas === 1 ? 'venta' : 'ventas'}
+                    </Text>
+                  </View>
+                </View>
+                <Icono nombre="siguiente" tamano={22} color={colors.textoTenue} />
+              </Pressable>
             </Link>
           )}
-          {producto.tiendas && (
-            // Solo las tiendas aprobadas (identidad verificada por un admin) muestran productos.
-            <View style={styles.insignias}>
-              <Text style={styles.insignia}>Vendedor verificado ✓</Text>
-              {producto.tiendas.ruc_verificado && <Text style={styles.insignia}>Negocio con RUC</Text>}
+          <View style={styles.pestanas}>
+            {(Object.keys(PESTANAS) as Pestana[]).map((p) => (
+              <Pressable
+                key={p}
+                onPress={() => abrirPestana(p)}
+                style={[styles.pestana, pestana === p && styles.pestanaActiva]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: pestana === p }}>
+                <Text style={[styles.textoPestana, pestana === p && styles.textoPestanaActiva]}>{PESTANAS[p]}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {pestana === 'descripcion' && (
+            <Text style={styles.texto}>{producto.descripcion || 'La tienda no agregó una descripción.'}</Text>
+          )}
+          {pestana === 'envio' && (
+            <View style={styles.resenas}>
+              <EtiquetasEnvio opciones={opcionesEnvio(producto.envios)} />
+              {producto.politicas_envio ? (
+                <Text style={styles.texto}>{producto.politicas_envio}</Text>
+              ) : (
+                opcionesEnvio(producto.envios).length === 0 && (
+                  <Text style={styles.texto}>
+                    La tienda no detalló sus políticas de envío. Coordina con ella por WhatsApp desde tu pedido.
+                  </Text>
+                )
+              )}
             </View>
           )}
-          {producto.descripcion && <Text style={styles.texto}>{producto.descripcion}</Text>}
+          {pestana === 'resenas' &&
+            (resenas === null ? (
+              <ActivityIndicator color={colors.verde} />
+            ) : resenas.length === 0 ? (
+              <Text style={styles.texto}>Esta tienda aún no tiene reseñas.</Text>
+            ) : (
+              <View style={styles.resenas}>
+                {producto.tiendas && (
+                  <View style={styles.filaTienda}>
+                    <Estrellas valor={producto.tiendas.calificacion ?? 0} tamano={18} />
+                    <Text style={styles.texto}>
+                      {producto.tiendas.calificacion?.toFixed(1)} · {producto.tiendas.num_resenas}{' '}
+                      {producto.tiendas.num_resenas === 1 ? 'reseña' : 'reseñas'} de la tienda
+                    </Text>
+                  </View>
+                )}
+                {resenas.map((r) => (
+                  <TarjetaResena key={r.id} resena={r} />
+                ))}
+              </View>
+            ))}
           {!esMio && session && (
             <View style={styles.moderacion}>
               {todoReportado ? (
                 <Text style={styles.reportado}>Reportado ✓</Text>
               ) : (
                 <Pressable onPress={elegirReporte} hitSlop={8} style={styles.conIcono}>
-                  <Icono nombre="reportar" tamano={16} color="#5B6F65" />
+                  <Icono nombre="reportar" tamano={16} color={colors.textoSuave} />
                   <Text style={styles.enlaceModeracion}>Reportar</Text>
                 </Pressable>
               )}
               <Pressable onPress={bloquearTienda} disabled={bloqueando} hitSlop={8} style={styles.conIcono}>
-                <Icono nombre="bloquear" tamano={16} color="#5B6F65" />
+                <Icono nombre="bloquear" tamano={16} color={colors.textoSuave} />
                 <Text style={styles.enlaceModeracion}>Bloquear tienda</Text>
               </Pressable>
             </View>
@@ -184,7 +295,20 @@ export default function Producto() {
                 {cant > 1 && <Text style={styles.total}>Total {formatoPrecio(producto.precio * cant)}</Text>}
               </View>
             )}
-            <BotonMio onPress={decirMio} deshabilitado={!disponible} />
+            <View style={styles.acciones}>
+              <View style={styles.flex}>
+                <Boton
+                  texto="Al carrito"
+                  icono="carrito"
+                  variante="secundario"
+                  onPress={agregarAlCarrito}
+                  deshabilitado={!disponible}
+                />
+              </View>
+              <View style={styles.flex}>
+                <BotonMio onPress={decirMio} deshabilitado={!disponible} />
+              </View>
+            </View>
           </>
         )}
       </View>
@@ -198,25 +322,62 @@ export default function Producto() {
 }
 
 const styles = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colors.crema },
-  centro: { flex: 1, textAlign: 'center', textAlignVertical: 'center', backgroundColor: colors.crema },
+  pantalla: { flex: 1, backgroundColor: colors.fondo },
+  centro: { flex: 1, textAlign: 'center', textAlignVertical: 'center', backgroundColor: colors.fondo },
   contenido: { paddingBottom: 24 },
   info: { padding: 16, gap: 8 },
-  titulo: { ...tipografia.subtitulo, fontSize: 24, color: colors.verdeProfundo },
+  titulo: { ...tipografia.subtitulo, fontSize: 24, color: colors.texto },
   precio: { fontFamily: 'Nunito_900Black', fontSize: 28, color: colors.coral },
-  stock: { fontSize: 15, fontWeight: '700', color: colors.verdeProfundo },
+  stock: { fontSize: 15, fontWeight: '700', color: colors.texto },
   tienda: { fontSize: 15, fontWeight: '700', color: colors.verde },
-  texto: { fontSize: 15, color: colors.verdeProfundo, lineHeight: 22 },
+  texto: { fontSize: 15, color: colors.texto, lineHeight: 22 },
   moderacion: { flexDirection: 'row', gap: 24, marginTop: 16 },
   conIcono: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  enlaceModeracion: { fontSize: 13, color: '#5B6F65', textDecorationLine: 'underline' },
-  reportado: { fontSize: 13, color: '#8A9A92' },
+  enlaceModeracion: { fontSize: 13, color: colors.textoSuave, textDecorationLine: 'underline' },
+  reportado: { fontSize: 13, color: colors.textoTenue },
+  flex: { flex: 1, gap: 4 },
+  tarjetaTienda: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.superficie,
+    borderWidth: 1,
+    borderColor: colors.borde,
+    borderRadius: 16,
+    padding: 12,
+    marginTop: 4,
+  },
+  logoTienda: { width: 48, height: 48, borderRadius: 24 },
+  filaTienda: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  nombreTienda: { flexShrink: 1, fontFamily: 'Nunito_800ExtraBold', fontSize: 16, color: colors.texto },
+  pastilla: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.texto,
+    backgroundColor: colors.superficieAlta,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    overflow: 'hidden',
+  },
+  pestanas: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.borde, marginTop: 8 },
+  pestana: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  pestanaActiva: { borderBottomColor: colors.verde },
+  textoPestana: { fontSize: 14, fontWeight: '700', color: colors.textoSuave },
+  textoPestanaActiva: { color: colors.texto },
+  resenas: { gap: 10 },
   insignias: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   insignia: {
     fontSize: 12,
     fontWeight: '800',
-    color: colors.verdeProfundo,
-    backgroundColor: '#D7F2DF',
+    color: colors.texto,
+    backgroundColor: colors.tinteVerde,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 3,
@@ -234,13 +395,14 @@ const styles = StyleSheet.create({
   },
   pasoInactivo: { opacity: 0.3 },
   textoPaso: { fontSize: 22, fontWeight: '800', color: colors.verde, lineHeight: 26 },
-  cantidad: { fontFamily: 'Nunito_900Black', fontSize: 22, color: colors.verdeProfundo, minWidth: 28, textAlign: 'center' },
+  cantidad: { fontFamily: 'Nunito_900Black', fontSize: 22, color: colors.texto, minWidth: 28, textAlign: 'center' },
   total: { fontSize: 15, fontWeight: '800', color: colors.coral },
+  acciones: { flexDirection: 'row', gap: 12, alignSelf: 'stretch', alignItems: 'center' },
   barra: {
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E8E0D0',
-    backgroundColor: colors.crema,
+    borderTopColor: colors.borde,
+    backgroundColor: colors.fondo,
     alignItems: 'center',
     minHeight: 88,
     justifyContent: 'center',
