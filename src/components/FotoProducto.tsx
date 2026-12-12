@@ -25,5 +25,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  hoja: { fontSize: 48 },
+  hoja: { fontSize: 40 },
 });

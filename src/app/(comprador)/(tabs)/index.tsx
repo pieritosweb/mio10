@@ -341,9 +341,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     minHeight: 42,
   },
-  placeholder: { fontSize: 15, color: colors.textoTenue },
+  placeholder: { fontSize: 14, color: colors.textoTenue },
   seccion: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
-  tituloSeccion: { fontFamily: 'Nunito_800ExtraBold', fontSize: 17, color: colors.texto },
+  tituloSeccion: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 15, color: colors.texto },
   cuadricula: { gap: 10 },
   chips: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   chip: {
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   chipActivo: { backgroundColor: colors.verde },
-  textoChip: { fontSize: 13, color: colors.verde, fontWeight: '700' },
+  textoChip: { fontSize: 12, color: colors.verde, fontWeight: '700' },
   textoChipActivo: { color: colors.crema },
   filaCategorias: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipCategoria: {
@@ -368,8 +368,8 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   chipCategoriaActivo: { backgroundColor: colors.crema },
-  emojiChip: { fontSize: 15 },
-  textoChipCategoria: { fontSize: 13, fontWeight: '700', color: colors.texto },
+  emojiChip: { fontSize: 14 },
+  textoChipCategoria: { fontSize: 12, fontWeight: '700', color: colors.texto },
   textoChipCategoriaActivo: { color: colors.verdeProfundo },
   masCategorias: {
     width: 34,
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     marginTop: 2,
   },
-  textoVerMas: { fontSize: 14, fontWeight: '800', color: colors.texto },
+  textoVerMas: { fontSize: 13, fontWeight: '800', color: colors.texto },
   vacio: { padding: 32, alignItems: 'center' },
   textoVacio: { color: colors.texto, textAlign: 'center' },
 });

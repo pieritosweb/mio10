@@ -89,7 +89,12 @@ export default function EstadisticasTienda() {
         </Pressable>
       )}
       {calendario && (
-        <CalendarioRango visible inicial={fechasElegidas} onCerrar={() => setCalendario(false)} onElegir={aplicarFechas} />
+        <CalendarioRango
+          visible
+          inicial={fechasElegidas}
+          onCerrar={() => setCalendario(false)}
+          onElegir={aplicarFechas}
+        />
       )}
       {error && <Text style={styles.error}>{error}</Text>}
 
@@ -105,13 +110,17 @@ export default function EstadisticasTienda() {
             <Dato icono="pedidos" valor={d.pedidos} texto={d.pedidos === 1 ? 'pedido' : 'pedidos'} />
             <Dato icono="planta" valor={d.unidades} texto={d.unidades === 1 ? 'planta vendida' : 'plantas vendidas'} />
             <Dato icono="ok" valor={d.entregados} texto={d.entregados === 1 ? 'entregado' : 'entregados'} />
+            <Dato icono="usuarios" valor={d.seguidores_nuevos} texto={`seguidores nuevos · ${d.seguidores} en total`} />
             <Dato
-              icono="usuarios"
-              valor={d.seguidores_nuevos}
-              texto={`seguidores nuevos · ${d.seguidores} en total`}
+              icono="ver"
+              valor={d.vistas}
+              texto={d.vistas === 1 ? 'vista a tus plantas' : 'vistas a tus plantas'}
             />
-            <Dato icono="ver" valor={d.vistas} texto={d.vistas === 1 ? 'vista a tus plantas' : 'vistas a tus plantas'} />
-            <Dato icono="favoritoLleno" valor={d.favoritos} texto={d.favoritos === 1 ? 'guardada en favoritos hoy' : 'guardadas en favoritos hoy'} />
+            <Dato
+              icono="favoritoLleno"
+              valor={d.favoritos}
+              texto={d.favoritos === 1 ? 'guardada en favoritos hoy' : 'guardadas en favoritos hoy'}
+            />
           </View>
 
           <Ranking
@@ -197,9 +206,9 @@ const styles = StyleSheet.create({
     borderColor: colors.borde,
     padding: 10,
   },
-  textoFecha: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.texto },
-  cambiar: { fontSize: 13, fontWeight: '800', color: colors.verde },
-  error: { color: colors.error, fontSize: 14 },
+  textoFecha: { flex: 1, fontSize: 13, fontWeight: '700', color: colors.texto },
+  cambiar: { fontSize: 12, fontWeight: '800', color: colors.verde },
+  error: { color: colors.error, fontSize: 13 },
   resumen: {
     backgroundColor: colors.superficie,
     borderRadius: 14,
@@ -208,9 +217,9 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 2,
   },
-  periodo: { fontSize: 12, fontWeight: '700', color: colors.textoSuave },
-  total: { fontFamily: 'Nunito_900Black', fontSize: 28, color: colors.coral },
-  nota: { fontSize: 12, color: colors.textoSuave },
+  periodo: { fontSize: 11, fontWeight: '700', color: colors.textoSuave },
+  total: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 22, color: colors.coral },
+  nota: { fontSize: 11, color: colors.textoSuave },
   cuadricula: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   dato: {
     width: '48.8%',
@@ -219,12 +228,18 @@ const styles = StyleSheet.create({
     padding: 10,
     gap: 2,
   },
-  valorDato: { fontFamily: 'Nunito_900Black', fontSize: 20, color: colors.texto },
-  textoDato: { fontSize: 12, color: colors.textoSuave },
+  valorDato: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 17, color: colors.texto },
+  textoDato: { fontSize: 11, color: colors.textoSuave },
   tarjeta: { backgroundColor: colors.superficie, borderRadius: 14, padding: 12, gap: 8 },
-  tituloTarjeta: { fontFamily: 'Nunito_800ExtraBold', fontSize: 16, color: colors.texto },
+  tituloTarjeta: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 15, color: colors.texto },
   filaRanking: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  puesto: { width: 22, fontFamily: 'Nunito_900Black', fontSize: 16, color: colors.verde, textAlign: 'center' },
+  puesto: {
+    width: 22,
+    fontFamily: 'PlusJakartaSans_800ExtraBold',
+    fontSize: 15,
+    color: colors.verde,
+    textAlign: 'center',
+  },
   flex: { flex: 1 },
-  nombre: { fontSize: 14, fontWeight: '700', color: colors.texto },
+  nombre: { fontSize: 13, fontWeight: '700', color: colors.texto },
 });

@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   logo: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: colors.borde },
   flex: { flex: 1 },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  nombre: { flexShrink: 1, fontFamily: 'Nunito_800ExtraBold', fontSize: 13, color: colors.texto },
+  nombre: { flexShrink: 1, fontFamily: 'PlusJakartaSans_700Bold', fontSize: 12, color: colors.texto },
   ciudad: { fontSize: 11, color: colors.textoSuave },
   calificacion: { color: colors.amarillo, fontWeight: '800' },
 });

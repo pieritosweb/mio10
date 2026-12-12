@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   texto: {
     backgroundColor: colors.crema,
     color: colors.verdeProfundo,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '800',
     paddingHorizontal: 16,
     paddingVertical: 10,

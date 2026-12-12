@@ -65,8 +65,8 @@ const styles = StyleSheet.create({
   },
   asa: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.borde },
   titulo: {
-    fontFamily: 'Nunito_900Black',
-    fontSize: 22,
+    fontFamily: 'PlusJakartaSans_800ExtraBold',
+    fontSize: 18,
     color: colors.texto,
     textAlign: 'center',
     paddingVertical: 12,
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.borde,
   },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingVertical: 14 },
-  emoji: { fontSize: 26, width: 34, textAlign: 'center' },
-  texto: { flex: 1, fontSize: 18, fontWeight: '600', color: colors.texto },
+  emoji: { fontSize: 21, width: 34, textAlign: 'center' },
+  texto: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.texto },
   textoElegido: { color: colors.verde, fontWeight: '800' },
 });

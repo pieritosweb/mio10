@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  textoAmpliar: { color: colors.crema, fontWeight: '800', fontSize: 13 },
+  textoAmpliar: { color: colors.crema, fontWeight: '800', fontSize: 12 },
   // Sobre la foto: crema, no el color de fondo del tema.
   puntoActivo: { backgroundColor: colors.crema, width: 20 },
   contador: {

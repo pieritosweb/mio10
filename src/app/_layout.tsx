@@ -92,7 +92,7 @@ function Navegacion() {
           headerTintColor: colors.texto,
           headerStyle: { backgroundColor: colors.fondo },
           headerShadowVisible: false,
-          headerTitleStyle: { fontFamily: 'Nunito_800ExtraBold' },
+          headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' },
           contentStyle: { backgroundColor: colors.fondo },
         }}>
         {/* Catálogo abierto: se navega sin cuenta y se pide sesión para comprar. */}
@@ -114,6 +114,7 @@ function Navegacion() {
           <Stack.Screen name="admin" options={{ headerShown: false }} />
         </Stack.Protected>
         {/* Visible con o sin sesión: se enlaza desde el login. */}
+        <Stack.Screen name="login-callback" options={{ headerShown: false, animation: 'none' }} />
         <Stack.Screen name="legal" options={{ title: 'Términos y privacidad' }} />
       </Stack>
       <CapaConfeti />

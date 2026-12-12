@@ -20,11 +20,7 @@ export function BotonMio({ onPress, deshabilitado }: Props) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.boton,
-        pressed && styles.presionado,
-        deshabilitado && styles.deshabilitado,
-      ]}>
+      style={({ pressed }) => [styles.boton, pressed && styles.presionado, deshabilitado && styles.deshabilitado]}>
       <Text style={styles.texto}>¡Mío!</Text>
     </Pressable>
   );
@@ -41,5 +37,5 @@ const styles = StyleSheet.create({
   presionado: { transform: [{ scale: 0.96 }] },
   deshabilitado: { opacity: 0.5 },
   // Crema sobre coral: solo grande y en negrita.
-  texto: { color: colors.crema, fontFamily: 'Nunito_900Black', fontSize: 24 },
+  texto: { color: colors.crema, fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 20 },
 });

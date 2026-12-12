@@ -31,5 +31,5 @@ const styles = StyleSheet.create({
   },
   amarillo: { backgroundColor: colors.amarillo },
   textoAmarillo: { color: colors.verdeProfundo },
-  texto: { color: '#FFFFFF', fontSize: 11, lineHeight: 14, fontWeight: '800', textAlign: 'center' },
+  texto: { color: '#FFFFFF', fontSize: 11, lineHeight: 13, fontWeight: '800', textAlign: 'center' },
 });

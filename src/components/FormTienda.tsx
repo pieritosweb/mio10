@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   },
   textoLogo: { color: colors.verde, fontWeight: '700' },
   seccion: { gap: 6 },
-  titulo: { fontFamily: 'Nunito_800ExtraBold', fontSize: 16, color: colors.texto },
-  ayuda: { fontSize: 12, color: colors.textoSuave },
-  etiqueta: { fontSize: 14, fontWeight: '700', color: colors.texto, marginTop: 4 },
+  titulo: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 15, color: colors.texto },
+  ayuda: { fontSize: 11, color: colors.textoSuave },
+  etiqueta: { fontSize: 13, fontWeight: '700', color: colors.texto, marginTop: 4 },
 });

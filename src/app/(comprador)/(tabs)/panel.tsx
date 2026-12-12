@@ -143,6 +143,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  titulo: { fontFamily: 'Nunito_800ExtraBold', fontSize: 18, color: colors.texto },
-  detalle: { fontSize: 14, color: colors.textoSuave },
+  titulo: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 16, color: colors.texto },
+  detalle: { fontSize: 13, color: colors.textoSuave },
 });

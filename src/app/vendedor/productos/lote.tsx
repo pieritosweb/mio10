@@ -186,13 +186,13 @@ export default function CrearVarios() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   aviso: {
-    fontSize: 13,
+    fontSize: 12,
     color: colors.textoTinteVerde,
     backgroundColor: colors.tinteVerde,
     borderRadius: 10,
     padding: 10,
   },
-  ayuda: { fontSize: 12, color: colors.textoSuave },
+  ayuda: { fontSize: 11, color: colors.textoSuave },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borde,
     borderRadius: 10,
     paddingHorizontal: 10,
-    fontSize: 15,
+    fontSize: 14,
     color: colors.texto,
   },
   stock: { width: 70, textAlign: 'center' },

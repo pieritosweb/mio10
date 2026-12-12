@@ -11,7 +11,8 @@ export default function RegistroTienda() {
   return (
     <PantallaFormulario>
       <Text style={styles.intro}>
-        Abre tu tienda en Mío 10. Después te pediremos verificar tu identidad con tu DNI; cuando la aprobemos, tus plantas aparecen en el feed.
+        Abre tu tienda en Mío 10. Después te pediremos verificar tu identidad con tu DNI; cuando la aprobemos, tus
+        plantas aparecen en el feed.
       </Text>
       <FormTienda
         textoBoton="Registrar tienda"
@@ -33,5 +34,5 @@ export default function RegistroTienda() {
 }
 
 const styles = StyleSheet.create({
-  intro: { fontSize: 15, color: colors.texto, lineHeight: 21 },
+  intro: { fontSize: 14, color: colors.texto, lineHeight: 18 },
 });

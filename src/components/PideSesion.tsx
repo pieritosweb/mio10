@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     padding: 32,
     gap: 10,
   },
-  titulo: { ...tipografia.subtitulo, fontSize: 22, color: colors.texto, textAlign: 'center' },
-  texto: { fontSize: 15, color: colors.textoSuave, textAlign: 'center', lineHeight: 21 },
+  titulo: { ...tipografia.subtitulo, fontSize: 18, color: colors.texto, textAlign: 'center' },
+  texto: { fontSize: 14, color: colors.textoSuave, textAlign: 'center', lineHeight: 18 },
   boton: { alignSelf: 'stretch', marginTop: 12 },
 });

@@ -94,8 +94,8 @@ export function Tarjeta({ titulo, children }: { titulo?: string; children: React
 
 export const estilos = StyleSheet.create({
   campo: { gap: 6 },
-  etiqueta: { fontSize: 14, fontWeight: '700', color: colors.texto },
-  ayuda: { fontSize: 12, color: colors.textoSuave },
+  etiqueta: { fontSize: 13, fontWeight: '700', color: colors.texto },
+  ayuda: { fontSize: 11, color: colors.textoSuave },
   input: {
     backgroundColor: colors.superficie,
     borderWidth: 1.5,
@@ -103,7 +103,7 @@ export const estilos = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: 15,
+    fontSize: 14,
     color: colors.texto,
   },
   multilinea: { minHeight: 90, textAlignVertical: 'top' },
@@ -114,7 +114,7 @@ export const estilos = StyleSheet.create({
   inactivo: { opacity: 0.5 },
   // Crema sobre verde: en negrita.
   filaBoton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  textoBoton: { color: colors.crema, fontWeight: '800', fontSize: 15 },
+  textoBoton: { color: colors.crema, fontWeight: '800', fontSize: 14 },
   texto_secundario: { color: colors.verde },
   texto_peligro: { color: colors.error, fontWeight: '700' },
   chip: {
@@ -128,7 +128,7 @@ export const estilos = StyleSheet.create({
   textoChip: { color: colors.verde, fontWeight: '700' },
   textoChipActivo: { color: colors.crema },
   tarjeta: { backgroundColor: colors.superficie, borderRadius: 14, padding: 14, gap: 10 },
-  tituloTarjeta: { ...tipografia.subtitulo, fontSize: 17, color: colors.texto },
+  tituloTarjeta: { ...tipografia.subtitulo, fontSize: 15, color: colors.texto },
 });
 
 /** Pantalla con scroll que no queda tapada por el teclado (Android a borde completo). */

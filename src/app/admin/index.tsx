@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   cabeceraFila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tienda: { flexShrink: 1, fontSize: 16, fontWeight: '800', color: colors.texto },
+  tienda: { flexShrink: 1, fontSize: 15, fontWeight: '800', color: colors.texto },
   estado: {
     fontSize: 11,
     fontWeight: '800',
@@ -156,6 +156,6 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     overflow: 'hidden',
   },
-  detalle: { fontSize: 13, color: colors.textoSuave },
+  detalle: { fontSize: 12, color: colors.textoSuave },
   vacio: { textAlign: 'center', color: colors.texto, padding: 32 },
 });

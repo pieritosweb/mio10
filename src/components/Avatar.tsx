@@ -33,5 +33,5 @@ export function Avatar({
 
 const styles = StyleSheet.create({
   marco: { backgroundColor: colors.tinteVerde, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  inicial: { fontFamily: 'Nunito_900Black', color: colors.textoTinteVerde },
+  inicial: { fontFamily: 'PlusJakartaSans_800ExtraBold', color: colors.textoTinteVerde },
 });

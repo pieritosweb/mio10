@@ -32,7 +32,7 @@ export default function TabsComprador() {
               <Campana />
             </View>
           ),
-          headerTitleStyle: { fontFamily: 'Nunito_800ExtraBold', color: colors.texto },
+          headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold', color: colors.texto },
         }}>
         <Tabs.Screen
           name="index"

@@ -44,7 +44,7 @@ Cuida el contraste: texto crema sobre verde o coral solo en tamaños grandes o e
 
 ### Tipografía y tono
 
-- Nunito (800/900) para títulos y logotipo; una sans neutra para el texto.
+- Plus Jakarta Sans (700/800) para títulos (antes Nunito, se cambió por verse muy informal); la sans del sistema para el texto. Tamaños contenidos: texto 13-15, títulos 17-22.
 - Tono cercano y rápido, de comunidad coleccionista; tuteo, frases cortas.
 - Frases de marca: "Di mío. Llévatela." / "Dile ¡Mío! a tu próxima planta."
 

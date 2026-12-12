@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  contador: { color: colors.crema, fontWeight: '700', fontSize: 15 },
+  contador: { color: colors.crema, fontWeight: '700', fontSize: 14 },
   cerrar: {
     width: 40,
     height: 40,

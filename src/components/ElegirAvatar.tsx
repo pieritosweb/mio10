@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 16,
   },
-  titulo: { ...tipografia.subtitulo, fontSize: 20, color: colors.texto, textAlign: 'center' },
+  titulo: { ...tipografia.subtitulo, fontSize: 17, color: colors.texto, textAlign: 'center' },
   cargando: { height: 200 },
   cuadricula: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12 },
   opcion: { borderRadius: 40, borderWidth: 3, borderColor: 'transparent', padding: 2 },
@@ -128,5 +128,5 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: colors.superficieAlta,
   },
-  textoAccion: { fontSize: 13, fontWeight: '700', color: colors.texto },
+  textoAccion: { fontSize: 12, fontWeight: '700', color: colors.texto },
 });

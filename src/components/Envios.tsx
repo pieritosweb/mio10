@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  texto: { fontSize: 13, fontWeight: '700', color: colors.textoTinteVerde },
+  texto: { fontSize: 12, fontWeight: '700', color: colors.textoTinteVerde },
   opcion: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -70,6 +70,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   opcionActiva: { backgroundColor: colors.verde },
-  textoOpcion: { fontSize: 14, fontWeight: '700', color: colors.verde },
+  textoOpcion: { fontSize: 13, fontWeight: '700', color: colors.verde },
   textoActivo: { color: colors.crema },
 });

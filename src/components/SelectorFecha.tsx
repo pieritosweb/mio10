@@ -83,6 +83,6 @@ export function SelectorFecha({ valor, onCambio }: { valor: Date; onCambio: (d: 
 
 const styles = StyleSheet.create({
   contenedor: { gap: 8 },
-  etiqueta: { fontSize: 13, fontWeight: '700', color: colors.texto },
+  etiqueta: { fontSize: 12, fontWeight: '700', color: colors.texto },
   fila: { flexDirection: 'row', gap: 8 },
 });

@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
   },
-  nombre: { fontSize: 16, fontWeight: '600', color: colors.texto },
+  nombre: { fontSize: 15, fontWeight: '600', color: colors.texto },
   enlace: { color: colors.verde, fontWeight: '700' },
   vacio: { textAlign: 'center', color: colors.texto, padding: 32 },
 });

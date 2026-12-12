@@ -1,6 +1,15 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
 import { Fondo } from '@/components/Fondo';
 import { FotoProducto } from '@/components/FotoProducto';
@@ -98,26 +107,22 @@ export default function Tienda() {
   }
 
   function bloquearTienda() {
-    alerta(
-      `¿Bloquear ${t.nombre}?`,
-      'No verás sus plantas y no podrán venderte. Puedes desbloquear desde tu perfil.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Bloquear',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await bloquear(t.dueno);
-              // Con el bloqueo, la RLS ya no muestra la tienda: se vuelve atrás.
-              router.back();
-            } catch (e) {
-              alerta('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
-            }
-          },
+    alerta(`¿Bloquear ${t.nombre}?`, 'No verás sus plantas y no podrán venderte. Puedes desbloquear desde tu perfil.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Bloquear',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await bloquear(t.dueno);
+            // Con el bloqueo, la RLS ya no muestra la tienda: se vuelve atrás.
+            router.back();
+          } catch (e) {
+            alerta('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
+          }
         },
-      ],
-    );
+      },
+    ]);
   }
 
   // Menú ⋯: la dueña edita, un admin modera y los demás reportan o bloquean.
@@ -265,8 +270,8 @@ const styles = StyleSheet.create({
   },
   identidad: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   logo: { width: 64, height: 64, borderRadius: 32, borderWidth: 2, borderColor: colors.verde },
-  nombre: { ...tipografia.subtitulo, fontSize: 19, color: colors.texto },
-  detalle: { fontSize: 13, color: colors.textoSuave },
+  nombre: { ...tipografia.subtitulo, fontSize: 16, color: colors.texto },
+  detalle: { fontSize: 12, color: colors.textoSuave },
   insignias: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   insignia: {
     flexDirection: 'row',
@@ -277,13 +282,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  textoInsignia: { fontSize: 12, fontWeight: '800', color: colors.textoTinteVerde },
+  textoInsignia: { fontSize: 11, fontWeight: '800', color: colors.textoTinteVerde },
   destacada: { backgroundColor: colors.tinteAmarillo },
   textoDestacada: { color: colors.amarillo },
   acciones: { flexDirection: 'row', gap: 12 },
-  descripcion: { fontSize: 14, color: colors.texto, lineHeight: 20, marginTop: 4 },
-  seccion: { ...tipografia.subtitulo, fontSize: 17, color: colors.texto, marginTop: 8 },
-  subtitulo: { fontSize: 13, color: colors.textoSuave, marginBottom: 4 },
+  descripcion: { fontSize: 13, color: colors.texto, lineHeight: 18, marginTop: 4 },
+  seccion: { ...tipografia.subtitulo, fontSize: 15, color: colors.texto, marginTop: 8 },
+  subtitulo: { fontSize: 12, color: colors.textoSuave, marginBottom: 4 },
   sangria: { marginHorizontal: -12, marginTop: 8 },
   carrusel: { paddingHorizontal: 12, gap: 12 },
   textoVacio: { color: colors.texto, textAlign: 'center', padding: 32 },

@@ -56,5 +56,5 @@ const styles = StyleSheet.create({
     elevation: 1000,
   },
   logo: { width: 200, height: 172 },
-  texto: { fontFamily: 'Nunito_800ExtraBold', fontSize: 20, color: colors.crema },
+  texto: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 17, color: colors.crema },
 });

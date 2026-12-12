@@ -27,7 +27,7 @@ export default function LayoutAdmin() {
         headerTintColor: colors.texto,
         headerStyle: { backgroundColor: colors.fondo },
         headerShadowVisible: false,
-        headerTitleStyle: { fontFamily: 'Nunito_800ExtraBold' },
+        headerTitleStyle: { fontFamily: 'PlusJakartaSans_700Bold' },
         contentStyle: { backgroundColor: colors.fondo },
       }}>
       <Stack.Screen name="index" options={{ title: 'Tiendas' }} />

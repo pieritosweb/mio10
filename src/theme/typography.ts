@@ -1,11 +1,11 @@
-import { Nunito_800ExtraBold, Nunito_900Black } from '@expo-google-fonts/nunito';
+import { PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans';
 
 // Fuentes a cargar en el layout raíz.
-export const fuentes = { Nunito_800ExtraBold, Nunito_900Black };
+export const fuentes = { PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold };
 
-// Nunito para títulos y logotipo; el texto usa la sans del sistema.
+// Plus Jakarta Sans para títulos; el texto usa la sans del sistema.
 export const tipografia = {
-  titulo: { fontFamily: 'Nunito_900Black', fontSize: 24 },
-  subtitulo: { fontFamily: 'Nunito_800ExtraBold', fontSize: 18 },
-  cuerpo: { fontSize: 15 },
+  titulo: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 20 },
+  subtitulo: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 16 },
+  cuerpo: { fontSize: 14 },
 } as const;

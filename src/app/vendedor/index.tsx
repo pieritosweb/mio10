@@ -251,13 +251,13 @@ function Opcion({
 
 const styles = StyleSheet.create({
   cerrar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 16, marginTop: 24 },
-  textoCerrar: { color: colors.error, fontWeight: '700', fontSize: 15 },
+  textoCerrar: { color: colors.error, fontWeight: '700', fontSize: 14 },
   centro: { flex: 1, backgroundColor: colors.fondo },
   contenido: { padding: 16, gap: 12 },
   flex: { flex: 1 },
   cabecera: { alignItems: 'center', gap: 4, marginBottom: 8 },
   logo: { width: 96, height: 96, borderRadius: 48 },
-  nombre: { ...tipografia.titulo, fontSize: 26, color: colors.texto, marginTop: 8 },
+  nombre: { ...tipografia.titulo, fontSize: 21, color: colors.texto, marginTop: 8 },
   ciudad: { color: colors.textoSuave },
   aviso: { borderRadius: 12, padding: 12 },
   conBorde: { borderWidth: 1.5 },
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
   },
-  tituloOpcion: { fontSize: 17, fontWeight: '800', color: colors.texto },
-  detalle: { fontSize: 13, color: colors.textoSuave },
-  flecha: { fontSize: 28, color: colors.verde },
+  tituloOpcion: { fontSize: 15, fontWeight: '800', color: colors.texto },
+  detalle: { fontSize: 12, color: colors.textoSuave },
+  flecha: { fontSize: 22, color: colors.verde },
 });

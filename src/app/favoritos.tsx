@@ -39,7 +39,9 @@ export default function Favoritos() {
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} colors={[colors.verde]} />}
       ListHeaderComponent={
         visibles.length > 0 ? (
-          <Text style={styles.ayuda}>Te avisamos si bajan de precio, si quedan pocas o si vuelven a estar disponibles.</Text>
+          <Text style={styles.ayuda}>
+            Te avisamos si bajan de precio, si quedan pocas o si vuelven a estar disponibles.
+          </Text>
         ) : undefined
       }
       renderItem={({ item }) => {
@@ -66,7 +68,7 @@ const styles = StyleSheet.create({
   lista: { flex: 1, backgroundColor: colors.fondo },
   contenido: { padding: 12, gap: 10 },
   fila: { gap: 10 },
-  ayuda: { fontSize: 13, color: colors.textoSuave },
+  ayuda: { fontSize: 12, color: colors.textoSuave },
   apagada: { opacity: 0.55 },
   agotada: {
     position: 'absolute',

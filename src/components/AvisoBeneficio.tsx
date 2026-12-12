@@ -66,8 +66,8 @@ const styles = StyleSheet.create({
     gap: 12,
     alignItems: 'center',
   },
-  emoji: { fontSize: 44 },
-  titulo: { fontFamily: 'Nunito_900Black', fontSize: 20, color: colors.texto, textAlign: 'center' },
+  emoji: { fontSize: 34 },
+  titulo: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 17, color: colors.texto, textAlign: 'center' },
   cupon: {
     alignSelf: 'stretch',
     backgroundColor: colors.amarillo,
@@ -76,9 +76,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
   },
-  descuento: { fontFamily: 'Nunito_900Black', fontSize: 22, color: colors.verdeProfundo },
-  detalle: { fontSize: 13, fontWeight: '600', color: colors.verdeProfundo, textAlign: 'center' },
-  mensaje: { fontSize: 14, fontStyle: 'italic', color: colors.textoSuave, textAlign: 'center' },
+  descuento: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 18, color: colors.verdeProfundo },
+  detalle: { fontSize: 12, fontWeight: '600', color: colors.verdeProfundo, textAlign: 'center' },
+  mensaje: { fontSize: 13, fontStyle: 'italic', color: colors.textoSuave, textAlign: 'center' },
   boton: {
     alignSelf: 'stretch',
     backgroundColor: colors.coral,
@@ -86,6 +86,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: 'center',
   },
-  textoBoton: { fontFamily: 'Nunito_900Black', fontSize: 16, color: '#FFFFFF' },
-  seguir: { fontSize: 14, fontWeight: '800', color: colors.verde, paddingVertical: 4 },
+  textoBoton: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 15, color: '#FFFFFF' },
+  seguir: { fontSize: 13, fontWeight: '800', color: colors.verde, paddingVertical: 4 },
 });

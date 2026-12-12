@@ -92,5 +92,5 @@ const styles = StyleSheet.create({
   opcion: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.verde },
   radioActivo: { backgroundColor: colors.verde },
-  textoOpcion: { fontSize: 15, color: colors.texto },
+  textoOpcion: { fontSize: 14, color: colors.texto },
 });

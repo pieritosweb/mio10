@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cabeceraFila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  objetivo: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.texto },
+  objetivo: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.texto },
   estado: {
     fontSize: 11,
     fontWeight: '800',
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     overflow: 'hidden',
   },
-  motivo: { fontSize: 14, color: colors.texto },
-  detalle: { fontSize: 12, color: colors.textoSuave },
+  motivo: { fontSize: 13, color: colors.texto },
+  detalle: { fontSize: 11, color: colors.textoSuave },
   vacio: { textAlign: 'center', color: colors.textoSuave, marginTop: 32 },
 });

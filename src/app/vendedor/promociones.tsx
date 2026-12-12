@@ -91,8 +91,8 @@ export default function Promociones() {
 
 const styles = StyleSheet.create({
   centro: { flex: 1, backgroundColor: colors.fondo },
-  ayuda: { fontSize: 14, color: colors.textoSuave, lineHeight: 20 },
+  ayuda: { fontSize: 13, color: colors.textoSuave, lineHeight: 18 },
   chips: { gap: 8 },
   vista: { gap: 8 },
-  etiquetaVista: { fontSize: 13, fontWeight: '800', color: colors.textoSuave, textTransform: 'uppercase' },
+  etiquetaVista: { fontSize: 12, fontWeight: '800', color: colors.textoSuave, textTransform: 'uppercase' },
 });

@@ -43,7 +43,9 @@ export function CalificarPedido({ ordenId, tiendaNombre }: { ordenId: string; ti
 
   return (
     <View style={styles.tarjeta}>
-      <Text style={styles.titulo}>{enviada && !editando ? '¡Gracias por tu reseña!' : `¿Qué tal ${tiendaNombre}?`}</Text>
+      <Text style={styles.titulo}>
+        {enviada && !editando ? '¡Gracias por tu reseña!' : `¿Qué tal ${tiendaNombre}?`}
+      </Text>
       {editando ? (
         <>
           <Text style={styles.ayuda}>Tu opinión ayuda a otros coleccionistas a elegir dónde comprar.</Text>
@@ -78,8 +80,8 @@ export function CalificarPedido({ ordenId, tiendaNombre }: { ordenId: string; ti
 
 const styles = StyleSheet.create({
   tarjeta: { backgroundColor: colors.superficie, borderRadius: 16, padding: 16, gap: 12 },
-  titulo: { ...tipografia.subtitulo, fontSize: 18, color: colors.texto, textAlign: 'center' },
-  ayuda: { fontSize: 13, color: colors.textoSuave, textAlign: 'center' },
+  titulo: { ...tipografia.subtitulo, fontSize: 16, color: colors.texto, textAlign: 'center' },
+  ayuda: { fontSize: 12, color: colors.textoSuave, textAlign: 'center' },
   entrada: {
     minHeight: 80,
     backgroundColor: colors.superficieAlta,
@@ -88,8 +90,8 @@ const styles = StyleSheet.create({
     borderColor: colors.borde,
     padding: 12,
     color: colors.texto,
-    fontSize: 15,
+    fontSize: 14,
     textAlignVertical: 'top',
   },
-  comentario: { fontSize: 15, color: colors.texto, textAlign: 'center', fontStyle: 'italic' },
+  comentario: { fontSize: 14, color: colors.texto, textAlign: 'center', fontStyle: 'italic' },
 });

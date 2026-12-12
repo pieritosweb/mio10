@@ -1,0 +1,8 @@
+# Netlify publica solo la web estática de web/ (landing, privacidad y borrado de cuenta).
+# La app de Expo no se compila aquí: con base = "web", Netlify no ve el package.json de la raíz.
+[build]
+  base = "web"
+  publish = "."
+  command = "echo 'Sitio estático: nada que compilar'"
+  # Si un push no toca web/, Netlify se salta el despliegue.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."

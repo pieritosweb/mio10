@@ -232,11 +232,11 @@ export function BotonSeguir({ tienda, onCambio }: { tienda: TiendaSeguible; onCa
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   selector: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
-  estrellaGrande: { fontSize: 40 },
+  estrellaGrande: { fontSize: 32 },
   estadisticas: { flexDirection: 'row', justifyContent: 'space-around', alignSelf: 'stretch' },
   dato: { alignItems: 'center', gap: 2, minWidth: 80 },
-  valor: { fontFamily: 'Nunito_900Black', fontSize: 20, color: colors.texto },
-  etiqueta: { fontSize: 13, color: colors.textoSuave },
+  valor: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 17, color: colors.texto },
+  etiqueta: { fontSize: 12, color: colors.textoSuave },
   resena: {
     backgroundColor: colors.superficie,
     borderRadius: 16,
@@ -246,9 +246,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   autor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  nombre: { fontSize: 15, fontWeight: '800', color: colors.texto },
-  comentario: { fontSize: 14, color: colors.texto, lineHeight: 20 },
-  fecha: { fontSize: 12, color: colors.textoTenue },
+  nombre: { fontSize: 14, fontWeight: '800', color: colors.texto },
+  comentario: { fontSize: 13, color: colors.texto, lineHeight: 18 },
+  fecha: { fontSize: 11, color: colors.textoTenue },
   seguir: {
     flex: 1,
     flexDirection: 'row',
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     borderColor: colors.verde,
   },
   siguiendo: { backgroundColor: 'transparent' },
-  textoSeguir: { fontSize: 16, fontWeight: '800', color: colors.crema },
+  textoSeguir: { fontSize: 15, fontWeight: '800', color: colors.crema },
   textoSiguiendo: { color: colors.verde },
   chico: {
     width: 30,

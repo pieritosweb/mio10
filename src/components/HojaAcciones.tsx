@@ -73,6 +73,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  texto: { fontSize: 14, fontWeight: '700', color: colors.texto, textAlign: 'center' },
+  texto: { fontSize: 13, fontWeight: '700', color: colors.texto, textAlign: 'center' },
   textoPeligro: { color: colors.error },
 });

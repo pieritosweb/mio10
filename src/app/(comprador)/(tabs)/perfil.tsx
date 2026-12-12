@@ -168,9 +168,7 @@ function PerfilConSesion() {
         {/* Las rutas tipadas registran vendedor/index como /vendedor/index; la ruta real es /vendedor. */}
         {/* Un admin no abre tienda; tiene su panel en la pestaña Panel. */}
         {!esAdmin && <Opcion icono="favorito" texto="Mis favoritos" onPress={() => router.push('/favoritos')} />}
-        {tienda && (
-          <Opcion icono="tienda" texto="Ver mi tienda" onPress={() => router.push(`/tienda/${tienda.id}`)} />
-        )}
+        {tienda && <Opcion icono="tienda" texto="Ver mi tienda" onPress={() => router.push(`/tienda/${tienda.id}`)} />}
         {!tienda && !esAdmin && (
           <Opcion icono="tienda" texto="Abrir mi tienda" onPress={() => router.push('/vendedor' as Href)} />
         )}
@@ -234,10 +232,10 @@ function Opcion({
 const styles = StyleSheet.create({
   pantalla: { backgroundColor: 'transparent' },
   contenido: { padding: 16, gap: 16, paddingBottom: 48 },
-  telefono: { fontSize: 15, color: colors.textoSuave },
+  telefono: { fontSize: 14, color: colors.textoSuave },
   flex: { flex: 1, gap: 2 },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  saludo: { fontFamily: 'Nunito_900Black', fontSize: 22, color: colors.texto },
+  saludo: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 18, color: colors.texto },
   lapiz: {
     position: 'absolute',
     right: 0,
@@ -272,10 +270,10 @@ const styles = StyleSheet.create({
     borderColor: colors.coral,
     padding: 14,
   },
-  montoCupon: { fontFamily: 'Nunito_800ExtraBold', fontSize: 18, color: colors.texto },
-  etiquetaTienda: { fontSize: 12, fontWeight: '800', color: colors.verde, textTransform: 'uppercase' },
-  nombreTienda: { fontFamily: 'Nunito_800ExtraBold', fontSize: 18, color: colors.texto },
-  estadoTienda: { fontSize: 13, color: colors.textoSuave },
+  montoCupon: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 16, color: colors.texto },
+  etiquetaTienda: { fontSize: 11, fontWeight: '800', color: colors.verde, textTransform: 'uppercase' },
+  nombreTienda: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 16, color: colors.texto },
+  estadoTienda: { fontSize: 12, color: colors.textoSuave },
   menu: { backgroundColor: colors.superficie, borderRadius: 16, overflow: 'hidden' },
   opcion: {
     flexDirection: 'row',
@@ -285,5 +283,5 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.borde,
   },
-  textoOpcion: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.texto },
+  textoOpcion: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.texto },
 });

@@ -2,7 +2,18 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FotoProducto } from '@/components/FotoProducto';
@@ -369,7 +380,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   item: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   miniatura: { width: 64, height: 64, borderRadius: 12 },
-  tituloItem: { fontSize: 16, fontWeight: '700', color: colors.texto },
+  tituloItem: { fontSize: 15, fontWeight: '700', color: colors.texto },
   filaTotal: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -378,16 +389,16 @@ const styles = StyleSheet.create({
     borderTopColor: colors.borde,
     paddingTop: 12,
   },
-  etiquetaTotal: { fontSize: 16, fontWeight: '700', color: colors.texto },
-  total: { fontFamily: 'Nunito_900Black', fontSize: 26, color: colors.coral },
-  etiquetaDescuento: { fontSize: 14, color: colors.textoSuave },
-  descuento: { fontSize: 16, fontWeight: '800', color: colors.verde },
+  etiquetaTotal: { fontSize: 15, fontWeight: '700', color: colors.texto },
+  total: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 21, color: colors.coral },
+  etiquetaDescuento: { fontSize: 13, color: colors.textoSuave },
+  descuento: { fontSize: 15, fontWeight: '800', color: colors.verde },
   seccion: { backgroundColor: colors.superficie, borderRadius: 16, padding: 16, gap: 10 },
-  tituloSeccion: { ...tipografia.subtitulo, fontSize: 17, color: colors.texto },
-  texto: { fontSize: 15, color: colors.texto, lineHeight: 21 },
-  numero: { fontFamily: 'Nunito_900Black', fontSize: 24, color: colors.verde, letterSpacing: 1 },
-  titular: { fontSize: 13, color: colors.textoTenue, marginTop: -4 },
-  plazo: { fontSize: 13, color: colors.textoSuave },
+  tituloSeccion: { ...tipografia.subtitulo, fontSize: 15, color: colors.texto },
+  texto: { fontSize: 14, color: colors.texto, lineHeight: 18 },
+  numero: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 20, color: colors.verde, letterSpacing: 1 },
+  titular: { fontSize: 12, color: colors.textoTenue, marginTop: -4 },
+  plazo: { fontSize: 12, color: colors.textoSuave },
   cajaVoucher: {
     gap: 6,
     borderWidth: 1.5,
@@ -405,17 +416,17 @@ const styles = StyleSheet.create({
     borderColor: colors.borde,
     borderRadius: 12,
     padding: 12,
-    fontSize: 15,
+    fontSize: 14,
     minHeight: 80,
     textAlignVertical: 'top',
     color: colors.texto,
   },
   boton: { backgroundColor: colors.verde, borderRadius: 12, paddingVertical: 16, alignItems: 'center' },
   inactivo: { opacity: 0.5 },
-  textoBoton: { color: colors.crema, fontWeight: '800', fontSize: 17 },
+  textoBoton: { color: colors.crema, fontWeight: '800', fontSize: 15 },
   centrado: { alignSelf: 'center', padding: 8 },
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  enlace: { color: colors.verde, fontWeight: '700', fontSize: 15 },
-  cerrado: { fontSize: 13, color: colors.textoSuave, textAlign: 'center' },
+  enlace: { color: colors.verde, fontWeight: '700', fontSize: 14 },
+  cerrado: { fontSize: 12, color: colors.textoSuave, textAlign: 'center' },
   cancelar: { color: colors.error, fontWeight: '600' },
 });

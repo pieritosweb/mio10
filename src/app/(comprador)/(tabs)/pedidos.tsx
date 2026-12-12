@@ -125,11 +125,7 @@ function PedidosRealizados() {
                   {producto?.titulo ?? item.orden_items[0]?.titulo ?? 'Pedido'}
                   {otros > 0 && <Text style={styles.mas}>{` y ${otros} más`}</Text>}
                 </Text>
-                {unidades > 1 && (
-                  <Text style={styles.tienda}>
-                    {unidades} productos
-                  </Text>
-                )}
+                {unidades > 1 && <Text style={styles.tienda}>{unidades} productos</Text>}
                 <Text style={styles.tienda}>{item.tiendas?.nombre ?? item.tienda_nombre ?? 'Tienda cerrada'}</Text>
                 <Text style={styles.precio}>{formatoPrecio(item.total)}</Text>
               </View>
@@ -186,7 +182,7 @@ const styles = StyleSheet.create({
     bottom: -6,
     backgroundColor: colors.verde,
     color: colors.crema,
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '900',
     borderRadius: 999,
     paddingHorizontal: 6,
@@ -194,11 +190,18 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   mas: { fontWeight: '600', color: colors.textoSuave },
-  titulo: { fontSize: 14, fontWeight: '700', color: colors.texto },
-  tienda: { fontSize: 12, color: colors.textoSuave },
-  precio: { fontFamily: 'Nunito_900Black', fontSize: 15, color: colors.coral },
-  estado: { fontSize: 12, fontWeight: '700', color: colors.verde },
-  estadoPendiente: { color: colors.verdeProfundo, backgroundColor: colors.amarillo, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
+  titulo: { fontSize: 13, fontWeight: '700', color: colors.texto },
+  tienda: { fontSize: 11, color: colors.textoSuave },
+  precio: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 14, color: colors.coral },
+  estado: { fontSize: 11, fontWeight: '700', color: colors.verde },
+  estadoPendiente: {
+    color: colors.verdeProfundo,
+    backgroundColor: colors.amarillo,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+    overflow: 'hidden',
+  },
   estadoCerrado: { color: colors.textoTenue },
   vacio: { textAlign: 'center', color: colors.texto, padding: 32 },
 });

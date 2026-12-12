@@ -83,8 +83,8 @@ export default function Legal() {
 const styles = StyleSheet.create({
   pantalla: { backgroundColor: colors.fondo },
   contenido: { padding: 20, gap: 20, paddingBottom: 48 },
-  actualizado: { fontSize: 13, color: colors.textoSuave },
+  actualizado: { fontSize: 12, color: colors.textoSuave },
   seccion: { gap: 8 },
-  titulo: { ...tipografia.subtitulo, fontSize: 18, color: colors.texto },
-  parrafo: { fontSize: 15, lineHeight: 22, color: colors.texto },
+  titulo: { ...tipografia.subtitulo, fontSize: 16, color: colors.texto },
+  parrafo: { fontSize: 14, lineHeight: 19, color: colors.texto },
 });

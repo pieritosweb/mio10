@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   listo: { borderColor: colors.verde, backgroundColor: colors.tinteVerde },
   compacto: { padding: 10 },
   flex: { flex: 1, gap: 2 },
-  descuento: { fontSize: 15, fontWeight: '800', color: colors.texto },
-  mensaje: { fontSize: 14, color: colors.textoSuave },
-  soloMensaje: { fontSize: 15, fontWeight: '700', color: colors.texto },
+  descuento: { fontSize: 14, fontWeight: '800', color: colors.texto },
+  mensaje: { fontSize: 13, color: colors.textoSuave },
+  soloMensaje: { fontSize: 14, fontWeight: '700', color: colors.texto },
 });

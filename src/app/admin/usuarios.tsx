@@ -123,9 +123,9 @@ const styles = StyleSheet.create({
     borderColor: colors.borde,
     paddingHorizontal: 12,
   },
-  entrada: { flex: 1, paddingVertical: 10, fontSize: 16, color: colors.texto },
+  entrada: { flex: 1, paddingVertical: 10, fontSize: 15, color: colors.texto },
   filtros: { gap: 8 },
-  conteo: { fontSize: 13, color: colors.textoTenue },
+  conteo: { fontSize: 12, color: colors.textoTenue },
   flex: { flex: 1, gap: 2 },
   fila: {
     flexDirection: 'row',
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   filaNombre: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  nombre: { flexShrink: 1, fontSize: 16, fontWeight: '800', color: colors.texto },
+  nombre: { flexShrink: 1, fontSize: 15, fontWeight: '800', color: colors.texto },
   etiqueta: {
     fontSize: 11,
     fontWeight: '800',
@@ -148,6 +148,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   etiquetaAdmin: { backgroundColor: colors.tinteAzul, color: colors.textoTinteAzul },
-  detalle: { fontSize: 13, color: colors.textoSuave },
+  detalle: { fontSize: 12, color: colors.textoSuave },
   vacio: { textAlign: 'center', color: colors.textoSuave, marginTop: 32 },
 });

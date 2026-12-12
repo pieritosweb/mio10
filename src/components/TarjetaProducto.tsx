@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   textoInsignia: { color: colors.verdeProfundo, fontWeight: '800', fontSize: 11 },
   corazon: { position: 'absolute', top: 6, right: 6 },
   info: { paddingHorizontal: 8, paddingVertical: 6, gap: 1 },
-  titulo: { fontSize: 13, fontWeight: '600', color: colors.texto, minHeight: 32 },
-  precio: { fontFamily: 'Nunito_900Black', fontSize: 16, color: colors.coral },
+  titulo: { fontSize: 12, fontWeight: '600', color: colors.texto, minHeight: 32 },
+  precio: { fontFamily: 'PlusJakartaSans_800ExtraBold', fontSize: 15, color: colors.coral },
   tienda: { fontSize: 11, color: colors.textoSuave },
 });

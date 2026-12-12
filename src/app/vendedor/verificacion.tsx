@@ -181,7 +181,13 @@ export default function Verificacion() {
         </Text>
       </Pressable>
 
-      <Boton texto="Enviar verificación" icono="enviar" onPress={enviar} deshabilitado={!completo} cargando={enviando} />
+      <Boton
+        texto="Enviar verificación"
+        icono="enviar"
+        onPress={enviar}
+        deshabilitado={!completo}
+        cargando={enviando}
+      />
     </PantallaFormulario>
   );
 }
@@ -189,11 +195,11 @@ export default function Verificacion() {
 const styles = StyleSheet.create({
   centro: { flex: 1, backgroundColor: colors.fondo },
   flex: { flex: 1 },
-  texto: { fontSize: 15, lineHeight: 21, color: colors.texto },
-  ayuda: { fontSize: 13, color: colors.textoSuave },
+  texto: { fontSize: 14, lineHeight: 18, color: colors.texto },
+  ayuda: { fontSize: 12, color: colors.textoSuave },
   enlace: { color: colors.verde, fontWeight: '700' },
   rechazo: { backgroundColor: colors.tinteCoral, borderRadius: 12, padding: 14, gap: 6 },
-  tituloRechazo: { fontSize: 16, fontWeight: '800', color: colors.texto },
+  tituloRechazo: { fontSize: 15, fontWeight: '800', color: colors.texto },
   ranura: {
     gap: 6,
     height: 160,

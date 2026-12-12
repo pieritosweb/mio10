@@ -63,6 +63,9 @@ const ICONOS = {
   favorito: { android: 'favorite_border', ios: 'heart' },
   favoritoLleno: { android: 'favorite', ios: 'heart.fill' },
   estadisticas: { android: 'insights', ios: 'chart.line.uptrend.xyaxis' },
+  correo: { android: 'mail', ios: 'envelope' },
+  telefono: { android: 'call', ios: 'phone' },
+  atras: { android: 'arrow_back', ios: 'chevron.left' },
   copiar: { android: 'content_copy', ios: 'doc.on.doc' },
 } satisfies Record<string, Par>;
 
