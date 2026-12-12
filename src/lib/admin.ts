@@ -142,6 +142,18 @@ export async function ocultarProducto(id: string) {
   if (e) throw error(e);
 }
 
+/** Permite a la tienda volver a publicar un producto que un admin ocultó. */
+export async function liberarProducto(id: string) {
+  const { error: e } = await supabase.rpc('admin_liberar_producto', { p_producto: id });
+  if (e) throw error(e);
+}
+
+export async function productosOcultos(tiendaId: string) {
+  const { data, error: e } = await supabase.rpc('admin_productos_ocultos', { p_tienda: tiendaId });
+  if (e) throw error(e);
+  return data;
+}
+
 export const TIPO_REPORTE: Record<ReporteAdmin['tipo'], { texto: string; icono: NombreIcono }> = {
   producto: { texto: 'Producto', icono: 'planta' },
   tienda: { texto: 'Tienda', icono: 'tienda' },

@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 
-
 import type { Accion } from '@/components/HojaAcciones';
-import { ocultarProducto } from '@/lib/admin';
+import { liberarProducto, ocultarProducto } from '@/lib/admin';
 import { alerta } from '@/components/Dialogo';
 
 /**
@@ -14,17 +13,41 @@ export function accionesAdmin({
   dueno,
   producto,
   onOculto,
+  onLiberado,
 }: {
   tiendaId: string;
   dueno: string;
-  producto?: { id: string; publicado: boolean };
+  /** visible: publicado o drop programado; oculto: lo ocultó un admin. */
+  producto?: { id: string; visible: boolean; oculto: boolean };
   onOculto?: () => void;
+  onLiberado?: () => void;
 }): Accion[] {
   const acciones: Accion[] = [
     { icono: 'admin', texto: 'Ficha de la tienda', onPress: () => router.push(`/admin/${tiendaId}`) },
     { icono: 'perfil', texto: 'Ver dueño', onPress: () => router.push(`/admin/usuario/${dueno}`) },
   ];
-  if (producto?.publicado) {
+  if (producto?.oculto) {
+    acciones.push({
+      icono: 'ok',
+      texto: 'Liberar producto',
+      onPress: () =>
+        alerta('Liberar producto', 'La tienda podrá volver a publicarlo y le avisaremos.', [
+          { text: 'Cancelar', style: 'cancel' },
+          {
+            text: 'Liberar',
+            onPress: async () => {
+              try {
+                await liberarProducto(producto.id);
+                alerta('Listo', 'Producto liberado. Queda como borrador hasta que la tienda lo publique.');
+                onLiberado?.();
+              } catch (e) {
+                alerta('Ups', e instanceof Error ? e.message : 'No se pudo liberar.');
+              }
+            },
+          },
+        ]),
+    });
+  } else if (producto?.visible) {
     acciones.push({
       icono: 'archivar',
       texto: 'Ocultar producto',

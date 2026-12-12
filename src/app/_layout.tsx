@@ -10,6 +10,7 @@ import { cargarNotificaciones, marcarLeida, pushDisponible, registrarPush } from
 import { AvisoBeneficio } from '@/components/AvisoBeneficio';
 import { CapaAviso } from '@/components/CapaAviso';
 import { CapaDialogo } from '@/components/Dialogo';
+import { CapaSalida } from '@/components/CapaSalida';
 import { CapaConfeti } from '@/components/CapaConfeti';
 import { colors } from '@/theme/colors';
 import { fuentes } from '@/theme/typography';
@@ -119,6 +120,7 @@ function Navegacion() {
       <AvisoBeneficio />
       <CapaAviso />
       <CapaDialogo />
+      <CapaSalida />
     </>
   );
 }

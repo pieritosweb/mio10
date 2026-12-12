@@ -15,6 +15,7 @@ export default function LayoutVendedor() {
       <Stack.Screen name="index" options={{ title: 'Mi tienda' }} />
       <Stack.Screen name="productos/index" options={{ title: 'Mis productos' }} />
       <Stack.Screen name="productos/[id]" options={{ title: 'Producto' }} />
+      <Stack.Screen name="productos/lote" options={{ title: 'Crear varios' }} />
       <Stack.Screen name="pedidos" options={{ title: 'Pedidos recibidos' }} />
       <Stack.Screen name="registro-tienda" options={{ title: 'Registra tu tienda' }} />
       <Stack.Screen name="editar-tienda" options={{ title: 'Editar tienda' }} />

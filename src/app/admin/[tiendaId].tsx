@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Boton, Campo, PantallaFormulario, Tarjeta } from '@/components/Formulario';
+import { FotoProducto } from '@/components/FotoProducto';
+import { liberarProducto, productosOcultos } from '@/lib/admin';
 import { enlaceWhatsApp } from '@/lib/ordenes';
 import {
   aprobarTienda,
@@ -17,6 +19,51 @@ import { colors } from '@/theme/colors';
 import { alerta } from '@/components/Dialogo';
 
 const ETIQUETAS_FOTO = ['DNI anverso', 'DNI reverso', 'Selfie con DNI'];
+
+type Oculto = Awaited<ReturnType<typeof productosOcultos>>[number];
+
+/** Productos que un admin ocultó; liberarlos permite que la tienda los vuelva a publicar. */
+function ProductosOcultos({ tiendaId }: { tiendaId: string }) {
+  const [ocultos, setOcultos] = useState<Oculto[]>([]);
+
+  useEffect(() => {
+    productosOcultos(tiendaId).then(setOcultos).catch(console.warn);
+  }, [tiendaId]);
+
+  function liberar(p: Oculto) {
+    alerta('Liberar producto', `"${p.titulo}" quedará como borrador y la tienda podrá volver a publicarlo.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Liberar',
+        onPress: async () => {
+          try {
+            await liberarProducto(p.id);
+            setOcultos((os) => os.filter((o) => o.id !== p.id));
+          } catch (e) {
+            alerta('Ups', e instanceof Error ? e.message : 'No se pudo liberar.');
+          }
+        },
+      },
+    ]);
+  }
+
+  if (ocultos.length === 0) return null;
+  return (
+    <Tarjeta titulo={`Productos ocultos (${ocultos.length})`}>
+      {ocultos.map((p) => (
+        <View key={p.id} style={styles.oculto}>
+          <FotoProducto ruta={p.fotos[0]} style={styles.miniatura} />
+          <Text style={[styles.texto, styles.flex]} numberOfLines={2}>
+            {p.titulo}
+          </Text>
+          <Pressable style={styles.liberar} onPress={() => liberar(p)} accessibilityRole="button">
+            <Text style={styles.textoLiberar}>Liberar</Text>
+          </Pressable>
+        </View>
+      ))}
+    </Tarjeta>
+  );
+}
 
 export default function DetalleSolicitud() {
   const { tiendaId } = useLocalSearchParams<{ tiendaId: string }>();
@@ -109,6 +156,8 @@ export default function DetalleSolicitud() {
           ))}
         </View>
       </Tarjeta>
+
+      <ProductosOcultos tiendaId={tiendaId} />
 
       {(pendiente || activa) && (
         <Campo
@@ -209,6 +258,17 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: string | null | un
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  oculto: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  miniatura: { width: 48, height: 48, borderRadius: 10 },
+  liberar: {
+    borderWidth: 1.5,
+    borderColor: colors.verde,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  textoLiberar: { fontSize: 13, fontWeight: '800', color: colors.verde },
   centro: { flex: 1, backgroundColor: colors.fondo, textAlign: 'center', textAlignVertical: 'center' },
   etiqueta: { fontSize: 12, fontWeight: '700', color: colors.textoSuave },
   texto: { fontSize: 15, color: colors.texto },

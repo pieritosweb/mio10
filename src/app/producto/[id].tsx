@@ -23,6 +23,7 @@ import { useAuth } from '@/lib/auth';
 import { useSeguidos } from '@/lib/seguidos';
 import { useCarrito } from '@/lib/carrito';
 import { bloquear, claveReporte, misReportesAbiertos, type TipoReporte } from '@/lib/moderacion';
+import { textoCuenta, useCuentaRegresiva } from '@/hooks/useCuentaRegresiva';
 import { comprar, formatoPrecio, obtenerProducto, registrarVista, type ProductoDetalle } from '@/lib/productos';
 import { opcionesEnvio } from '@/lib/envios';
 import { descuentoUsado, listarResenas, type Resena } from '@/lib/social';
@@ -73,6 +74,22 @@ export default function Producto() {
   useEffect(() => {
     registrarVista(id);
   }, [id]);
+
+  // Drop programado: borrador con fecha. Al llegar a cero se consulta hasta que el cron lo publique.
+  const esDrop = producto?.estado === 'borrador' && !!producto.publica_en;
+  const falta = useCuentaRegresiva(esDrop ? producto.publica_en : null);
+  const esperandoDrop = esDrop && falta === 0;
+  useEffect(() => {
+    if (!esperandoDrop) return;
+    const intervalo = setInterval(() => {
+      obtenerProducto(id)
+        .then((p) => {
+          if (p && p.estado !== 'borrador') setProducto(p);
+        })
+        .catch(console.warn);
+    }, 10000);
+    return () => clearInterval(intervalo);
+  }, [esperandoDrop, id]);
 
   if (cargando) {
     return <ActivityIndicator style={styles.centro} color={colors.verde} />;
@@ -144,26 +161,22 @@ export default function Producto() {
   function bloquearTienda() {
     const t = producto!.tiendas;
     if (!t) return;
-    alerta(
-      `¿Bloquear ${t.nombre}?`,
-      'No verás sus plantas y no podrán venderte. Puedes desbloquear desde tu perfil.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Bloquear',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await bloquear(t.dueno);
-              // Con el bloqueo, la RLS ya no muestra sus productos: se vuelve al feed.
-              router.back();
-            } catch (e) {
-              alerta('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
-            }
-          },
+    alerta(`¿Bloquear ${t.nombre}?`, 'No verás sus plantas y no podrán venderte. Puedes desbloquear desde tu perfil.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Bloquear',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await bloquear(t.dueno);
+            // Con el bloqueo, la RLS ya no muestra sus productos: se vuelve al feed.
+            router.back();
+          } catch (e) {
+            alerta('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
+          }
         },
-      ],
-    );
+      },
+    ]);
   }
 
   // Menú ⋯: la dueña edita, un admin modera y los demás reportan o bloquean.
@@ -180,8 +193,9 @@ export default function Producto() {
       ...accionesAdmin({
         tiendaId: p.tiendas.id,
         dueno: p.tiendas.dueno,
-        producto: { id: p.id, publicado: p.estado === 'publicado' },
-        onOculto: () => setProducto({ ...p, estado: 'archivado' }),
+        producto: { id: p.id, visible: p.estado === 'publicado' || esDrop, oculto: p.oculto_por_admin },
+        onOculto: () => setProducto({ ...p, estado: 'archivado', oculto_por_admin: true, publica_en: null }),
+        onLiberado: () => setProducto({ ...p, estado: 'borrador', oculto_por_admin: false }),
       }),
     );
   } else if (session) {
@@ -339,10 +353,25 @@ export default function Producto() {
           <Text style={styles.texto}>Este producto es de tu tienda.</Text>
         ) : esAdmin ? (
           <Text style={styles.texto}>
-            {producto.estado === 'publicado'
-              ? 'Vista de admin: esta cuenta no compra.'
-              : 'Producto oculto o no publicado.'}
+            {producto.oculto_por_admin
+              ? 'Producto oculto por un admin.'
+              : esDrop
+                ? `Drop programado: sale en ${textoCuenta(falta)}.`
+                : producto.estado === 'publicado'
+                  ? 'Vista de admin: esta cuenta no compra.'
+                  : 'Producto no publicado.'}
           </Text>
+        ) : esDrop ? (
+          <View style={styles.drop}>
+            <Text style={styles.cuentaDrop}>
+              {esperandoDrop ? '🔥 ¡Está saliendo!' : `🔥 Sale en ${textoCuenta(falta)}`}
+            </Text>
+            <Text style={[styles.texto, styles.centrado]}>
+              {esperandoDrop
+                ? 'En unos segundos podrás decir ¡Mío!'
+                : 'Guárdala con ❤️ y te avisamos 10 minutos antes. El primero que dice ¡Mío! se la lleva.'}
+            </Text>
+          </View>
         ) : comprando ? (
           <ActivityIndicator color={colors.coral} />
         ) : (
@@ -397,6 +426,14 @@ export default function Producto() {
 const styles = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colors.fondo },
   centro: { flex: 1, textAlign: 'center', textAlignVertical: 'center', backgroundColor: colors.fondo },
+  drop: { alignItems: 'center', gap: 4 },
+  centrado: { textAlign: 'center' },
+  cuentaDrop: {
+    fontFamily: 'Nunito_900Black',
+    fontSize: 22,
+    color: colors.coral,
+    fontVariant: ['tabular-nums'],
+  },
   contenido: { paddingBottom: 24 },
   info: { padding: 14, gap: 6 },
   filaTitulo: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },

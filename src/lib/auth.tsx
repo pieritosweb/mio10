@@ -7,6 +7,8 @@ import { supabase } from './supabase';
 type Auth = {
   session: Session | null;
   cargando: boolean;
+  /** Mientras se cierra la sesión (para la animación de despedida). */
+  saliendo: boolean;
   salir: () => Promise<void>;
 };
 
@@ -15,6 +17,7 @@ const AuthContext = createContext<Auth | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [cargando, setCargando] = useState(true);
+  const [saliendo, setSaliendo] = useState(false);
 
   useEffect(() => {
     supabase.auth
@@ -28,12 +31,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const valor: Auth = {
     session,
     cargando,
+    saliendo,
     salir: async () => {
-      // Borrar el token push es secundario: si falla o tarda, igual se cierra la sesión.
-      await olvidarPush().catch(console.warn);
-      const { error } = await supabase.auth.signOut();
-      // Sin conexión, cerrar en el servidor falla; se cierra al menos en este teléfono.
-      if (error) await supabase.auth.signOut({ scope: 'local' });
+      setSaliendo(true);
+      // La despedida dura al menos un momento, aunque cerrar sea instantáneo.
+      const pausa = new Promise((r) => setTimeout(r, 1200));
+      try {
+        // Borrar el token push es secundario: si falla o tarda, igual se cierra la sesión.
+        await olvidarPush().catch(console.warn);
+        const { error } = await supabase.auth.signOut();
+        // Sin conexión, cerrar en el servidor falla; se cierra al menos en este teléfono.
+        if (error) await supabase.auth.signOut({ scope: 'local' });
+        await pausa;
+      } finally {
+        setSaliendo(false);
+      }
     },
   };
 

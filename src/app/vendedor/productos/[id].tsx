@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Boton, Campo, Chip, PantallaFormulario, Tarjeta } from '@/components/Formulario';
 import { SelectorEnvios } from '@/components/Envios';
 import { Icono } from '@/components/Icono';
+import { fechaDropInicial, SelectorFecha, textoFechaDrop } from '@/components/SelectorFecha';
 import { useMiTienda } from '@/hooks/useMiTienda';
 import { elegirImagenes, subirImagen, type ImagenLocal } from '@/lib/archivos';
 import { opcionesEnvio, type OpcionEnvio } from '@/lib/envios';
@@ -18,6 +19,15 @@ const MAX_FOTOS = 8;
 
 // Una foto ya subida (ruta en el bucket) o una nueva elegida de la galería.
 type Foto = { ruta: string } | { local: ImagenLocal };
+
+// Publicar ya, dejar como borrador o programar un drop (borrador con fecha que se publica solo).
+type Cuando = 'ahora' | 'borrador' | 'drop';
+
+const OPCIONES_CUANDO: { valor: Cuando; texto: string }[] = [
+  { valor: 'ahora', texto: 'Publicar ahora' },
+  { valor: 'drop', texto: '🔥 Programar drop' },
+  { valor: 'borrador', texto: 'Borrador' },
+];
 
 export default function EditarProducto() {
   // "clonar": id de un producto propio del que se copia todo menos las fotos.
@@ -37,7 +47,10 @@ export default function EditarProducto() {
   const [categoria, setCategoria] = useState<string | null>(null);
   const [precio, setPrecio] = useState('');
   const [stock, setStock] = useState('1');
-  const [publicar, setPublicar] = useState(true);
+  const [cuando, setCuando] = useState<Cuando>('ahora');
+  const [publicaEn, setPublicaEn] = useState<Date>(fechaDropInicial);
+  // Un admin lo ocultó: solo puede quedar como borrador.
+  const [oculto, setOculto] = useState(false);
   const [fotos, setFotos] = useState<Foto[]>([]);
   const [guardando, setGuardando] = useState(false);
 
@@ -55,7 +68,7 @@ export default function EditarProducto() {
           setCategoria(p.categoria);
           setPrecio(String(p.precio));
           setStock(String(p.stock));
-          setPublicar(false);
+          setCuando('borrador');
           return;
         }
         setTitulo(p.titulo);
@@ -65,7 +78,13 @@ export default function EditarProducto() {
         setCategoria(p.categoria);
         setPrecio(String(p.precio));
         setStock(String(p.stock));
-        setPublicar(p.estado === 'publicado' || p.estado === 'agotado');
+        setOculto(p.oculto_por_admin);
+        if (p.publica_en) {
+          setCuando('drop');
+          setPublicaEn(new Date(p.publica_en));
+        } else {
+          setCuando(p.estado === 'publicado' || p.estado === 'agotado' ? 'ahora' : 'borrador');
+        }
         setFotos(p.fotos.map((ruta) => ({ ruta })));
       })
       .catch((e) => console.warn(e))
@@ -79,7 +98,8 @@ export default function EditarProducto() {
     precioNum > 0 &&
     Number.isInteger(stockNum) &&
     stockNum >= 0 &&
-    (!publicar || fotos.length > 0);
+    (cuando === 'borrador' || fotos.length > 0) &&
+    (cuando !== 'drop' || stockNum >= 1);
 
   async function agregarFotos() {
     const nuevas = await elegirImagenes(MAX_FOTOS - fotos.length);
@@ -88,6 +108,10 @@ export default function EditarProducto() {
 
   async function guardar() {
     if (!tienda) return;
+    if (cuando === 'drop' && publicaEn.getTime() < Date.now() + 5 * 60 * 1000) {
+      alerta('Elige otra hora', 'Programa el drop con al menos 5 minutos de anticipación.');
+      return;
+    }
     setGuardando(true);
     try {
       // Sube las fotos nuevas a fotos/{tienda}/... y conserva el orden.
@@ -104,7 +128,8 @@ export default function EditarProducto() {
         fotos: rutas,
         precio: Math.round(precioNum * 100) / 100,
         stock: stockNum,
-        estado: publicar ? (stockNum === 0 ? 'agotado' : 'publicado') : 'borrador',
+        estado: cuando === 'ahora' ? (stockNum === 0 ? 'agotado' : 'publicado') : 'borrador',
+        publica_en: cuando === 'drop' ? publicaEn.toISOString() : null,
       });
       router.back();
     } catch (e) {
@@ -139,6 +164,12 @@ export default function EditarProducto() {
       <Stack.Screen
         options={{ title: clonar ? 'Copia de producto' : esNuevo ? 'Nuevo producto' : 'Editar producto' }}
       />
+      {oculto && (
+        <Text style={styles.avisoOculto}>
+          Un admin ocultó este producto tras un reporte: puedes editarlo, pero no volver a publicarlo. Escríbenos si
+          crees que es un error.
+        </Text>
+      )}
       {clonar && (
         <Text style={styles.aviso}>Copiamos todo menos las fotos. Agrégale las suyas y ajusta lo que cambie.</Text>
       )}
@@ -255,21 +286,31 @@ export default function EditarProducto() {
         </View>
       </View>
 
-      <View style={styles.filaSwitch}>
-        <View style={styles.flex}>
-          <Text style={styles.etiqueta}>Publicar</Text>
-          <Text style={styles.ayuda}>
-            {publicar ? 'Visible en el feed cuando tu tienda esté aprobada.' : 'Se guarda como borrador.'}
-          </Text>
-        </View>
-        <Switch
-          value={publicar}
-          onValueChange={setPublicar}
-          trackColor={{ true: colors.verde, false: colors.borde }}
-          thumbColor="#FFFFFF"
-        />
-      </View>
-      {publicar && fotos.length === 0 && <Text style={styles.ayuda}>Agrega al menos una foto para publicar.</Text>}
+      <Tarjeta titulo="¿Cuándo sale?">
+        {oculto ? (
+          <Text style={styles.ayuda}>Se guarda como borrador.</Text>
+        ) : (
+          <>
+            <View style={styles.chips}>
+              {OPCIONES_CUANDO.map((o) => (
+                <Chip key={o.valor} texto={o.texto} activo={cuando === o.valor} onPress={() => setCuando(o.valor)} />
+              ))}
+            </View>
+            <Text style={styles.ayuda}>
+              {cuando === 'ahora'
+                ? 'Visible en el feed cuando tu tienda esté aprobada.'
+                : cuando === 'drop'
+                  ? `Sale solo el ${textoFechaDrop(publicaEn)}. Tus seguidores lo ven como próximo drop y les avisamos 10 minutos antes.`
+                  : 'Se guarda como borrador; nadie más lo ve.'}
+            </Text>
+            {cuando === 'drop' && <SelectorFecha valor={publicaEn} onCambio={setPublicaEn} />}
+          </>
+        )}
+      </Tarjeta>
+      {cuando !== 'borrador' && fotos.length === 0 && (
+        <Text style={styles.ayuda}>Agrega al menos una foto para publicar.</Text>
+      )}
+      {cuando === 'drop' && stockNum < 1 && <Text style={styles.ayuda}>Un drop necesita al menos 1 en stock.</Text>}
 
       <Boton
         texto="Guardar"
@@ -278,7 +319,7 @@ export default function EditarProducto() {
         deshabilitado={!valido || !tienda}
         cargando={guardando}
       />
-      {!esNuevo && (
+      {!esNuevo && !oculto && (
         <Boton
           texto="Duplicar (sin fotos)"
           icono="copiar"
@@ -363,5 +404,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.texto,
   },
-  filaSwitch: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avisoOculto: {
+    fontSize: 13,
+    color: colors.textoTinteRojo,
+    backgroundColor: colors.tinteRojo,
+    borderRadius: 10,
+    padding: 10,
+  },
 });

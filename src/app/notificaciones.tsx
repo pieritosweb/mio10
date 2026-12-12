@@ -32,6 +32,10 @@ const ICONO_POR_TIPO: Record<string, NombreIcono> = {
   favorito_pocas: 'favoritoLleno',
   favorito_volvio: 'favoritoLleno',
   planta_nueva: 'planta',
+  drop_pronto: 'calendario',
+  drop_salio: 'planta',
+  producto_oculto: 'archivar',
+  producto_liberado: 'ok',
 };
 
 export default function Notificaciones() {

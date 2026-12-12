@@ -31,7 +31,14 @@ export async function obtenerMiTienda(uid: string) {
 export type Tienda = NonNullable<Awaited<ReturnType<typeof obtenerMiTienda>>>;
 export type DatosTienda = Pick<
   TablesInsert<'tiendas'>,
-  'nombre' | 'descripcion' | 'ciudad' | 'whatsapp' | 'yape_titular' | 'logo_path' | 'envios_defecto' | 'politicas_defecto'
+  | 'nombre'
+  | 'descripcion'
+  | 'ciudad'
+  | 'whatsapp'
+  | 'yape_titular'
+  | 'logo_path'
+  | 'envios_defecto'
+  | 'politicas_defecto'
 >;
 
 export async function crearTienda(datos: DatosTienda) {
@@ -65,9 +72,10 @@ export const CATEGORIAS = CATEGORIAS_PLANTAS.map((c) => c.nombre);
 export async function listarMisProductos(tiendaId: string) {
   const { data, error } = await supabase
     .from('productos')
-    .select('id, titulo, precio, stock, estado, fotos, categoria')
+    .select('id, titulo, precio, stock, estado, fotos, categoria, publica_en, oculto_por_admin')
     .eq('tienda', tiendaId)
-    .neq('estado', 'archivado')
+    // Los archivados no se listan, salvo los que ocultó un admin (para que la tienda sepa cuáles son).
+    .or('estado.neq.archivado,oculto_por_admin.eq.true')
     .order('creado_en', { ascending: false });
   if (error) throw error;
   return data;
@@ -83,7 +91,16 @@ export async function obtenerMiProducto(id: string) {
 
 export type DatosProducto = Pick<
   TablesUpdate<'productos'>,
-  'titulo' | 'descripcion' | 'politicas_envio' | 'envios' | 'categoria' | 'fotos' | 'precio' | 'stock' | 'estado'
+  | 'titulo'
+  | 'descripcion'
+  | 'politicas_envio'
+  | 'envios'
+  | 'categoria'
+  | 'fotos'
+  | 'precio'
+  | 'stock'
+  | 'estado'
+  | 'publica_en'
 >;
 
 export async function guardarProducto(tiendaId: string, id: string | null, datos: DatosProducto) {
@@ -92,7 +109,37 @@ export async function guardarProducto(tiendaId: string, id: string | null, datos
     : await supabase
         .from('productos')
         .insert({ ...datos, tienda: tiendaId, tipo: 'fijo', titulo: datos.titulo!, precio: datos.precio! });
-  if (error) throw new Error('No pudimos guardar el producto. Revisa los datos.');
+  if (error) throw new Error(mensajeProducto(error));
+}
+
+/** Los avisos de la base (drop sin foto, producto oculto…) se muestran tal cual. */
+function mensajeProducto(error: { code?: string; message: string }) {
+  return error.code === 'P0001' ? error.message : 'No pudimos guardar el producto. Revisa los datos.';
+}
+
+/** Fila de la carga en lote: lo mínimo para crear un borrador. */
+export type FilaLote = { titulo: string; precio: number; stock: number; foto?: string; categoria: string | null };
+
+/**
+ * Crea varios borradores de una vez, con los envíos y políticas por defecto de la tienda.
+ * Se completan y publican después, uno por uno.
+ */
+export async function crearBorradores(tienda: Tienda, filas: FilaLote[]) {
+  const { error } = await supabase.from('productos').insert(
+    filas.map((f) => ({
+      tienda: tienda.id,
+      tipo: 'fijo' as const,
+      estado: 'borrador' as const,
+      titulo: f.titulo,
+      precio: f.precio,
+      stock: f.stock,
+      categoria: f.categoria,
+      fotos: f.foto ? [f.foto] : [],
+      envios: tienda.envios_defecto,
+      politicas_envio: tienda.politicas_defecto,
+    })),
+  );
+  if (error) throw new Error(mensajeProducto(error));
 }
 
 /** Se archiva en vez de borrar, para no romper el historial de órdenes. */

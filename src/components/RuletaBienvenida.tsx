@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Confeti } from '@/components/Confeti';
@@ -32,6 +32,7 @@ export function RuletaBienvenida() {
   const [cupon, setCupon] = useState<Cupon | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pulso] = useState(() => new Animated.Value(1));
+  const [aparicion] = useState(() => new Animated.Value(0));
   const temporizador = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
@@ -46,6 +47,18 @@ export function RuletaBienvenida() {
   }, [uid]);
 
   useEffect(() => () => clearTimeout(temporizador.current), []);
+
+  // Fundido de entrada; el botón atrás de Android equivale a Saltar (o a cerrar el premio).
+  useEffect(() => {
+    if (!visible) return;
+    Animated.timing(aparicion, { toValue: 1, duration: 220, useNativeDriver: true }).start();
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (fase === 'girar') saltar();
+      else if (fase === 'premio') setVisible(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [visible, fase, aparicion]);
 
   function saltar() {
     saltadaEnEstaSesion = true;
@@ -93,13 +106,18 @@ export function RuletaBienvenida() {
   if (!visible) return null;
 
   return (
-    <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={saltar}>
+    // Capa dentro de la app (no Modal): tapa todo, bloquea los toques al fondo y responde al instante.
+    <Animated.View style={[styles.capa, { opacity: aparicion }]}>
       <View style={[styles.velo, { paddingTop: top + 12, paddingBottom: bottom + 20 }]}>
         {fase !== 'premio' ? (
           <>
             <View style={styles.barraSuperior}>
               {fase === 'girar' && (
-                <Pressable onPress={saltar} hitSlop={12} accessibilityRole="button">
+                <Pressable
+                  onPress={saltar}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.botonSaltar, pressed && styles.presionado]}>
                   <Text style={styles.saltar}>Saltar</Text>
                 </Pressable>
               )}
@@ -131,10 +149,7 @@ export function RuletaBienvenida() {
                       )}
                       <Text style={[styles.chispa, mayor && styles.textoMayor]}>✦</Text>
                     </View>
-                    <Text
-                      style={[styles.monto, mayor && styles.textoMayor]}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit>
+                    <Text style={[styles.monto, mayor && styles.textoMayor]} numberOfLines={1} adjustsFontSizeToFit>
                       S/ {monto}
                     </Text>
                     <View style={styles.filaCarta}>
@@ -162,7 +177,7 @@ export function RuletaBienvenida() {
         )}
       </View>
       {fase === 'premio' && <Confeti cantidad={90} />}
-    </Modal>
+    </Animated.View>
   );
 }
 
@@ -192,10 +207,19 @@ function Premio({ cupon, onCerrar }: { cupon: Cupon; onCerrar: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  capa: { ...StyleSheet.absoluteFill, zIndex: 500, elevation: 500 },
   // Capa translúcida: el Inicio se ve atenuado detrás.
   velo: { flex: 1, backgroundColor: 'rgba(5,14,10,0.82)', paddingHorizontal: 24, gap: 14 },
-  barraSuperior: { height: 32, flexDirection: 'row', justifyContent: 'flex-end' },
-  saltar: { fontSize: 16, fontWeight: '700', color: colors.textoSuave },
+  barraSuperior: { height: 40, flexDirection: 'row', justifyContent: 'flex-end' },
+  botonSaltar: {
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,248,236,0.35)',
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+  },
+  presionado: { opacity: 0.5 },
+  saltar: { fontSize: 15, fontWeight: '700', color: colors.crema },
   arriba: { marginTop: 'auto' },
   titulo: { fontFamily: 'Nunito_900Black', fontSize: 36, color: colors.crema, textAlign: 'center' },
   subtitulo: { fontSize: 17, fontWeight: '700', color: colors.textoSuave, textAlign: 'center', marginBottom: 8 },

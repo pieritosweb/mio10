@@ -13,16 +13,19 @@ import {
 
 import { HojaCategorias } from '@/components/HojaCategorias';
 import { Icono } from '@/components/Icono';
+import { ProximosDrops } from '@/components/ProximosDrops';
 import { TarjetaProducto } from '@/components/TarjetaProducto';
 import { TarjetaTienda } from '@/components/TarjetaTienda';
 import { useAuth } from '@/lib/auth';
 import { CATEGORIAS_PLANTAS } from '@/lib/categorias';
 import {
   listarFeed,
+  listarProximosDrops,
   listarTiendasDestacadas,
   ORDENES_FEED,
   type OrdenFeed,
   type ProductoFeed,
+  type ProximoDrop,
   type TiendaDestacada,
 } from '@/lib/productos';
 import { useEsAdmin } from '@/hooks/useEsAdmin';
@@ -49,6 +52,7 @@ export default function Inicio() {
   const uid = session?.user.id;
   const [productos, setProductos] = useState<ProductoFeed[]>([]);
   const [tiendas, setTiendas] = useState<TiendaDestacada[]>([]);
+  const [drops, setDrops] = useState<ProximoDrop[]>([]);
   const conjuntoSeguidos = useSeguidos();
   const seguidos = [...conjuntoSeguidos];
   // Un admin no sigue tiendas.
@@ -74,12 +78,18 @@ export default function Inicio() {
     try {
       // Refresca a quién sigue (por si cambió en otro teléfono); si no cambió, la clave queda igual.
       if (uid) recargarSeguidos(uid).catch(console.warn);
-      const [plantas, todas] = await Promise.all([
+      const [plantas, todas, proximos] = await Promise.all([
         listarFeed({ orden, categoria, tiendas: filtroSeguidas ? filtroSeguidas.split(',') : undefined }),
         listarTiendasDestacadas(),
+        // Si fallan los drops, el feed igual se muestra.
+        listarProximosDrops().catch((e) => {
+          console.warn(e);
+          return [];
+        }),
       ]);
       setProductos(plantas);
       setTiendas(todas);
+      setDrops(proximos);
       setError(null);
     } catch (e) {
       console.warn(e);
@@ -143,6 +153,13 @@ export default function Inicio() {
             <Icono nombre="buscar" tamano={18} color={colors.textoSuave} />
             <Text style={styles.placeholder}>Busca tiendas y plantas</Text>
           </Pressable>
+
+          {drops.length > 0 && (
+            <>
+              <Seccion icono="calendario" texto="Próximos drops" />
+              <ProximosDrops drops={drops} />
+            </>
+          )}
 
           {tiendas.length > 0 && (
             <>
@@ -257,7 +274,7 @@ function pares<T>(lista: T[]): [T, T | undefined][] {
   return filas;
 }
 
-function Seccion({ icono, texto }: { icono: 'tienda' | 'planta'; texto: string }) {
+function Seccion({ icono, texto }: { icono: 'tienda' | 'planta' | 'calendario'; texto: string }) {
   return (
     <View style={styles.seccion}>
       <Icono nombre={icono} tamano={18} color={colors.verde} />

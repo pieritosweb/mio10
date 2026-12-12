@@ -136,13 +136,30 @@ export async function obtenerProducto(id: string) {
   const { data, error } = await supabase
     .from('productos')
     .select(
-      'id, titulo, descripcion, politicas_envio, envios, precio, stock, fotos, categoria, tipo, estado, tiendas(id, nombre, ciudad, dueno, ruc_verificado, logo_path, num_seguidores, num_resenas, calificacion, num_ventas, promo_texto, descuento_seguidores)',
+      'id, titulo, descripcion, politicas_envio, envios, precio, stock, fotos, categoria, tipo, estado, publica_en, oculto_por_admin, tiendas(id, nombre, ciudad, dueno, ruc_verificado, logo_path, num_seguidores, num_resenas, calificacion, num_ventas, promo_texto, descuento_seguidores)',
     )
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
   return data;
 }
+
+/** Drops programados que aún no salen, del más próximo al más lejano. */
+export async function listarProximosDrops() {
+  const { data, error } = await supabase
+    .from('productos')
+    .select(`${CAMPOS_FEED}, publica_en`)
+    .eq('estado', 'borrador')
+    .not('publica_en', 'is', null)
+    .gt('publica_en', new Date().toISOString())
+    .eq('tiendas.estado', 'aprobada')
+    .order('publica_en')
+    .limit(20);
+  if (error) throw error;
+  return data;
+}
+
+export type ProximoDrop = Awaited<ReturnType<typeof listarProximosDrops>>[number];
 
 export type ProductoDetalle = NonNullable<Awaited<ReturnType<typeof obtenerProducto>>>;
 
@@ -174,9 +191,7 @@ export async function productosCarrito(ids: string[]) {
 /** Las fotos se guardan como rutas del bucket "fotos"; también acepta URLs completas. */
 /** Suma una vista al detalle (no cuenta si es la tienda mirando lo suyo). Sin red, se pierde y ya. */
 export function registrarVista(producto: string) {
-  supabase
-    .rpc('registrar_vista', { p_producto: producto })
-    .then(({ error }) => error && console.warn(error));
+  supabase.rpc('registrar_vista', { p_producto: producto }).then(({ error }) => error && console.warn(error));
 }
 
 export function urlFoto(ruta: string | undefined) {

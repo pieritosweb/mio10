@@ -377,12 +377,15 @@ export type Database = {
           categoria: string | null
           creado_en: string
           descripcion: string | null
+          drop_avisado: boolean
           envios: string[]
           estado: Database["public"]["Enums"]["estado_producto"]
           fotos: string[]
           id: string
+          oculto_por_admin: boolean
           politicas_envio: string | null
           precio: number
+          publica_en: string | null
           stock: number
           tienda: string
           tipo: Database["public"]["Enums"]["tipo_producto"]
@@ -395,12 +398,15 @@ export type Database = {
           categoria?: string | null
           creado_en?: string
           descripcion?: string | null
+          drop_avisado?: boolean
           envios?: string[]
           estado?: Database["public"]["Enums"]["estado_producto"]
           fotos?: string[]
           id?: string
+          oculto_por_admin?: boolean
           politicas_envio?: string | null
           precio: number
+          publica_en?: string | null
           stock?: number
           tienda: string
           tipo?: Database["public"]["Enums"]["tipo_producto"]
@@ -412,12 +418,15 @@ export type Database = {
           categoria?: string | null
           creado_en?: string
           descripcion?: string | null
+          drop_avisado?: boolean
           envios?: string[]
           estado?: Database["public"]["Enums"]["estado_producto"]
           fotos?: string[]
           id?: string
+          oculto_por_admin?: boolean
           politicas_envio?: string | null
           precio?: number
+          publica_en?: string | null
           stock?: number
           tienda?: string
           tipo?: Database["public"]["Enums"]["tipo_producto"]
@@ -838,9 +847,22 @@ export type Database = {
         Returns: undefined
       }
       admin_detalle_usuario: { Args: { p_usuario: string }; Returns: Json }
+      admin_liberar_producto: {
+        Args: { p_producto: string }
+        Returns: undefined
+      }
       admin_ocultar_producto: {
         Args: { p_producto: string }
         Returns: undefined
+      }
+      admin_productos_ocultos: {
+        Args: { p_tienda: string }
+        Returns: {
+          actualizado_en: string
+          fotos: string[]
+          id: string
+          titulo: string
+        }[]
       }
       admin_reportes: {
         Args: { p_estado?: Database["public"]["Enums"]["estado_reporte"] }
@@ -969,6 +991,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      procesar_drops: { Args: Record<PropertyKey, never>; Returns: undefined }
       push_directo: {
         Args: {
           p_cuerpo: string
