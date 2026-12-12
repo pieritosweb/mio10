@@ -1,6 +1,6 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Burbuja } from '@/components/Burbuja';
@@ -17,6 +17,7 @@ import { miCuponBienvenida, type Cupon } from '@/lib/cupones';
 import { borrarMiCuenta } from '@/lib/moderacion';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/theme/colors';
+import { alerta } from '@/components/Dialogo';
 
 export default function Perfil() {
   const { session } = useAuth();
@@ -68,12 +69,12 @@ function PerfilConSesion() {
       .update({ nombre: nombre.trim() || null })
       .eq('id', uid);
     setGuardando(false);
-    if (error) Alert.alert('Ups', 'No pudimos guardar tu nombre.');
+    if (error) alerta('Ups', 'No pudimos guardar tu nombre.');
     else setNombreGuardado(nombre.trim());
   }
 
   function confirmarBorrado() {
-    Alert.alert(
+    alerta(
       '¿Borrar tu cuenta?',
       'Se borran tu perfil, tu tienda y tus productos, y se cancelan los pedidos que esperan pago. No se puede deshacer.',
       [
@@ -88,7 +89,7 @@ function PerfilConSesion() {
               await borrarMiCuenta(uid);
               // Al cerrar la sesión, el layout raíz vuelve al login.
             } catch (e) {
-              Alert.alert('No se pudo borrar', e instanceof Error ? e.message : 'Intenta de nuevo.');
+              alerta('No se pudo borrar', e instanceof Error ? e.message : 'Intenta de nuevo.');
             } finally {
               setBorrando(false);
             }
@@ -166,6 +167,7 @@ function PerfilConSesion() {
       <View style={styles.menu}>
         {/* Las rutas tipadas registran vendedor/index como /vendedor/index; la ruta real es /vendedor. */}
         {/* Un admin no abre tienda; tiene su panel en la pestaña Panel. */}
+        {!esAdmin && <Opcion icono="favorito" texto="Mis favoritos" onPress={() => router.push('/favoritos')} />}
         {tienda && (
           <Opcion icono="tienda" texto="Ver mi tienda" onPress={() => router.push(`/tienda/${tienda.id}`)} />
         )}
@@ -177,7 +179,7 @@ function PerfilConSesion() {
           icono="ayuda"
           texto="Ayuda y contacto"
           onPress={() =>
-            Alert.alert('¿Cómo quieres escribirnos?', 'La administración de Mío 10 te responde.', [
+            alerta('¿Cómo quieres escribirnos?', 'La administración de Mío 10 te responde.', [
               { text: 'WhatsApp', onPress: () => escribirSoporteWhatsApp().catch(() => {}) },
               { text: 'Correo', onPress: () => escribirSoporteCorreo().catch(() => {}) },
               { text: 'Cancelar', style: 'cancel' },

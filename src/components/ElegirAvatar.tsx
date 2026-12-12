@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icono } from '@/components/Icono';
@@ -8,6 +8,7 @@ import { elegirImagenes, tomarFoto, type ImagenLocal } from '@/lib/archivos';
 import { AVATARES, guardarAvatar, subirFotoAvatar, type NombreAvatar } from '@/lib/avatares';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
+import { alerta } from '@/components/Dialogo';
 
 /** Hoja para elegir un avatar de plantas, subir una foto o quitar el avatar. */
 export function ElegirAvatar({
@@ -34,7 +35,7 @@ export function ElegirAvatar({
       onCambio(nuevo);
       onCerrar();
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No pudimos cambiar tu avatar.');
+      alerta('Ups', e instanceof Error ? e.message : 'No pudimos cambiar tu avatar.');
     } finally {
       setGuardando(false);
     }

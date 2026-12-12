@@ -60,6 +60,10 @@ const ICONOS = {
   mas: { android: 'more_horiz', ios: 'ellipsis' },
   promo: { android: 'sell', ios: 'tag' },
   ayuda: { android: 'support_agent', ios: 'questionmark.circle' },
+  favorito: { android: 'favorite_border', ios: 'heart' },
+  favoritoLleno: { android: 'favorite', ios: 'heart.fill' },
+  estadisticas: { android: 'insights', ios: 'chart.line.uptrend.xyaxis' },
+  copiar: { android: 'content_copy', ios: 'doc.on.doc' },
 } satisfies Record<string, Par>;
 
 export type NombreIcono = keyof typeof ICONOS;

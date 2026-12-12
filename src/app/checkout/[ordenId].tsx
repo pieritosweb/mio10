@@ -2,19 +2,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Linking,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FotoProducto } from '@/components/FotoProducto';
@@ -38,6 +26,7 @@ import { CalificarPedido } from '@/components/CalificarPedido';
 import { Icono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
+import { alerta } from '@/components/Dialogo';
 
 // Pago Yape/Plin directo al vendedor (MVP).
 // Suposición: el número de Yape/Plin de la tienda es su WhatsApp.
@@ -108,14 +97,14 @@ export default function Checkout() {
       setCambiandoVoucher(false);
       setVoucher(null);
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo enviar.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo enviar.');
     } finally {
       setEnviando(false);
     }
   }
 
   function recibida() {
-    Alert.alert('¿Ya recibiste tu planta?', 'Confirma solo si llegó a tus manos.', [
+    alerta('¿Ya recibiste tu planta?', 'Confirma solo si llegó a tus manos.', [
       { text: 'Todavía no', style: 'cancel' },
       {
         text: 'Sí, la recibí',
@@ -125,7 +114,7 @@ export default function Checkout() {
             await confirmarEntrega(ordenId);
             await cargar();
           } catch (e) {
-            Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo confirmar.');
+            alerta('Ups', e instanceof Error ? e.message : 'No se pudo confirmar.');
           } finally {
             setEnviando(false);
           }
@@ -135,7 +124,7 @@ export default function Checkout() {
   }
 
   function cancelar() {
-    Alert.alert('¿Cancelar la compra?', 'La planta volverá a estar disponible para otros.', [
+    alerta('¿Cancelar la compra?', 'La planta volverá a estar disponible para otros.', [
       { text: 'No', style: 'cancel' },
       {
         text: 'Sí, cancelar',
@@ -145,7 +134,7 @@ export default function Checkout() {
             await cancelarOrden(ordenId);
             router.back();
           } catch (e) {
-            Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo cancelar.');
+            alerta('Ups', e instanceof Error ? e.message : 'No se pudo cancelar.');
           }
         },
       },

@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Boton, Campo, PantallaFormulario, Tarjeta } from '@/components/Formulario';
 import { enlaceWhatsApp } from '@/lib/ordenes';
@@ -14,6 +14,7 @@ import {
   type SolicitudDetalle,
 } from '@/lib/verificacion';
 import { colors } from '@/theme/colors';
+import { alerta } from '@/components/Dialogo';
 
 const ETIQUETAS_FOTO = ['DNI anverso', 'DNI reverso', 'Selfie con DNI'];
 
@@ -34,7 +35,7 @@ export default function DetalleSolicitud() {
   useEffect(() => {
     obtenerSolicitud(tiendaId)
       .then(aplicar)
-      .catch((e) => Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo cargar.'))
+      .catch((e) => alerta('Ups', e instanceof Error ? e.message : 'No se pudo cargar.'))
       .finally(() => setCargando(false));
   }, [tiendaId, aplicar]);
 
@@ -48,17 +49,17 @@ export default function DetalleSolicitud() {
     setOcupado(true);
     try {
       await accion();
-      Alert.alert('Listo', mensaje);
+      alerta('Listo', mensaje);
       router.back();
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo completar.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo completar.');
     } finally {
       setOcupado(false);
     }
   }
 
   function confirmar(titulo: string, detalle: string, accion: () => Promise<void>, mensaje: string) {
-    Alert.alert(titulo, detalle, [
+    alerta(titulo, detalle, [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Confirmar', onPress: () => ejecutar(accion, mensaje) },
     ]);

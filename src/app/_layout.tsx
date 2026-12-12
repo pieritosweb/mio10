@@ -7,6 +7,9 @@ import { useEffect } from 'react';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { CarritoProvider } from '@/lib/carrito';
 import { cargarNotificaciones, marcarLeida, pushDisponible, registrarPush } from '@/lib/notificaciones';
+import { AvisoBeneficio } from '@/components/AvisoBeneficio';
+import { CapaAviso } from '@/components/CapaAviso';
+import { CapaDialogo } from '@/components/Dialogo';
 import { CapaConfeti } from '@/components/CapaConfeti';
 import { colors } from '@/theme/colors';
 import { fuentes } from '@/theme/typography';
@@ -106,12 +109,16 @@ function Navegacion() {
           <Stack.Screen name="vendedor" options={{ headerShown: false }} />
           <Stack.Screen name="ajustes/bloqueados" options={{ title: 'Usuarios bloqueados' }} />
           <Stack.Screen name="notificaciones" options={{ title: 'Notificaciones' }} />
+          <Stack.Screen name="favoritos" options={{ title: 'Mis favoritos' }} />
           <Stack.Screen name="admin" options={{ headerShown: false }} />
         </Stack.Protected>
         {/* Visible con o sin sesión: se enlaza desde el login. */}
         <Stack.Screen name="legal" options={{ title: 'Términos y privacidad' }} />
       </Stack>
       <CapaConfeti />
+      <AvisoBeneficio />
+      <CapaAviso />
+      <CapaDialogo />
     </>
   );
 }

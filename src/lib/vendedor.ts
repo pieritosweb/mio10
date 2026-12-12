@@ -8,7 +8,7 @@ import { supabase } from './supabase';
 
 // WhatsApp y titular del Yape no se leen directo de la tabla (ver contactoTienda).
 const COLUMNAS_TIENDA =
-  'id, dueno, nombre, logo_path, descripcion, ciudad, estado, ruc_verificado, motivo_suspension, creado_en, actualizado_en';
+  'id, dueno, nombre, logo_path, descripcion, ciudad, estado, ruc_verificado, motivo_suspension, creado_en, actualizado_en, envios_defecto, politicas_defecto';
 
 /**
  * WhatsApp (también Yape/Plin) y titular de una tienda. La base solo los entrega al dueño,
@@ -31,7 +31,7 @@ export async function obtenerMiTienda(uid: string) {
 export type Tienda = NonNullable<Awaited<ReturnType<typeof obtenerMiTienda>>>;
 export type DatosTienda = Pick<
   TablesInsert<'tiendas'>,
-  'nombre' | 'descripcion' | 'ciudad' | 'whatsapp' | 'yape_titular' | 'logo_path'
+  'nombre' | 'descripcion' | 'ciudad' | 'whatsapp' | 'yape_titular' | 'logo_path' | 'envios_defecto' | 'politicas_defecto'
 >;
 
 export async function crearTienda(datos: DatosTienda) {
@@ -153,4 +153,29 @@ export async function guardarPromo(tiendaId: string, promo_texto: string, descue
     .update({ promo_texto: promo_texto.trim() || null, descuento_seguidores })
     .eq('id', tiendaId);
   if (error) throw new Error('No pudimos guardar la promoción.');
+}
+
+// Estadísticas -----------------------------------------------------------------
+
+export type Estadisticas = {
+  pedidos: number;
+  entregados: number;
+  total: number;
+  unidades: number;
+  seguidores: number;
+  seguidores_nuevos: number;
+  vistas: number;
+  favoritos: number;
+  mas_vendidos: { producto: string | null; titulo: string; unidades: number; monto: number }[];
+  mas_vistos: { producto: string; titulo: string; vistas: number }[];
+};
+
+/** Resumen de mi tienda entre dos fechas (null = sin límite; "hasta" es exclusivo). */
+export async function misEstadisticas(desde: Date | null, hasta: Date | null) {
+  const { data, error } = await supabase.rpc('mis_estadisticas', {
+    p_desde: desde?.toISOString() ?? (null as unknown as string),
+    p_hasta: hasta?.toISOString() ?? (null as unknown as string),
+  });
+  if (error) throw error;
+  return data as unknown as Estadisticas;
 }

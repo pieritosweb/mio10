@@ -1,6 +1,6 @@
 import { Link, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotonMio } from '@/components/BotonMio';
@@ -13,6 +13,7 @@ import { useCarrito, type ItemCarrito } from '@/lib/carrito';
 import { comprarCarrito, formatoPrecio, productosCarrito } from '@/lib/productos';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
+import { alerta } from '@/components/Dialogo';
 
 export default function Carrito() {
   const { session } = useAuth();
@@ -63,7 +64,7 @@ export default function Carrito() {
       lanzarConfeti();
       router.push(`/checkout/${ordenId}`);
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo hacer el pedido.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo hacer el pedido.');
       refrescar();
     } finally {
       setPidiendo(null);

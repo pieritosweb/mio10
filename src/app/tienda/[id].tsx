@@ -1,16 +1,6 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { Fondo } from '@/components/Fondo';
 import { FotoProducto } from '@/components/FotoProducto';
@@ -25,6 +15,7 @@ import { Icono } from '@/components/Icono';
 import { BotonSeguir, esDestacada, Estadisticas, TarjetaResena } from '@/components/Social';
 import { TarjetaProducto } from '@/components/TarjetaProducto';
 import { useAuth } from '@/lib/auth';
+import { useSeguidos } from '@/lib/seguidos';
 import {
   hayBloqueo,
   listarProductosTienda,
@@ -33,10 +24,11 @@ import {
   type TiendaPublica,
 } from '@/lib/productos';
 import { bloquear, claveReporte, misReportesAbiertos, type TipoReporte } from '@/lib/moderacion';
-import { descuentoUsado, listarResenas, misSeguidos, type Resena } from '@/lib/social';
+import { descuentoUsado, listarResenas, type Resena } from '@/lib/social';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
 import { useMargenInferior } from '@/hooks/useMargenInferior';
+import { alerta } from '@/components/Dialogo';
 
 export default function Tienda() {
   const margen = useMargenInferior();
@@ -47,7 +39,7 @@ export default function Tienda() {
   const [tienda, setTienda] = useState<TiendaPublica | null>(null);
   const [productos, setProductos] = useState<ProductoFeed[]>([]);
   const [resenas, setResenas] = useState<Resena[]>([]);
-  const [siguiendo, setSiguiendo] = useState(false);
+  const siguiendo = useSeguidos().has(id);
   const [bloqueada, setBloqueada] = useState(false);
   // Un admin no sigue, reporta ni bloquea: ve opciones de moderación (y también tiendas no aprobadas).
   const esAdmin = useEsAdmin();
@@ -63,12 +55,11 @@ export default function Tienda() {
       const t = await obtenerTienda(id);
       setTienda(t);
       if (t) {
-        // hay_bloqueo y seguidos son solo para usuarios con sesión.
-        const [lista, bloqueo, opiniones, seguidos, reportes, yaUsado] = await Promise.all([
+        // hay_bloqueo, reportes y descuento son solo para usuarios con sesión.
+        const [lista, bloqueo, opiniones, reportes, yaUsado] = await Promise.all([
           listarProductosTienda(id),
           session ? hayBloqueo(t.dueno) : Promise.resolve(false),
           listarResenas(id),
-          session ? misSeguidos() : Promise.resolve([] as string[]),
           session ? misReportesAbiertos() : Promise.resolve(new Set<string>()),
           session ? descuentoUsado(id) : Promise.resolve(false),
         ]);
@@ -77,7 +68,6 @@ export default function Tienda() {
         setProductos(lista);
         setBloqueada(bloqueo);
         setResenas(opiniones);
-        setSiguiendo(seguidos.includes(id));
       }
     } catch (e) {
       console.warn(e);
@@ -103,13 +93,12 @@ export default function Tienda() {
   const esMia = t.dueno === session?.user.id;
 
   function cambiarSeguimiento(sigue: boolean) {
-    setSiguiendo(sigue);
     // El contador lo actualiza la base; aquí se refleja al instante.
     setTienda((x) => (x ? { ...x, num_seguidores: Math.max(0, x.num_seguidores + (sigue ? 1 : -1)) } : x));
   }
 
   function bloquearTienda() {
-    Alert.alert(
+    alerta(
       `¿Bloquear ${t.nombre}?`,
       'No verás sus plantas y no podrán venderte. Puedes desbloquear desde tu perfil.',
       [
@@ -123,7 +112,7 @@ export default function Tienda() {
               // Con el bloqueo, la RLS ya no muestra la tienda: se vuelve atrás.
               router.back();
             } catch (e) {
-              Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
+              alerta('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
             }
           },
         },
@@ -212,7 +201,10 @@ export default function Tienda() {
               {/* Sin WhatsApp aquí: el contacto directo es solo por un pedido, para que la venta pase por la app. */}
               {!esMia && !esAdmin && (
                 <View style={styles.acciones}>
-                  <BotonSeguir tienda={t.id} siguiendo={siguiendo} onCambio={cambiarSeguimiento} />
+                  <BotonSeguir
+                    tienda={{ id: t.id, nombre: t.nombre, descuento: t.descuento_seguidores, mensaje: t.promo_texto }}
+                    onCambio={cambiarSeguimiento}
+                  />
                 </View>
               )}
               <BannerPromo

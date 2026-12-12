@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { Boton, Campo, Chip, PantallaFormulario, Tarjeta } from '@/components/Formulario';
 import { SelectorEnvios } from '@/components/Envios';
@@ -12,6 +12,7 @@ import { opcionesEnvio, type OpcionEnvio } from '@/lib/envios';
 import { urlFoto } from '@/lib/productos';
 import { archivarProducto, CATEGORIAS, guardarProducto, obtenerMiProducto } from '@/lib/vendedor';
 import { colors } from '@/theme/colors';
+import { alerta } from '@/components/Dialogo';
 
 const MAX_FOTOS = 8;
 
@@ -19,15 +20,20 @@ const MAX_FOTOS = 8;
 type Foto = { ruta: string } | { local: ImagenLocal };
 
 export default function EditarProducto() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // "clonar": id de un producto propio del que se copia todo menos las fotos.
+  const { id, clonar } = useLocalSearchParams<{ id: string; clonar?: string }>();
   const esNuevo = id === 'nuevo';
+  const fuente = esNuevo ? clonar : id;
   const { tienda } = useMiTienda();
 
-  const [cargando, setCargando] = useState(!esNuevo);
+  const [cargando, setCargando] = useState(!!fuente);
   const [titulo, setTitulo] = useState('');
   const [descripcion, setDescripcion] = useState('');
-  const [politicas, setPoliticas] = useState('');
-  const [envios, setEnvios] = useState<OpcionEnvio[]>([]);
+  // null: aún no se tocó; un producto nuevo toma los envíos y políticas por defecto de la tienda.
+  const [politicasElegidas, setPoliticas] = useState<string | null>(null);
+  const [enviosElegidos, setEnvios] = useState<OpcionEnvio[] | null>(null);
+  const politicas = politicasElegidas ?? tienda?.politicas_defecto ?? '';
+  const envios = enviosElegidos ?? opcionesEnvio(tienda?.envios_defecto);
   const [categoria, setCategoria] = useState<string | null>(null);
   const [precio, setPrecio] = useState('');
   const [stock, setStock] = useState('1');
@@ -36,10 +42,22 @@ export default function EditarProducto() {
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
-    if (esNuevo) return;
-    obtenerMiProducto(id)
+    if (!fuente) return;
+    obtenerMiProducto(fuente)
       .then((p) => {
         if (!p) return;
+        if (esNuevo) {
+          // Copia: mismos datos, sin fotos y como borrador hasta que le pongas las suyas.
+          setTitulo(`${p.titulo} (copia)`.slice(0, 80));
+          setDescripcion(p.descripcion ?? '');
+          setPoliticas(p.politicas_envio ?? '');
+          setEnvios(opcionesEnvio(p.envios));
+          setCategoria(p.categoria);
+          setPrecio(String(p.precio));
+          setStock(String(p.stock));
+          setPublicar(false);
+          return;
+        }
         setTitulo(p.titulo);
         setDescripcion(p.descripcion ?? '');
         setPoliticas(p.politicas_envio ?? '');
@@ -52,7 +70,7 @@ export default function EditarProducto() {
       })
       .catch((e) => console.warn(e))
       .finally(() => setCargando(false));
-  }, [id, esNuevo]);
+  }, [fuente, esNuevo]);
 
   const precioNum = Number(precio.replace(',', '.'));
   const stockNum = Number(stock);
@@ -90,14 +108,14 @@ export default function EditarProducto() {
       });
       router.back();
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo guardar.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo guardar.');
     } finally {
       setGuardando(false);
     }
   }
 
   function archivar() {
-    Alert.alert('¿Archivar producto?', 'Dejará de mostrarse en tu tienda y en el feed.', [
+    alerta('¿Archivar producto?', 'Dejará de mostrarse en tu tienda y en el feed.', [
       { text: 'No', style: 'cancel' },
       {
         text: 'Archivar',
@@ -107,7 +125,7 @@ export default function EditarProducto() {
             await archivarProducto(id);
             router.back();
           } catch (e) {
-            Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo archivar.');
+            alerta('Ups', e instanceof Error ? e.message : 'No se pudo archivar.');
           }
         },
       },
@@ -118,7 +136,12 @@ export default function EditarProducto() {
 
   return (
     <PantallaFormulario>
-      <Stack.Screen options={{ title: esNuevo ? 'Nuevo producto' : 'Editar producto' }} />
+      <Stack.Screen
+        options={{ title: clonar ? 'Copia de producto' : esNuevo ? 'Nuevo producto' : 'Editar producto' }}
+      />
+      {clonar && (
+        <Text style={styles.aviso}>Copiamos todo menos las fotos. Agrégale las suyas y ajusta lo que cambie.</Text>
+      )}
 
       <Tarjeta titulo={`Fotos (${fotos.length}/${MAX_FOTOS})`}>
         <Text style={styles.ayuda}>
@@ -131,7 +154,7 @@ export default function EditarProducto() {
               style={styles.foto}
               disabled={i === 0}
               onPress={() =>
-                Alert.alert('¿Usar como portada?', 'Será la foto que se vea en el feed.', [
+                alerta('¿Usar como portada?', 'Será la foto que se vea en el feed.', [
                   { text: 'Cancelar', style: 'cancel' },
                   {
                     text: 'Usar como portada',
@@ -171,29 +194,6 @@ export default function EditarProducto() {
         autoCapitalize="sentences"
         placeholder="Tamaño, maceta, cuidados, estado de la planta…"
       />
-      <View style={styles.campo}>
-        <Text style={styles.etiqueta}>¿Cómo envías?</Text>
-        <SelectorEnvios valor={envios} onCambiar={setEnvios} />
-      </View>
-      <Campo
-        etiqueta="Envío y políticas"
-        value={politicas}
-        onChangeText={setPoliticas}
-        multiline
-        maxLength={1000}
-        autoCapitalize="sentences"
-        placeholder="Costo, en cuántos días sale, cómo se empaca, si aceptas cambios…"
-      />
-
-      <View style={styles.campo}>
-        <Text style={styles.etiqueta}>Categoría</Text>
-        <View style={styles.chips}>
-          {CATEGORIAS.map((c) => (
-            <Chip key={c} texto={c} activo={categoria === c} onPress={() => setCategoria(categoria === c ? null : c)} />
-          ))}
-        </View>
-      </View>
-
       <View style={styles.fila}>
         <View style={styles.flex}>
           <Campo
@@ -232,6 +232,29 @@ export default function EditarProducto() {
         </View>
       </View>
 
+      <View style={styles.campo}>
+        <Text style={styles.etiqueta}>¿Cómo envías?</Text>
+        <SelectorEnvios valor={envios} onCambiar={setEnvios} />
+      </View>
+      <Campo
+        etiqueta="Envío y políticas"
+        value={politicas}
+        onChangeText={setPoliticas}
+        multiline
+        maxLength={1000}
+        autoCapitalize="sentences"
+        placeholder="Costo, en cuántos días sale, cómo se empaca, si aceptas cambios…"
+      />
+
+      <View style={styles.campo}>
+        <Text style={styles.etiqueta}>Categoría</Text>
+        <View style={styles.chips}>
+          {CATEGORIAS.map((c) => (
+            <Chip key={c} texto={c} activo={categoria === c} onPress={() => setCategoria(categoria === c ? null : c)} />
+          ))}
+        </View>
+      </View>
+
       <View style={styles.filaSwitch}>
         <View style={styles.flex}>
           <Text style={styles.etiqueta}>Publicar</Text>
@@ -255,6 +278,14 @@ export default function EditarProducto() {
         deshabilitado={!valido || !tienda}
         cargando={guardando}
       />
+      {!esNuevo && (
+        <Boton
+          texto="Duplicar (sin fotos)"
+          icono="copiar"
+          variante="secundario"
+          onPress={() => router.push({ pathname: '/vendedor/productos/[id]', params: { id: 'nuevo', clonar: id } })}
+        />
+      )}
       {!esNuevo && <Boton texto="Archivar producto" icono="archivar" variante="peligro" onPress={archivar} />}
     </PantallaFormulario>
   );
@@ -297,6 +328,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   campo: { gap: 6 },
+  aviso: {
+    fontSize: 13,
+    color: colors.textoTinteVerde,
+    backgroundColor: colors.tinteVerde,
+    borderRadius: 10,
+    padding: 10,
+  },
   etiqueta: { fontSize: 14, fontWeight: '700', color: colors.texto },
   ayuda: { fontSize: 12, color: colors.textoSuave },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

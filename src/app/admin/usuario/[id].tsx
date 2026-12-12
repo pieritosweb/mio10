@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Boton, Tarjeta } from '@/components/Formulario';
@@ -10,6 +10,7 @@ import { enlaceWhatsApp } from '@/lib/ordenes';
 import { formatoPrecio } from '@/lib/productos';
 import { colors } from '@/theme/colors';
 import { useMargenInferior } from '@/hooks/useMargenInferior';
+import { alerta } from '@/components/Dialogo';
 
 const ROLES = { comprador: 'Comprador', vendedor: 'Vendedor', admin: 'Admin' } as const;
 const ESTADO_TIENDA = { pendiente: 'En revisión', aprobada: 'Aprobada', suspendida: 'Suspendida' } as const;
@@ -29,7 +30,7 @@ export default function DetalleUsuarioAdmin() {
     () =>
       detalleUsuario(id)
         .then(setDetalle)
-        .catch((e) => Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo cargar.')),
+        .catch((e) => alerta('Ups', e instanceof Error ? e.message : 'No se pudo cargar.')),
     [id],
   );
 
@@ -46,7 +47,7 @@ export default function DetalleUsuarioAdmin() {
 
   function confirmarRol() {
     const nombre = perfil.nombre?.trim() || 'esta cuenta';
-    Alert.alert(
+    alerta(
       esAdmin ? 'Quitar admin' : 'Hacer admin',
       esAdmin
         ? `${nombre} dejará de ver el panel admin.`
@@ -62,7 +63,7 @@ export default function DetalleUsuarioAdmin() {
               await cambiarAdmin(perfil.id, !esAdmin);
               await cargar();
             } catch (e) {
-              Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo completar.');
+              alerta('Ups', e instanceof Error ? e.message : 'No se pudo completar.');
             } finally {
               setOcupado(false);
             }

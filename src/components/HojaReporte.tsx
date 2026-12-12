@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton, Campo } from '@/components/Formulario';
 import { claveReporte, MOTIVOS_REPORTE, reportar, type TipoReporte } from '@/lib/moderacion';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
+import { alerta } from '@/components/Dialogo';
 
 type Props = {
   /** Qué se reporta; null cierra la hoja. */
@@ -40,9 +41,9 @@ export function HojaReporte({ objetivo, onCerrar, onReportado }: Props) {
       await reportar(objetivo.tipo, objetivo.id, detalle.trim() ? `${motivo}: ${detalle.trim()}` : motivo);
       onReportado?.(claveReporte(objetivo.tipo, objetivo.id));
       cerrar();
-      Alert.alert('Gracias', 'Recibimos tu reporte y lo revisaremos pronto.');
+      alerta('Gracias', 'Recibimos tu reporte y lo revisaremos pronto.');
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo enviar.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo enviar.');
     } finally {
       setEnviando(false);
     }

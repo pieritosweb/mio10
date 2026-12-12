@@ -25,7 +25,8 @@ import {
   type ProductoFeed,
   type TiendaDestacada,
 } from '@/lib/productos';
-import { misSeguidos } from '@/lib/social';
+import { useEsAdmin } from '@/hooks/useEsAdmin';
+import { recargarSeguidos, useSeguidos } from '@/lib/seguidos';
 import { colors } from '@/theme/colors';
 
 // Cuántas se muestran al inicio y cuántas más con cada "Ver más".
@@ -48,7 +49,10 @@ export default function Inicio() {
   const uid = session?.user.id;
   const [productos, setProductos] = useState<ProductoFeed[]>([]);
   const [tiendas, setTiendas] = useState<TiendaDestacada[]>([]);
-  const [seguidos, setSeguidos] = useState<string[]>([]);
+  const conjuntoSeguidos = useSeguidos();
+  const seguidos = [...conjuntoSeguidos];
+  // Un admin no sigue tiendas.
+  const esAdmin = useEsAdmin();
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,6 +61,9 @@ export default function Inicio() {
   const [orden, setOrden] = useState<OrdenFeed>('recientes');
   const [categoria, setCategoria] = useState<string | null>(null);
   const [soloSigo, setSoloSigo] = useState(false);
+  // Con "Solo tiendas que sigo", las plantas dependen de a quién sigues: al seguir o dejar de seguir
+  // (desde cualquier pantalla) cambia esta clave y el feed se vuelve a pedir solo.
+  const filtroSeguidas = soloSigo && conjuntoSeguidos.size > 0 ? Array.from(conjuntoSeguidos).sort().join(',') : null;
   const [verPlantas, setVerPlantas] = useState(PLANTAS_INICIALES);
   const [verCategorias, setVerCategorias] = useState(false);
   // Ancho fijo de columna: así la última planta, si queda sola, no ocupa toda la fila.
@@ -65,12 +72,12 @@ export default function Inicio() {
   const cargar = useCallback(async () => {
     setCargando(true);
     try {
-      const ids = uid ? await misSeguidos() : [];
+      // Refresca a quién sigue (por si cambió en otro teléfono); si no cambió, la clave queda igual.
+      if (uid) recargarSeguidos(uid).catch(console.warn);
       const [plantas, todas] = await Promise.all([
-        listarFeed({ orden, categoria, tiendas: soloSigo && ids.length > 0 ? ids : undefined }),
+        listarFeed({ orden, categoria, tiendas: filtroSeguidas ? filtroSeguidas.split(',') : undefined }),
         listarTiendasDestacadas(),
       ]);
-      setSeguidos(ids);
       setProductos(plantas);
       setTiendas(todas);
       setError(null);
@@ -80,7 +87,7 @@ export default function Inicio() {
     } finally {
       setCargando(false);
     }
-  }, [orden, uid, soloSigo, categoria]);
+  }, [orden, uid, filtroSeguidas, categoria]);
 
   // Recarga al volver al feed y al cambiar un filtro (por ejemplo, después de comprar o seguir).
   useFocusEffect(
@@ -155,8 +162,8 @@ export default function Inicio() {
               <View style={styles.cuadricula}>
                 {pares(tiendasVisibles).map(([a, b]) => (
                   <View key={a.id} style={styles.fila}>
-                    <TarjetaTienda tienda={a} />
-                    {b ? <TarjetaTienda tienda={b} /> : <View style={styles.flex} />}
+                    <TarjetaTienda tienda={a} sinSeguir={esAdmin} />
+                    {b ? <TarjetaTienda tienda={b} sinSeguir={esAdmin} /> : <View style={styles.flex} />}
                   </View>
                 ))}
               </View>

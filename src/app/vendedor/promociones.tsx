@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BannerPromo } from '@/components/BannerPromo';
 import { Boton, Campo, Chip, PantallaFormulario, Tarjeta } from '@/components/Formulario';
 import { useMiTienda } from '@/hooks/useMiTienda';
 import { guardarPromo, obtenerPromo } from '@/lib/vendedor';
 import { colors } from '@/theme/colors';
+import { alerta } from '@/components/Dialogo';
 
 const DESCUENTOS = [0, 5, 10, 15, 20, 25, 30];
 
@@ -35,10 +36,10 @@ export default function Promociones() {
     setGuardando(true);
     try {
       await guardarPromo(tiendaId!, texto, descuento);
-      Alert.alert('Listo', 'Tu promoción ya se ve en tu tienda y en tus plantas.');
+      alerta('Listo', 'Tu promoción ya se ve en tu tienda y en tus plantas.');
       router.back();
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo guardar.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo guardar.');
     } finally {
       setGuardando(false);
     }

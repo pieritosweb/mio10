@@ -1,6 +1,6 @@
 import { Link, Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FotoProducto } from '@/components/FotoProducto';
 import { useMiTienda } from '@/hooks/useMiTienda';
@@ -11,6 +11,7 @@ import { Icono, type NombreIcono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
 import { useMargenInferior } from '@/hooks/useMargenInferior';
+import { alerta } from '@/components/Dialogo';
 
 const ESTADO = {
   pendiente: {
@@ -44,7 +45,7 @@ export default function PanelVendedor() {
   const id = tienda.id;
 
   function cerrar() {
-    Alert.alert(
+    alerta(
       '¿Cerrar tu tienda?',
       'Se borran tu tienda, tus productos y fotos, tu verificación, reseñas y seguidores. Los pedidos que esperan pago se anulan. No se puede deshacer.\n\nSi tienes pedidos pagados, por validar o en camino, primero complétalos.',
       [
@@ -56,10 +57,10 @@ export default function PanelVendedor() {
             setCerrando(true);
             try {
               await cerrarMiTienda(id);
-              Alert.alert('Tu tienda se cerró', 'Puedes abrir otra cuando quieras desde tu perfil.');
+              alerta('Tu tienda se cerró', 'Puedes abrir otra cuando quieras desde tu perfil.');
               router.dismissTo('/perfil');
             } catch (e) {
-              Alert.alert('No se pudo cerrar', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
+              alerta('No se pudo cerrar', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
               setCerrando(false);
             }
           },
@@ -93,6 +94,12 @@ export default function PanelVendedor() {
         href="/vendedor/pedidos"
         titulo="Pedidos recibidos"
         detalle="Confirma pagos y marca envíos"
+      />
+      <Opcion
+        icono="estadisticas"
+        href="/vendedor/estadisticas"
+        titulo="Estadísticas"
+        detalle="Ventas, vistas, seguidores y lo más vendido"
       />
       <Opcion
         icono="editar"
@@ -176,13 +183,13 @@ function AvisoVerificacion({ verificacion }: { verificacion: MiVerificacion | nu
           <View style={styles.contactos}>
             <Pressable
               style={styles.contacto}
-              onPress={() => escribirSoporteWhatsApp().catch(() => Alert.alert('No pudimos abrir WhatsApp.'))}
+              onPress={() => escribirSoporteWhatsApp().catch(() => alerta('No pudimos abrir WhatsApp.'))}
               accessibilityRole="button">
               <Text style={styles.textoContacto}>WhatsApp</Text>
             </Pressable>
             <Pressable
               style={styles.contacto}
-              onPress={() => escribirSoporteCorreo().catch(() => Alert.alert('No pudimos abrir tu correo.'))}
+              onPress={() => escribirSoporteCorreo().catch(() => alerta('No pudimos abrir tu correo.'))}
               accessibilityRole="button">
               <Text style={styles.textoContacto}>Correo</Text>
             </Pressable>
@@ -219,7 +226,12 @@ function Opcion({
   detalle,
 }: {
   icono: NombreIcono;
-  href: '/vendedor/productos' | '/vendedor/pedidos' | '/vendedor/editar-tienda' | '/vendedor/promociones';
+  href:
+    | '/vendedor/productos'
+    | '/vendedor/pedidos'
+    | '/vendedor/editar-tienda'
+    | '/vendedor/promociones'
+    | '/vendedor/estadisticas';
   titulo: string;
   detalle: string;
 }) {

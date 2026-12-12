@@ -1,12 +1,15 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { SelectorEnvios } from '@/components/Envios';
 import { Boton, Campo } from '@/components/Formulario';
 import { elegirImagenes, type ImagenLocal } from '@/lib/archivos';
+import { opcionesEnvio, type OpcionEnvio } from '@/lib/envios';
 import { urlFoto } from '@/lib/productos';
 import { normalizarWhatsApp, type DatosTienda, type Tienda } from '@/lib/vendedor';
 import { colors } from '@/theme/colors';
+import { alerta } from '@/components/Dialogo';
 
 type Props = {
   inicial?: Tienda | null;
@@ -21,6 +24,8 @@ export function FormTienda({ inicial, textoBoton, onGuardar }: Props) {
   const [whatsapp, setWhatsapp] = useState(inicial?.whatsapp?.replace(/^\+51/, '') ?? '');
   const [titular, setTitular] = useState(inicial?.yape_titular ?? '');
   const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
+  const [envios, setEnvios] = useState<OpcionEnvio[]>(opcionesEnvio(inicial?.envios_defecto ?? []));
+  const [politicas, setPoliticas] = useState(inicial?.politicas_defecto ?? '');
   const [logo, setLogo] = useState<ImagenLocal | null>(null);
   const [guardando, setGuardando] = useState(false);
 
@@ -40,11 +45,13 @@ export function FormTienda({ inicial, textoBoton, onGuardar }: Props) {
           whatsapp: whatsappValido,
           yape_titular: titular.trim(),
           descripcion: descripcion.trim() || null,
+          envios_defecto: envios,
+          politicas_defecto: politicas.trim() || null,
         },
         logo,
       );
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo guardar.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo guardar.');
     } finally {
       setGuardando(false);
     }
@@ -94,6 +101,21 @@ export function FormTienda({ inicial, textoBoton, onGuardar }: Props) {
         placeholder="¿Qué plantas vendes? ¿Haces envíos a provincia?"
         autoCapitalize="sentences"
       />
+      <View style={styles.seccion}>
+        <Text style={styles.titulo}>Envíos por defecto</Text>
+        <Text style={styles.ayuda}>Cada producto nuevo parte de esto. Puedes cambiarlo en cada producto.</Text>
+        <Text style={styles.etiqueta}>¿Cómo envías?</Text>
+        <SelectorEnvios valor={envios} onCambiar={setEnvios} />
+      </View>
+      <Campo
+        etiqueta="Envío y políticas"
+        value={politicas}
+        onChangeText={setPoliticas}
+        multiline
+        maxLength={1000}
+        autoCapitalize="sentences"
+        placeholder="Costo, en cuántos días sale, cómo se empaca, si aceptas cambios…"
+      />
       <Boton texto={textoBoton} icono="guardar" onPress={guardar} deshabilitado={!valido} cargando={guardando} />
     </View>
   );
@@ -114,4 +136,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   textoLogo: { color: colors.verde, fontWeight: '700' },
+  seccion: { gap: 6 },
+  titulo: { fontFamily: 'Nunito_800ExtraBold', fontSize: 16, color: colors.texto },
+  ayuda: { fontSize: 12, color: colors.textoSuave },
+  etiqueta: { fontSize: 14, fontWeight: '700', color: colors.texto, marginTop: 4 },
 });

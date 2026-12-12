@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Boton, Campo, PantallaFormulario, Tarjeta } from '@/components/Formulario';
 import { useMiTienda } from '@/hooks/useMiTienda';
@@ -15,6 +15,7 @@ import {
 } from '@/lib/verificacion';
 import { Icono } from '@/components/Icono';
 import { colors } from '@/theme/colors';
+import { alerta } from '@/components/Dialogo';
 
 type Ranura = 'frente' | 'reverso' | 'selfie';
 
@@ -81,7 +82,7 @@ export default function Verificacion() {
 
   function elegirFoto(ranura: Ranura) {
     const guardar = (img: ImagenLocal | null | undefined) => img && setFotos((f) => ({ ...f, [ranura]: img }));
-    Alert.alert('Agregar foto', undefined, [
+    alerta('Agregar foto', undefined, [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Galería', onPress: async () => guardar((await elegirImagenes(1))[0]) },
       { text: 'Cámara', onPress: async () => guardar(await tomarFoto({ frontal: ranura === 'selfie' })) },
@@ -100,10 +101,10 @@ export default function Verificacion() {
         reverso: fotos.reverso,
         selfie: fotos.selfie,
       });
-      Alert.alert('¡Listo!', 'Enviamos tus documentos. Te avisaremos cuando tu tienda esté aprobada.');
+      alerta('¡Listo!', 'Enviamos tus documentos. Te avisaremos cuando tu tienda esté aprobada.');
       router.back();
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo enviar.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo enviar.');
     } finally {
       setEnviando(false);
     }

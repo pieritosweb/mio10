@@ -28,6 +28,10 @@ const ICONO_POR_TIPO: Record<string, NombreIcono> = {
   tienda_suspendida: 'bloquear',
   verificacion_nueva: 'admin',
   verificacion_rechazada: 'alerta',
+  favorito_precio: 'favoritoLleno',
+  favorito_pocas: 'favoritoLleno',
+  favorito_volvio: 'favoritoLleno',
+  planta_nueva: 'planta',
 };
 
 export default function Notificaciones() {

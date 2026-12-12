@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Linking, Modal, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Linking, Modal, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Boton, Campo } from '@/components/Formulario';
@@ -13,6 +13,7 @@ import { formatoPrecio } from '@/lib/productos';
 import { confirmarPago, listarPedidosRecibidos, marcarEnviado, urlVoucher, type PedidoRecibido } from '@/lib/vendedor';
 import { colors } from '@/theme/colors';
 import { useMargenInferior } from '@/hooks/useMargenInferior';
+import { alerta } from '@/components/Dialogo';
 
 /** Pedidos que recibe la tienda: validar pago, marcar en camino, anular y moderar compradores. */
 // TODO: push "nuevo pedido" y actualización en tiempo real.
@@ -51,7 +52,7 @@ export function PedidosRecibidos({ tiendaId }: { tiendaId: string | undefined })
     try {
       setVoucher(await urlVoucher(ruta));
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo abrir.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo abrir.');
     }
   }
 
@@ -127,7 +128,7 @@ function TarjetaPedido({
       await accion();
       onCambio();
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo completar.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo completar.');
     } finally {
       setOcupado(false);
     }
@@ -138,7 +139,7 @@ function TarjetaPedido({
       pedido.estado === 'en_validacion'
         ? 'Úsalo si el voucher no es válido. Si el comprador sí te pagó, devuélvele el dinero. El stock vuelve a tu tienda.'
         : 'El stock vuelve a tu tienda.';
-    Alert.alert('¿Anular este pedido?', aviso, [
+    alerta('¿Anular este pedido?', aviso, [
       { text: 'No', style: 'cancel' },
       { text: 'Anular pedido', style: 'destructive', onPress: () => ejecutar(() => cancelarOrden(pedido.id)) },
     ]);
@@ -148,13 +149,13 @@ function TarjetaPedido({
     const id = pedido.comprador;
     if (!id) return;
     if (bloqueado) {
-      Alert.alert('¿Desbloquear a este comprador?', 'Podrá volver a ver tus plantas y comprarte.', [
+      alerta('¿Desbloquear a este comprador?', 'Podrá volver a ver tus plantas y comprarte.', [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Desbloquear', onPress: () => ejecutar(() => desbloquear(id)) },
       ]);
       return;
     }
-    Alert.alert(
+    alerta(
       '¿Bloquear a este comprador?',
       'No podrá comprarte ni ver tus plantas. Sus pedidos que esperan pago se anularán.',
       [
@@ -284,7 +285,7 @@ function TarjetaPedido({
             <Pressable
               hitSlop={8}
               onPress={() =>
-                Alert.alert(
+                alerta(
                   'No puedes bloquearlo aún',
                   'Tiene pedidos en validación o pagados. Envíalos, o cancélalos y devuélvele el dinero, antes de bloquearlo.',
                 )

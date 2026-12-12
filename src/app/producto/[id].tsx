@@ -1,9 +1,10 @@
 import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BannerPromo } from '@/components/BannerPromo';
+import { BotonFavorito } from '@/components/BotonFavorito';
 import { BarraCabecera } from '@/components/BarraCabecera';
 import { HojaAcciones, type Accion } from '@/components/HojaAcciones';
 import { BotonMio } from '@/components/BotonMio';
@@ -17,15 +18,17 @@ import { compartir } from '@/lib/compartir';
 import { useEsAdmin } from '@/hooks/useEsAdmin';
 import { FotoProducto } from '@/components/FotoProducto';
 import { EtiquetasEnvio } from '@/components/Envios';
-import { Estrellas, Sellos, TarjetaResena } from '@/components/Social';
+import { Estrellas, BotonSeguirChico, Sellos, TarjetaResena } from '@/components/Social';
 import { useAuth } from '@/lib/auth';
+import { useSeguidos } from '@/lib/seguidos';
 import { useCarrito } from '@/lib/carrito';
 import { bloquear, claveReporte, misReportesAbiertos, type TipoReporte } from '@/lib/moderacion';
-import { comprar, formatoPrecio, obtenerProducto, type ProductoDetalle } from '@/lib/productos';
+import { comprar, formatoPrecio, obtenerProducto, registrarVista, type ProductoDetalle } from '@/lib/productos';
 import { opcionesEnvio } from '@/lib/envios';
-import { descuentoUsado, listarResenas, misSeguidos, type Resena } from '@/lib/social';
+import { descuentoUsado, listarResenas, type Resena } from '@/lib/social';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
+import { alerta } from '@/components/Dialogo';
 
 const PESTANAS = { descripcion: 'Descripción', envio: 'Envío y políticas', resenas: 'Reseñas' } as const;
 type Pestana = keyof typeof PESTANAS;
@@ -45,8 +48,9 @@ export default function Producto() {
   const [reporte, setReporte] = useState<{ tipo: TipoReporte; id: string } | null>(null);
   const [reportados, setReportados] = useState<Set<string>>(new Set());
   const [menu, setMenu] = useState(false);
-  // Para la promo de la tienda: si la sigue y si ya usó su descuento de seguidor.
-  const [promo, setPromo] = useState({ siguiendo: false, usado: false });
+  // Para la promo de la tienda: si ya usó su descuento de seguidor (si la sigue, lo dice el store).
+  const [usado, setUsado] = useState(false);
+  const seguidos = useSeguidos();
   const [cantidad, setCantidad] = useState(1);
   const [pestana, setPestana] = useState<Pestana>('descripcion');
   const [resenas, setResenas] = useState<Resena[] | null>(null);
@@ -57,15 +61,18 @@ export default function Producto() {
         setProducto(p);
         const tiendaId = p?.tiendas?.id;
         if (session && tiendaId && p.tiendas!.descuento_seguidores > 0) {
-          Promise.all([misSeguidos(), descuentoUsado(tiendaId)])
-            .then(([seguidos, usado]) => setPromo({ siguiendo: seguidos.includes(tiendaId), usado }))
-            .catch(console.warn);
+          descuentoUsado(tiendaId).then(setUsado).catch(console.warn);
         }
       })
       .catch((e) => console.warn(e))
       .finally(() => setCargando(false));
     if (session) misReportesAbiertos().then(setReportados);
   }, [id, session]);
+
+  // Una vista por visita al detalle (para las estadísticas de la tienda).
+  useEffect(() => {
+    registrarVista(id);
+  }, [id]);
 
   if (cargando) {
     return <ActivityIndicator style={styles.centro} color={colors.verde} />;
@@ -91,7 +98,7 @@ export default function Producto() {
       lanzarConfeti();
       router.replace(`/checkout/${ordenId}`);
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo completar la compra.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo completar la compra.');
       obtenerProducto(id).then(setProducto); // refresca el stock
     } finally {
       setComprando(false);
@@ -111,7 +118,7 @@ export default function Producto() {
       stock: p.stock,
       cantidad: cant,
     });
-    Alert.alert('Agregado al carrito', `${p.titulo} está en tu carrito.`, [
+    alerta('Agregado al carrito', `${p.titulo} está en tu carrito.`, [
       { text: 'Seguir mirando', style: 'cancel' },
       { text: 'Ver carrito', onPress: () => router.push('/carrito') },
     ]);
@@ -137,7 +144,7 @@ export default function Producto() {
   function bloquearTienda() {
     const t = producto!.tiendas;
     if (!t) return;
-    Alert.alert(
+    alerta(
       `¿Bloquear ${t.nombre}?`,
       'No verás sus plantas y no podrán venderte. Puedes desbloquear desde tu perfil.',
       [
@@ -151,7 +158,7 @@ export default function Producto() {
               // Con el bloqueo, la RLS ya no muestra sus productos: se vuelve al feed.
               router.back();
             } catch (e) {
-              Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
+              alerta('Ups', e instanceof Error ? e.message : 'No se pudo bloquear.');
             }
           },
         },
@@ -215,7 +222,10 @@ export default function Producto() {
       <ScrollView contentContainerStyle={styles.contenido}>
         <GaleriaFotos fotos={producto.fotos} />
         <View style={styles.info}>
-          <Text style={styles.titulo}>{producto.titulo}</Text>
+          <View style={styles.filaTitulo}>
+            <Text style={[styles.titulo, styles.flex]}>{producto.titulo}</Text>
+            {!esMio && !esAdmin && <BotonFavorito producto={producto.id} tamano={26} />}
+          </View>
           <Text style={styles.precio}>{formatoPrecio(producto.precio)}</Text>
           <Text style={styles.stock}>
             {producto.stock === 0
@@ -225,36 +235,51 @@ export default function Producto() {
                 : `${producto.stock} disponibles`}
           </Text>
           {producto.tiendas && (
-            <Link href={`/tienda/${producto.tiendas.id}`} asChild>
-              <Pressable style={styles.tarjetaTienda} accessibilityLabel={`Ver la tienda ${producto.tiendas.nombre}`}>
-                <FotoProducto ruta={producto.tiendas.logo_path ?? undefined} style={styles.logoTienda} />
-                <View style={styles.flex}>
-                  <View style={styles.filaTienda}>
-                    <Text style={styles.nombreTienda} numberOfLines={1}>
-                      {producto.tiendas.nombre}
-                    </Text>
-                    <Sellos tienda={producto.tiendas} />
+            // Seguir va fuera del enlace, como hermano: dentro, el toque se lo lleva el enlace a la tienda.
+            <View style={styles.tarjetaTienda}>
+              <Link href={`/tienda/${producto.tiendas.id}`} asChild>
+                <Pressable style={styles.enlaceTienda} accessibilityLabel={`Ver la tienda ${producto.tiendas.nombre}`}>
+                  <FotoProducto ruta={producto.tiendas.logo_path ?? undefined} style={styles.logoTienda} />
+                  <View style={styles.flex}>
+                    <View style={styles.filaTienda}>
+                      <Text style={styles.nombreTienda} numberOfLines={1}>
+                        {producto.tiendas.nombre}
+                      </Text>
+                      <Sellos tienda={producto.tiendas} />
+                    </View>
+                    <View style={styles.filaTienda}>
+                      <Text style={styles.pastilla}>
+                        {producto.tiendas.calificacion != null ? producto.tiendas.calificacion.toFixed(1) : 'Nueva'}{' '}
+                        <Text style={{ color: colors.amarillo }}>★</Text>
+                      </Text>
+                      <Text style={styles.pastilla}>
+                        {producto.tiendas.num_ventas} {producto.tiendas.num_ventas === 1 ? 'venta' : 'ventas'}
+                      </Text>
+                    </View>
                   </View>
-                  <View style={styles.filaTienda}>
-                    <Text style={styles.pastilla}>
-                      {producto.tiendas.calificacion != null ? producto.tiendas.calificacion.toFixed(1) : 'Nueva'}{' '}
-                      <Text style={{ color: colors.amarillo }}>★</Text>
-                    </Text>
-                    <Text style={styles.pastilla}>
-                      {producto.tiendas.num_ventas} {producto.tiendas.num_ventas === 1 ? 'venta' : 'ventas'}
-                    </Text>
-                  </View>
-                </View>
-                <Icono nombre="siguiente" tamano={22} color={colors.textoTenue} />
-              </Pressable>
-            </Link>
+                  {(esMio || esAdmin) && <Icono nombre="siguiente" tamano={22} color={colors.textoTenue} />}
+                </Pressable>
+              </Link>
+              {!esMio && !esAdmin && (
+                <BotonSeguirChico
+                  tienda={{
+                    id: producto.tiendas.id,
+                    nombre: producto.tiendas.nombre,
+                    descuento: producto.tiendas.descuento_seguidores,
+                    mensaje: producto.tiendas.promo_texto,
+                  }}
+                />
+              )}
+            </View>
           )}
           {producto.tiendas && (
             <BannerPromo
               compacto
               descuento={producto.tiendas.descuento_seguidores}
               texto={producto.tiendas.promo_texto}
-              estado={esMio || esAdmin ? 'vista' : promo.usado ? 'usado' : promo.siguiendo ? 'listo' : 'invitar'}
+              estado={
+                esMio || esAdmin ? 'vista' : usado ? 'usado' : seguidos.has(producto.tiendas.id) ? 'listo' : 'invitar'
+              }
             />
           )}
           <View style={styles.pestanas}>
@@ -374,16 +399,18 @@ const styles = StyleSheet.create({
   centro: { flex: 1, textAlign: 'center', textAlignVertical: 'center', backgroundColor: colors.fondo },
   contenido: { paddingBottom: 24 },
   info: { padding: 14, gap: 6 },
+  filaTitulo: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   titulo: { ...tipografia.subtitulo, fontSize: 20, color: colors.texto },
   precio: { fontFamily: 'Nunito_900Black', fontSize: 24, color: colors.coral },
   stock: { fontSize: 14, fontWeight: '700', color: colors.texto },
   tienda: { fontSize: 15, fontWeight: '700', color: colors.verde },
   texto: { fontSize: 14, color: colors.texto, lineHeight: 20 },
   flex: { flex: 1, gap: 4 },
+  enlaceTienda: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   tarjetaTienda: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     backgroundColor: colors.superficie,
     borderWidth: 1,
     borderColor: colors.borde,

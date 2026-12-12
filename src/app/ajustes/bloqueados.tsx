@@ -1,10 +1,11 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { desbloquear, listarBloqueados, type Bloqueado } from '@/lib/moderacion';
 import { colors } from '@/theme/colors';
 import { useMargenInferior } from '@/hooks/useMargenInferior';
+import { alerta } from '@/components/Dialogo';
 
 export default function Bloqueados() {
   const margen = useMargenInferior();
@@ -26,7 +27,7 @@ export default function Bloqueados() {
       await desbloquear(b.id);
       cargar();
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo desbloquear.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo desbloquear.');
     }
   }
 

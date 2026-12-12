@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { Alert } from 'react-native';
+
 
 import type { Accion } from '@/components/HojaAcciones';
 import { ocultarProducto } from '@/lib/admin';
+import { alerta } from '@/components/Dialogo';
 
 /**
  * Acciones de admin para el menú ⋯ de la tienda o de un producto (en lugar de reportar o bloquear).
@@ -29,7 +30,7 @@ export function accionesAdmin({
       texto: 'Ocultar producto',
       peligro: true,
       onPress: () =>
-        Alert.alert('Ocultar producto', 'Saldrá del catálogo y avisaremos a la tienda.', [
+        alerta('Ocultar producto', 'Saldrá del catálogo y avisaremos a la tienda.', [
           { text: 'Cancelar', style: 'cancel' },
           {
             text: 'Ocultar',
@@ -37,10 +38,10 @@ export function accionesAdmin({
             onPress: async () => {
               try {
                 await ocultarProducto(producto.id);
-                Alert.alert('Listo', 'Producto oculto.');
+                alerta('Listo', 'Producto oculto.');
                 onOculto?.();
               } catch (e) {
-                Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo ocultar.');
+                alerta('Ups', e instanceof Error ? e.message : 'No se pudo ocultar.');
               }
             },
           },

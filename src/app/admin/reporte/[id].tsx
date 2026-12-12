@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Boton, Campo, Tarjeta } from '@/components/Formulario';
 import { useMargenInferior } from '@/hooks/useMargenInferior';
@@ -13,6 +13,7 @@ import {
   type ReporteAdmin,
 } from '@/lib/admin';
 import { colors } from '@/theme/colors';
+import { alerta } from '@/components/Dialogo';
 
 const fecha = (iso: string) => new Date(iso).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -38,7 +39,7 @@ export default function DetalleReporte() {
 
   useEffect(() => {
     cargar()
-      .catch((e) => Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo cargar.'))
+      .catch((e) => alerta('Ups', e instanceof Error ? e.message : 'No se pudo cargar.'))
       .finally(() => setCargando(false));
   }, [cargar]);
 
@@ -54,11 +55,11 @@ export default function DetalleReporte() {
     setOcupado(true);
     try {
       await accion();
-      Alert.alert('Listo', mensaje);
+      alerta('Listo', mensaje);
       if (volver) router.back();
       else await cargar();
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No se pudo completar.');
+      alerta('Ups', e instanceof Error ? e.message : 'No se pudo completar.');
     } finally {
       setOcupado(false);
     }
@@ -66,7 +67,7 @@ export default function DetalleReporte() {
 
   function resolver(nuevo: 'revisado' | 'descartado') {
     const total = otrosAbiertos + 1;
-    Alert.alert(
+    alerta(
       nuevo === 'revisado' ? 'Marcar con acción' : 'Descartar reporte',
       `${total > 1 ? `Se cerrarán los ${total} reportes abiertos sobre esto` : 'Se cerrará el reporte'} y avisaremos a quien reportó.`,
       [
@@ -84,7 +85,7 @@ export default function DetalleReporte() {
   }
 
   function ocultar() {
-    Alert.alert('Ocultar producto', 'Saldrá del catálogo y avisaremos a la tienda. El reporte sigue abierto.', [
+    alerta('Ocultar producto', 'Saldrá del catálogo y avisaremos a la tienda. El reporte sigue abierto.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Ocultar',

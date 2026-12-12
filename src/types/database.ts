@@ -159,6 +159,40 @@ export type Database = {
           },
         ]
       }
+      favoritos: {
+        Row: {
+          creado_en: string
+          producto: string
+          usuario: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          producto: string
+          usuario?: string
+        }
+        Update: {
+          creado_en?: string
+          producto?: string
+          usuario?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favoritos_producto_fkey"
+            columns: ["producto"]
+            isOneToOne: false
+            referencedRelation: "productos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "favoritos_usuario_fkey"
+            columns: ["usuario"]
+            isOneToOne: false
+            referencedRelation: "perfiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notificaciones: {
         Row: {
           creado_en: string
@@ -620,6 +654,7 @@ export type Database = {
           descripcion: string | null
           descuento_seguidores: number
           dueno: string
+          envios_defecto: string[]
           estado: Database["public"]["Enums"]["estado_tienda"]
           id: string
           logo_path: string | null
@@ -628,8 +663,10 @@ export type Database = {
           num_resenas: number
           num_seguidores: number
           num_ventas: number
+          politicas_defecto: string | null
           promo_texto: string | null
           ruc_verificado: boolean
+          ultimo_aviso_seguidores: string | null
           whatsapp: string | null
           yape_titular: string | null
         }
@@ -643,6 +680,7 @@ export type Database = {
           descripcion?: string | null
           descuento_seguidores?: number
           dueno?: string
+          envios_defecto?: string[]
           estado?: Database["public"]["Enums"]["estado_tienda"]
           id?: string
           logo_path?: string | null
@@ -651,8 +689,10 @@ export type Database = {
           num_resenas?: number
           num_seguidores?: number
           num_ventas?: number
+          politicas_defecto?: string | null
           promo_texto?: string | null
           ruc_verificado?: boolean
+          ultimo_aviso_seguidores?: string | null
           whatsapp?: string | null
           yape_titular?: string | null
         }
@@ -665,6 +705,7 @@ export type Database = {
           descripcion?: string | null
           descuento_seguidores?: number
           dueno?: string
+          envios_defecto?: string[]
           estado?: Database["public"]["Enums"]["estado_tienda"]
           id?: string
           logo_path?: string | null
@@ -673,8 +714,10 @@ export type Database = {
           num_resenas?: number
           num_seguidores?: number
           num_ventas?: number
+          politicas_defecto?: string | null
           promo_texto?: string | null
           ruc_verificado?: boolean
+          ultimo_aviso_seguidores?: string | null
           whatsapp?: string | null
           yape_titular?: string | null
         }
@@ -754,6 +797,33 @@ export type Database = {
             columns: ["tienda"]
             isOneToOne: true
             referencedRelation: "tiendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vistas_producto: {
+        Row: {
+          cantidad: number
+          dia: string
+          producto: string
+        }
+        ComputedFields: never
+        Insert: {
+          cantidad?: number
+          dia: string
+          producto: string
+        }
+        Update: {
+          cantidad?: number
+          dia?: string
+          producto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vistas_producto_producto_fkey"
+            columns: ["producto"]
+            isOneToOne: false
+            referencedRelation: "productos"
             referencedColumns: ["id"]
           },
         ]
@@ -884,6 +954,10 @@ export type Database = {
         Args: { p_orden: string; p_tracking: string }
         Returns: undefined
       }
+      mis_estadisticas: {
+        Args: { p_desde: string; p_hasta: string }
+        Returns: Json
+      }
       nombre_de_pila: { Args: { p_nombre: string }; Returns: string }
       notificar: {
         Args: {
@@ -916,6 +990,7 @@ export type Database = {
         Args: { p_plataforma: string; p_token: string }
         Returns: undefined
       }
+      registrar_vista: { Args: { p_producto: string }; Returns: undefined }
       resenar_orden: {
         Args: { p_comentario?: string; p_estrellas: number; p_orden: string }
         Returns: undefined

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Boton } from '@/components/Formulario';
 import { SelectorEstrellas } from '@/components/Social';
 import { miResena, resenarOrden } from '@/lib/social';
 import { colors } from '@/theme/colors';
 import { tipografia } from '@/theme/typography';
+import { alerta } from '@/components/Dialogo';
 
 /** Reseña del comprador sobre la tienda, cuando el pedido ya se entregó. Se puede editar. */
 export function CalificarPedido({ ordenId, tiendaNombre }: { ordenId: string; tiendaNombre: string }) {
@@ -34,7 +35,7 @@ export function CalificarPedido({ ordenId, tiendaNombre }: { ordenId: string; ti
       setEnviada(true);
       setEditando(false);
     } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'No pudimos guardar tu reseña.');
+      alerta('Ups', e instanceof Error ? e.message : 'No pudimos guardar tu reseña.');
     } finally {
       setEnviando(false);
     }

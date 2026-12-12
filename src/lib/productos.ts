@@ -69,7 +69,7 @@ export async function listarTiendasDestacadas() {
   const { data, error } = await supabase
     .from('tiendas')
     .select(
-      'id, dueno, nombre, logo_path, ciudad, ruc_verificado, calificacion, num_resenas, num_ventas, num_seguidores, creado_en, productos(fotos)',
+      'id, dueno, nombre, logo_path, ciudad, ruc_verificado, calificacion, num_resenas, num_ventas, num_seguidores, creado_en, promo_texto, descuento_seguidores, productos(fotos)',
     )
     .eq('estado', 'aprobada')
     .eq('productos.estado', 'publicado')
@@ -172,6 +172,13 @@ export async function productosCarrito(ids: string[]) {
 }
 
 /** Las fotos se guardan como rutas del bucket "fotos"; también acepta URLs completas. */
+/** Suma una vista al detalle (no cuenta si es la tienda mirando lo suyo). Sin red, se pierde y ya. */
+export function registrarVista(producto: string) {
+  supabase
+    .rpc('registrar_vista', { p_producto: producto })
+    .then(({ error }) => error && console.warn(error));
+}
+
 export function urlFoto(ruta: string | undefined) {
   if (!ruta) return null;
   if (ruta.startsWith('http')) return ruta;

@@ -1,12 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Icono } from '@/components/Icono';
 import { useAuth } from '@/lib/auth';
-import { dejarDeSeguir, seguir, type Resena } from '@/lib/social';
+import { mostrarAviso } from '@/components/CapaAviso';
+import { alternarSeguir, beneficioEnJuego, useSeguidos } from '@/lib/seguidos';
+import { type Resena } from '@/lib/social';
 import { colors } from '@/theme/colors';
+import { alerta } from '@/components/Dialogo';
 
 type NumerosTienda = { num_ventas: number; num_resenas: number; calificacion: number | null };
 
@@ -127,17 +130,13 @@ export function TarjetaResena({ resena, ancho }: { resena: Resena; ancho?: numbe
   );
 }
 
-/** Seguir o dejar de seguir una tienda; sin sesión, lleva al login. */
-export function BotonSeguir({
-  tienda,
-  siguiendo,
-  onCambio,
-}: {
-  tienda: string;
-  siguiendo: boolean;
-  onCambio: (siguiendo: boolean) => void;
-}) {
+/** Lo que se necesita para seguir y, si hay descuento para seguidores, avisarlo. */
+export type TiendaSeguible = { id: string; nombre: string; descuento?: number; mensaje?: string | null };
+
+/** Seguir o dejar de seguir; sin sesión lleva al login. Devuelve el nuevo estado (o null si no cambió). */
+function useAlternarSeguir(tienda: TiendaSeguible, onCambio?: (siguiendo: boolean) => void) {
   const { session } = useAuth();
+  const siguiendo = useSeguidos().has(tienda.id);
   const [ocupado, setOcupado] = useState(false);
 
   async function alternar() {
@@ -147,15 +146,63 @@ export function BotonSeguir({
     }
     setOcupado(true);
     try {
-      if (siguiendo) await dejarDeSeguir(tienda);
-      else await seguir(tienda);
-      onCambio(!siguiendo);
-    } catch (e) {
-      Alert.alert('Ups', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
+      // Al dejar de seguir, si tenía un descuento de seguidor sin usar, se confirma antes.
+      const enJuego = siguiendo ? await beneficioEnJuego(tienda) : 0;
+      if (enJuego > 0) {
+        setOcupado(false);
+        alerta(
+          `¿Dejar de seguir a ${tienda.nombre}?`,
+          `Perderás tu ${enJuego}% de descuento en tu primera compra en esta tienda.`,
+          [
+            { text: 'Seguir siguiéndola', style: 'cancel' },
+            { text: 'Dejar de seguir', style: 'destructive', onPress: () => cambiar() },
+          ],
+        );
+        return;
+      }
+      await cambiar();
     } finally {
       setOcupado(false);
     }
   }
+
+  async function cambiar() {
+    setOcupado(true);
+    try {
+      const { sigue, conBeneficio } = await alternarSeguir(tienda);
+      // Con beneficio ya sale la ventana emergente; si no, un aviso corto.
+      if (!conBeneficio)
+        mostrarAviso(sigue ? `Ahora sigues a ${tienda.nombre}` : `Dejaste de seguir a ${tienda.nombre}`);
+      onCambio?.(sigue);
+    } catch (e) {
+      alerta('Ups', e instanceof Error ? e.message : 'Inténtalo de nuevo.');
+    } finally {
+      setOcupado(false);
+    }
+  }
+  return { siguiendo, ocupado, alternar };
+}
+
+/** Botón redondo (solo ícono) para seguir sin entrar a la tienda (tarjetas de Inicio, detalle del producto). */
+export function BotonSeguirChico({ tienda, flotante }: { tienda: TiendaSeguible; flotante?: boolean }) {
+  const { siguiendo, ocupado, alternar } = useAlternarSeguir(tienda);
+  return (
+    <Pressable
+      onPress={alternar}
+      disabled={ocupado}
+      hitSlop={8}
+      style={[styles.chico, siguiendo && (flotante ? styles.chicoSiguiendoFlotante : styles.siguiendo)]}
+      accessibilityRole="button"
+      accessibilityState={{ selected: siguiendo }}
+      accessibilityLabel={siguiendo ? `Dejar de seguir a ${tienda.nombre}` : `Seguir a ${tienda.nombre}`}>
+      <Icono nombre={siguiendo ? 'siguiendo' : 'seguir'} tamano={16} color={siguiendo ? colors.verde : colors.crema} />
+    </Pressable>
+  );
+}
+
+/** Botón grande del perfil de la tienda. */
+export function BotonSeguir({ tienda, onCambio }: { tienda: TiendaSeguible; onCambio?: (siguiendo: boolean) => void }) {
+  const { siguiendo, ocupado, alternar } = useAlternarSeguir(tienda, onCambio);
 
   return (
     <Pressable
@@ -217,4 +264,15 @@ const styles = StyleSheet.create({
   siguiendo: { backgroundColor: 'transparent' },
   textoSeguir: { fontSize: 16, fontWeight: '800', color: colors.crema },
   textoSiguiendo: { color: colors.verde },
+  chico: {
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 15,
+    backgroundColor: colors.verde,
+    borderWidth: 1.5,
+    borderColor: colors.verde,
+  },
+  chicoSiguiendoFlotante: { backgroundColor: 'rgba(5,14,10,0.75)' },
 });
