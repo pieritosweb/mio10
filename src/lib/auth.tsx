@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { olvidarGoogle } from './acceso';
 import { olvidarPush } from './notificaciones';
 import { supabase } from './supabase';
 
@@ -39,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         // Borrar el token push es secundario: si falla o tarda, igual se cierra la sesión.
         await olvidarPush().catch(console.warn);
+        await olvidarGoogle().catch(console.warn);
         const { error } = await supabase.auth.signOut();
         // Sin conexión, cerrar en el servidor falla; se cierra al menos en este teléfono.
         if (error) await supabase.auth.signOut({ scope: 'local' });
